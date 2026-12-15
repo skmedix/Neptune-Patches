@@ -1,26 +1,17 @@
+# The build's toolchain (Kotlin, R8, Morphe, Hermes, gson, terser, acorn) is hash-pinned in
+# scripts/build.py, where Dependabot can't see it; bump those by hand.
 version: 2
 updates:
   - package-ecosystem: github-actions
-    labels: []
     directory: /
-    target-branch: dev
     schedule:
-      interval: monthly
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
 
-  - package-ecosystem: npm
-    labels: []
-    directory: /
-    target-branch: dev
-    schedule:
-      interval: monthly
-    ignore:
-      # version 10.x and later may not generate release notes correctly
-      # https://github.com/conventional-changelog/conventional-changelog/issues/1495
-      - dependency-name: "conventional-changelog-conventionalcommits"
-
+  # Only the Gradle wrapper: Gradle just runs scripts/build.py.
   - package-ecosystem: gradle
-    labels: []
     directory: /
-    target-branch: dev
     schedule:
       interval: monthly
