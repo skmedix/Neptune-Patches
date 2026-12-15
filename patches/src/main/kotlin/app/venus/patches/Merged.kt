@@ -35,16 +35,22 @@ internal class MergedCase(val discriminator: String, val key: Int, val code: Lis
         if-ne $scratch, $key, :$label
     """
 
-    /** The field this case reads and casts to [type] (a target-build descriptor), as a smali reference. */
+    /**
+     * The field this case reads and casts to [type] (a target-build descriptor), as a smali reference. R8 may copy the
+     * value to another register between the read and the cast, so moves are followed back to the iget-object.
+     */
     fun fieldCastTo(type: String): String {
+        val moves = setOf(Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16)
         for ((index, instruction) in code.withIndex()) {
             if (instruction.opcode != Opcode.CHECK_CAST) continue
             if (((instruction as ReferenceInstruction).reference).toString() != type) continue
-            val register = (instruction as OneRegisterInstruction).registerA
-            val read = code.subList(0, index).lastOrNull {
-                it.opcode == Opcode.IGET_OBJECT && (it as TwoRegisterInstruction).registerA == register
-            } ?: continue
-            return (read as ReferenceInstruction).reference.toString()
+            var register = (instruction as OneRegisterInstruction).registerA
+            for (earlier in code.subList(0, index).asReversed()) {
+                if (earlier !is OneRegisterInstruction || earlier.registerA != register) continue
+                if (earlier.opcode == Opcode.IGET_OBJECT) return (earlier as ReferenceInstruction).reference.toString()
+                if (earlier.opcode !in moves) break
+                register = (earlier as TwoRegisterInstruction).registerB
+            }
         }
         throw PatchException("Merged case $key reads no field it casts to $type")
     }

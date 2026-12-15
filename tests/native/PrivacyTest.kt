@@ -555,6 +555,27 @@ fun main(args: Array<String>) {
             ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let { r -> r.definingClass == "Landroid/app/Service;" && r.name == "startForeground" } == true } == true }
         check(promoters == listOf(source)) { "Other foreground service promoters: ${promoters.map { it.definingClass + "->" + it.name }}" }
     }
+    // Keep media playing: the voice message pause and MediaView's onHostPause each get one guard before Discord's own
+    // code, which is otherwise unchanged. The video guard reads the listener's MediaView field.
+    run {
+        val voice = found("voice message pause") { m, _ -> pausesVoiceMessages(m) }
+        val audio = MutableMethod(voice)
+        keepAudioPlaying(audio)
+        val audioAdded = audio.implementation!!.instructions.indexOfFirst { it.opcode == Opcode.NOP } + 1
+        check(ops(audio.implementation!!.instructions.drop(audioAdded)) == ops(voice.implementation!!.instructions)) { "Discord's voice message pause changed" }
+        checkBranches(audio, "voice message pause")
+        val hostPause = found("MediaView onHostPause") { m, c -> isMediaViewHostPause(m, c) }
+        val video = MutableMethod(hostPause)
+        keepVideoPlaying(video)
+        val videoCode = video.implementation!!.instructions.toList()
+        val videoAdded = videoCode.indexOfFirst { it.opcode == Opcode.NOP } + 1
+        check(ops(videoCode.drop(videoAdded)) == ops(hostPause.implementation!!.instructions)) { "Discord's onHostPause changed" }
+        val read = videoCode.take(videoAdded).single { it.opcode == Opcode.IGET_OBJECT }
+        val field = (read as ReferenceInstruction).reference as com.android.tools.smali.dexlib2.iface.reference.FieldReference
+        check(field.definingClass == hostPause.definingClass && hostPause.implementation!!.instructions.any {
+            it.opcode == Opcode.IGET_OBJECT && (it as ReferenceInstruction).reference == field }) { "Video guard reads $field, which onHostPause doesn't" }
+        checkBranches(video, "MediaView onHostPause")
+    }
     fun resolveHost(ref: MethodReference): Boolean = methods.any {
         it.definingClass == ref.definingClass && it.name == ref.name && it.returnType == ref.returnType &&
             it.parameterTypes.map { parameter -> parameter.toString() } == ref.parameterTypes.map { parameter -> parameter.toString() } && it.accessFlags and 1 != 0
