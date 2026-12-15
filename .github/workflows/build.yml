@@ -74,4 +74,5 @@ jobs:
           gh release create "$GITHUB_REF_NAME" \
             "patches/build/libs/patches-${VERSION}.mpp" \
             --title "$VERSION" \
-            --notes-file /tmp/notes.md
+            --notes-file /tmp/notes.md \
+            $(case "$VERSION" in *-*) echo --prerelease;; esac)

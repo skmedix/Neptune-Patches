@@ -1,3 +1,17 @@
+## 1.22.0-dev.1 (2026-12-15)
+
+### 🚀 Updated App Support
+
+* **Discord:** Add support for `357.17 - Stable`
+
+### 🐛 Bug Fixes
+
+* **Discord:** Fixed Discord crashing when Android refused to restart its background service after that service's daily time on Android 15 and newer ran out; the service now stops instead
+
+### 🔧 Improvements
+
+* **Discord:** Renamed to Neptune Patches, continuing Venus Patches by VenusIsJaded; backups made with Venus Patches still import
+
 ## [1.21.1](https://github.com/VenusIsJaded/Venus-Patches/compare/v1.21.0...v1.21.1) (2026-11-03)
 
 ### 🐛 Bug Fixes
