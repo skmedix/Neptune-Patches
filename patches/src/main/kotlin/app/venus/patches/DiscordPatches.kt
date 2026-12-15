@@ -143,8 +143,8 @@ internal fun isLaunchOtaCheck(method: com.android.tools.smali.dexlib2.iface.Meth
         parameters[1] == "I" && parameters[2].startsWith("L") && parameters[3] == "I"
 }
 
+// No accessFlags filter: Morphe compares flags exactly, and [isLaunchOtaCheck] checks STATIC whatever else is set.
 private object LaunchOtaCheck : Fingerprint(
-    accessFlags = listOf(AccessFlags.STATIC),
     returnType = "Ljava/util/concurrent/Future;",
     custom = { method, _ -> isLaunchOtaCheck(method) }
 )
