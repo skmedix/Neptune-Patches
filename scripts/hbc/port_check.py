@@ -146,7 +146,7 @@ BOOTSTRAP_MODULES = [
     (7382, 'design/components/Icon/native/redesign/generated/MobilePhoneIcon.tsx', ['MobilePhoneIcon'], 'MobilePhoneIcon'),
     (7346, 'design/components/Icon/native/redesign/generated/EyeSlashIcon.tsx', ['EyeSlashIcon'], 'EyeSlashIcon'),
     (7348, 'design/components/Icon/native/redesign/generated/EyeIcon.tsx', ['EyeIcon'], 'EyeIcon'),
-    (7464, 'design/components/Search/native/SearchBar.native.tsx', ['SearchBar'], 'SearchBar (Discord replaced SearchField with it)'),
+    (7464, 'design/components/Search/native/SearchBar.native.tsx', ['SearchBar'], 'SearchBar (Venus search fields)'),
     (7465, 'design/components/Icon/native/redesign/generated/MagnifyingGlassIcon.tsx', ['MagnifyingGlassIcon'], 'MagnifyingGlassIcon'),
     (7525, 'actions/ReadStateActionCreators.tsx', ['ack', 'ackCategory', 'ackChannel'], 'ReadStateActionCreators'),
     (7546, 'modules/emojis/native/Emoji.tsx', ['default'], 'Emoji'),
@@ -568,7 +568,7 @@ def main():
         if mod_hint:
             mid = path_to_mid.get(mod_hint) or path_to_mid.get(os.path.basename(mod_hint))
             if mid is not None:
-                matches = [f for f in B.tree(mid) if h.fname(f) == fn_name and h.func(f)['expanded'] and (h.func(f)['flags'] & 0xc8 == 0)]
+                matches = [f for f in B.tree(mid) if h.fname(f) == fn_name and (h.func(f)['flags'] & 0xc8 == 0)]
                 if len(matches) == 1:
                     return matches[0]
                 elif matches:
@@ -580,13 +580,13 @@ def main():
     for group, targets in G.items():
         for mod, fid, name, promise in targets:
             f = h.func(fid) if fid < h.h['functionCount'] else None
-            if f is not None and h.fname(fid) == name and f['expanded'] and (f['flags'] & 0xc8 == 0):
+            if f is not None and h.fname(fid) == name and (f['flags'] & 0xc8 == 0):
                 continue
             candidate = locate_hbc_target(mod, name)
             print(f"  [CHANGED] {group} #{fid} expected {name!r} (mod={mod}), got {h.fname(fid) if f else None!r} -> candidate={candidate}")
             missing_hbc += 1
     if missing_hbc == 0:
-        print(f"  OK: All {sum(len(v) for v in G.values())} HbcPrivacy targets verified (expanded, no exception handlers, register-safe).")
+        print(f"  OK: All {sum(len(v) for v in G.values())} HbcPrivacy targets verified (no exception handlers; PrivacyTest checks registers).")
 
     print("\n=== 4. Module IDs bootstrap.js uses that this script doesn't check ===")
     unchecked = sorted(bootstrap_module_ids() - {m[0] for m in BOOTSTRAP_MODULES})

@@ -22,7 +22,7 @@ fun main(args: Array<String>) {
     val groups = listOf(HbcPrivacy.analytics, HbcPrivacy.telemetry, HbcPrivacy.crash)
     val natives = NativePrivacy.crash + NativePrivacy.telemetry + NativePrivacy.attribution + NativePrivacy.advertising
     check(natives.size == 139 && natives.distinct().size == natives.size)
-    check(groups.flatten().size == 102 && groups.flatten().map { it.offset }.distinct().size == 102)
+    check(groups.flatten().size == 101 && groups.flatten().map { it.offset }.distinct().size == 101)
     check(HbcPrivacy.resolvedPromise.last() == 6.toByte())
     // Cross-check every opcode constant against scripts/hbc/ops.txt (Hermes 250829098 BytecodeList.def)
     // so an opcode number typo like LoadParam=52 (DivN) instead of 137 can never pass build validation.
@@ -96,7 +96,7 @@ fun main(args: Array<String>) {
     val original = ZipFile(apk).use { zip -> zip.getInputStream(zip.getEntry("assets/index.android.bundle")).readBytes() }
     HbcPrivacy.verifyOriginal(original)
     checkHermesSelections(original, groups)
-    for (case in 0..3) checkHermesCorruption(original, case)
+    for (case in 0..4) checkHermesCorruption(original, case)
     checkHermesComposition(original, groups, args.getOrNull(1))
     val dex = DexFileFactory.loadDexContainer(apk, Opcodes.getDefault())
     val methods = dex.dexEntryNames.flatMap { dex.getEntry(it)!!.dexFile.classes.flatMap { it.methods } }
@@ -634,7 +634,7 @@ fun main(args: Array<String>) {
             check(calls.single().definingClass == "Ljava/lang/Throwable;" && calls.single().name == "toString")
         } else check(calls.isEmpty())
     }
-    println("PASS: 102 pinned HBC targets (none sharing a body with another function), all 7 HBC selection combinations, valid footers, unchanged unrelated bytes, rejection of changed inputs, 139 exact native ABIs and assembled register-safe early-return/Promise/callback guards, native result shapes, 64 dependency selections, cached-bundle pinning, corrupt-header/footer rejection combined prelude compatibility the Quest Completer desktop User-Agent guard, the Force system font guards, the passkey error hint and one branch-safe guard per FileModule bridge (getSize, fileExists, readAsset); no APK patched")
+    println("PASS: 101 pinned HBC targets (none sharing a body with another function), all 7 HBC selection combinations, valid footers, unchanged unrelated bytes, rejection of changed inputs, 139 exact native ABIs and assembled register-safe early-return/Promise/callback guards, native result shapes, 64 dependency selections, cached-bundle pinning, corrupt-header/footer rejection combined prelude compatibility the Quest Completer desktop User-Agent guard, the Force system font guards, the passkey error hint and one branch-safe guard per FileModule bridge (getSize, fileExists, readAsset); no APK patched")
 }
 
 
@@ -643,11 +643,22 @@ private fun checkHermesSelections(original: ByteArray, groups: List<List<HbcPriv
     val header = ByteBuffer.wrap(original).order(ByteOrder.LITTLE_ENDIAN)
     for (target in groups.flatten()) {
         val small = 128 + target.id * 12
-        check(original[small + 11].toInt() and 32 != 0)
+        // Expanded (flag 0x20): a 40-byte header elsewhere. Compact: the same fields packed into the 12-byte entry,
+        // with offset in w1 bits 0-24, size in w2 bits 0-13, number registers in w2 bits 22-26, non-pointer
+        // registers in w2 bits 27-31, then frame, read cache, write cache and flags as bytes 8-11.
+        val expandedHeader = original[small + 11].toInt() and 32 != 0
+        check(expandedHeader == target.expandedHeaderHash.isNotEmpty()) { "Header kind changed: ${target.name} #${target.id}" }
         val large = (((header.getInt(small + 4) ushr 14) and 255) shl 24) or (header.getInt(small) and 0x1ffffff)
-        check(header.getInt(large) == target.offset && header.getInt(large + 12) == target.size)
-        check(original[large + 36].toInt() and 0xc8 == 0) // Normal, no exception handler.
-        val firstPointerRegister = header.getInt(large + 20) + header.getInt(large + 24)
+        val w2 = header.getInt(small + 4)
+        val offset = if (expandedHeader) header.getInt(large) else header.getInt(small) and 0x1ffffff
+        val size = if (expandedHeader) header.getInt(large + 12) else w2 and 0x3fff
+        val flags = (if (expandedHeader) original[large + 36] else original[small + 11]).toInt() and 255
+        val firstPointerRegister = if (expandedHeader) header.getInt(large + 20) + header.getInt(large + 24)
+            else ((w2 ushr 22) and 31) + ((w2 ushr 27) and 31)
+        val frame = if (expandedHeader) header.getInt(large + 28) else original[small + 8].toInt() and 255
+        val readCache = (if (expandedHeader) original[large + 32] else original[small + 9]).toInt() and 255
+        check(offset == target.offset && size == target.size)
+        check(flags and 0xc8 == 0) // Normal, no exception handler.
         val lowestUsedRegister = when (target.name) {
             "startRecordingAnalyticsEvents" -> 1
             "trackCrash" -> 8
@@ -655,8 +666,8 @@ private fun checkHermesSelections(original: ByteArray, groups: List<List<HbcPriv
             else -> 6
         }
         check(firstPointerRegister <= lowestUsedRegister) { "Stub uses a non-GC-visible register: ${target.name} #${target.id}" }
-        check(header.getInt(large + 28) >= if (target.name == "send") 10 else if (target.promise) 9 else if (target.name == "timeRequire") 8 else lowestUsedRegister + 1)
-        if (target.promise) check(original[large + 32].toInt() and 255 >= 2)
+        check(frame >= if (target.name == "send") 10 else if (target.promise) 9 else if (target.name == "timeRequire") 8 else lowestUsedRegister + 1)
+        if (target.promise) check(readCache >= 2)
     }
     // Hermes deduplicates identical bytecode, so one body can belong to several functions. A stub on a shared
     // body also replaces the others: trackAppUIViewed2 shared createThread_'s and forum posts stopped (#93).
@@ -708,6 +719,13 @@ private fun checkHermesCorruption(original: ByteArray, case: Int) {
             footer()
         }
         3 -> { bytes[8] = 97; footer() }
+        4 -> {
+            // A compact header has no 40-byte header to hash: its frame byte is checked through the 12-byte entry.
+            val compact = HbcPrivacy.analytics.first { it.expandedHeaderHash.isEmpty() }
+            val small = 128 + compact.id * 12
+            bytes[small + 8] = (bytes[small + 8] - 1).toByte()
+            footer()
+        }
     }
     val before = HbcPrivacy.digest(bytes)
     check(runCatching { HbcPrivacy.rewrite(bytes, HbcPrivacy.analytics) }.isFailure)

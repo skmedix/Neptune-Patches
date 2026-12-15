@@ -161,7 +161,7 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 7363 | `modules/auth/native/components/Login.tsx` | default, LinkButton | Login: Add account screen (Account switcher) |
 | 7380 | `design/components/Icon/native/redesign/generated/KeyIcon.tsx` | KeyIcon | KeyIcon |
 | 7382 | `design/components/Icon/native/redesign/generated/MobilePhoneIcon.tsx` | MobilePhoneIcon | MobilePhoneIcon |
-| 7464 | `design/components/Search/native/SearchBar.native.tsx` | SearchBar | SearchBar (Discord replaced SearchField with it) |
+| 7464 | `design/components/Search/native/SearchBar.native.tsx` | SearchBar | SearchBar (Venus search fields) |
 | 7465 | `design/components/Icon/native/redesign/generated/MagnifyingGlassIcon.tsx` | MagnifyingGlassIcon | MagnifyingGlassIcon |
 | 7494 | `design/components/Icon/native/redesign/generated/EnvelopeIcon.tsx` | EnvelopeIcon | EnvelopeIcon |
 | 7520 | `stores/ConnectedAccountsStore.tsx` | default | ConnectedAccountsStore (Listen along) |
