@@ -8,7 +8,7 @@ import java.nio.ByteOrder
 
 /** Exact, inspected HBC98 functions. No eval, runtime hook, remote loader or settings dependency. */
 internal object HbcPrivacy {
-    const val ORIGINAL_SHA256 = "13f83cc34d48bf2002e0754cf2cea486b4e1be6b2d09b545584bd8cf0177fc73"
+    const val ORIGINAL_SHA256 = "d13445048e91d544a630bd88f2fed60d7785bf2d85ea24eb5b790b358fd16202"
     data class Target(val id: Int, val name: String, val offset: Int, val size: Int,
                       val header: String, val sha256: String, val promise: Boolean, val expandedHeaderHash: String)
     private fun toHex(bytes: ByteArray): String {
@@ -35,13 +35,13 @@ internal object HbcPrivacy {
     }
     fun verifyOriginal(bytes: ByteArray) {
         require(digest(bytes) == ORIGINAL_SHA256) {
-            "Unsupported Discord JavaScript bundle; use the original 351.11 - Stable APKM"
+            "Unsupported Discord JavaScript bundle; use the original 357.17 - Stable APKM"
         }
     }
     /** Same check, streamed: never holds the 55 MB bundle in memory on the patching device. */
     fun verifyOriginal(file: File) {
         require(streamDigest(file, "SHA-256", file.length()) == ORIGINAL_SHA256) {
-            "Unsupported Discord JavaScript bundle; use the original 351.11 - Stable APKM"
+            "Unsupported Discord JavaScript bundle; use the original 357.17 - Stable APKM"
         }
     }
     private fun streamDigest(file: File, algorithm: String, length: Long): String =
@@ -65,8 +65,8 @@ internal object HbcPrivacy {
     const val OP_NEW_OBJECT = 4; const val OP_GET_GLOBAL = 61; const val OP_GET_BY_ID = 69; const val OP_TRY_GET_BY_ID = 72
     const val OP_CALL1 = 108; const val OP_CALL2 = 110; const val OP_RET = 118
     const val OP_LOAD_PARAM = 137; const val OP_LOAD_CONST_STRING = 144; const val OP_LOAD_UNDEFINED = 147; const val OP_LOAD_FALSE = 150
-    /** String table IDs of "Promise", "resolve" and "" in the pinned 351.11 bundle. */
-    const val PROMISE_ID = 30; const val RESOLVE_ID = 19990; const val EMPTY_STRING_ID = 255
+    /** String table IDs of "Promise", "resolve" and "" in the pinned 357.17 bundle. */
+    const val PROMISE_ID = 29; const val RESOLVE_ID = 202; const val EMPTY_STRING_ID = 255
     private fun bytes(vararg values: Int) = ByteArray(values.size) { values[it].toByte() }
     // GetGlobalObject r6; TryGetById r7,r6,cache0,Promise; GetById r8,r7,cache1,resolve; Call1 r6,r8,r7; Ret r6.
     // r6+ are GC-visible pointer-capable registers in all inspected Promise targets;
