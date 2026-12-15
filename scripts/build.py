@@ -828,9 +828,11 @@ def build():
     run("java", "-Xmx384m", "-cp", TOOLS / "r8.jar", "com.android.tools.r8.D8",
         "--release", "--min-api", "26", "--lib", TOOLS / "android.jar",
         "--classpath", stubs, "--output", media_dex, media_classes)
-    # Crash screen and troubleshooting logs (part of Venus settings): Java-only rules again.
+    # Crash screen and troubleshooting logs (part of Venus settings): Java-only rules again. It also carries the Kotlin
+    # runtime calls every extension makes (kotlin/jvm/internal), which Discord's R8 renamed away.
     diag_classes = BUILD / "diag-classes.jar"
     run(compiler, "-no-stdlib", "-no-reflect", "-language-version", "2.1", "-api-version", "2.1", "-Xsuppress-version-warnings",
+        "-Xallow-kotlin-package",
         "-jvm-target", "11", "-Xlambdas=class", "-cp", f"{TOOLS / 'android.jar'}:{TOOLS / 'morphe.jar'}:{stubs}",
         *sorted((ROOT / "extensions/diag/src/main/kotlin").rglob("*.kt")), "-d", diag_classes)
     with zipfile.ZipFile(diag_classes) as native:
