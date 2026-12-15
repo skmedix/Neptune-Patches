@@ -1,7 +1,6 @@
 package app.venus.patches
 
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -53,7 +52,7 @@ internal fun explainPasskeyError(method: MutableMethod) {
 /** Hidden helper: every Venus and privacy patch pulls it in, so anyone who patches gets the clear message. */
 internal val passkeyErrorHint = bytecodePatch {
     execute {
-        explainPasskeyError(Fingerprint(
+        explainPasskeyError(named(
             definingClass = SECURITY_KEY_MODULE,
             name = "reject",
             returnType = "V",

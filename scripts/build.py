@@ -881,7 +881,8 @@ def build():
     run(compiler, "-no-stdlib", "-no-reflect", "-Xfriend-paths=" + str(classes),
         "-cp", f"{classes}:{TOOLS / 'morphe.jar'}", ROOT / "tests/native/PrivacyTest.kt", "-d", privacy_tests)
     original_apk = os.environ.get("VENUS_ORIGINAL_APK")
-    run("java", "-Xmx384m", "-cp", f"{privacy_tests}:{classes}:{TOOLS / 'morphe.jar'}",
+    resources = ROOT / "patches/src/main/resources"
+    run("java", "-Xmx384m", "-cp", f"{privacy_tests}:{classes}:{resources}:{TOOLS / 'morphe.jar'}",
         "app.venus.patches.PrivacyTestKt", *([original_apk, str(BUILD / "privacy-fixtures")] if original_apk else []))
     dex = BUILD / "dex"
     dex.mkdir(exist_ok=True)

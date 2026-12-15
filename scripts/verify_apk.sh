@@ -47,4 +47,4 @@ print(f"All {len(listed)} patches applied")
 PY
 work/tools/kotlinc/bin/kotlinc -no-stdlib -no-reflect -Xfriend-paths=patches/build/classes.jar \
   -cp patches/build/classes.jar:work/tools/morphe.jar tests/native/VerifyApk.kt -d "$OUT/verify.jar" 2>&1 | grep -v "^warning" || true
-java -Xmx700m -cp "$OUT/verify.jar:patches/build/classes.jar:work/tools/morphe.jar" VerifyApkKt "$OUT/patched.apk" $([ -n "$UNSIGNED" ] || echo signed)
+java -Xmx700m -cp "$OUT/verify.jar:patches/build/classes.jar:patches/src/main/resources:work/tools/morphe.jar" VerifyApkKt "$OUT/patched.apk" $([ -n "$UNSIGNED" ] || echo signed)
