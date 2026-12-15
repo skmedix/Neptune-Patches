@@ -12,7 +12,8 @@ APKM="${1:-$(python3 scripts/hbc/find_apkm.py)}"
 # The bundle build.py made for this version; older ones stay in the same folder.
 MPP="patches/build/libs/$(sed -n 's/^releaseAsset *= *//p' gradle.properties)"
 [ -f "$MPP" ] && [ -f patches/build/classes.jar ] || { echo "Run python3 scripts/build.py first" >&2; exit 2; }
-OUT=work/verify
+# Absolute: Morphe CLI 2.0 resolves the input inside its own temporary folder, so relative paths fail to open.
+OUT="$(pwd)/work/verify"
 export JAVA_OPTS=-Xmx384m
 if [ -n "$REUSE" ] && [ -f "$OUT/patched.apk" ] && [ -f "$OUT/patch.log" ]; then
   echo "Reusing $OUT/patched.apk"

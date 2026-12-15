@@ -26,6 +26,7 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 1098 | `modules/routing/router_utils.tsx` | shouldNavigate, transitionTo, transitionToGuild | NavigationUtils |
 | 1112 | `intl/index.native.tsx` | intl, getSystemLocale, getAvailableLocales | Intl / Locale strings |
 | 1148 | `../discord_common/js/packages/rtn-codegen/js/NativeFileModule.tsx` | default | NativeFileModule |
+| 1187 | `design/void/native.tsx` | Button, NitroWheel | design/void (Remove anything: NitroWheel icon) |
 | 1190 | `design/void/Button/native/Button.tsx` | ButtonColors | ButtonColors (red confirm on risky features) |
 | 1192 | `modules/user_settings/ThemeStore.tsx` | default, UNSET, SET | ThemeStore |
 | 1196 | `../discord_common/js/packages/protos/discord_protos/discord_users/v1/preloaded_user_settings.tsx` | ClientThemeSettings | ClientThemeSettings proto (Unlock Nitro themes) |
@@ -45,6 +46,7 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 2160 | `stores/DetectableGameStore.tsx` | default | DetectableGameStore (Badge Completer) |
 | 2175 | `utils/PremiumUtils.tsx` | BUNDLE, TIER_0, TIER_1 | PremiumUtils |
 | 2190 | `modules/user_settings/LocaleStore.tsx` | default | LocaleStore |
+| 4926 | `modules/user_settings/UserSettings.tsx` | TimestampHourCycle | UserSettings (Time zones: 12 or 24-hour like Discord) |
 | 4931 | `modules/user_settings/UserSettingsProtoActionCreators.tsx` | PreloadedUserSettingsActionCreators | UserSettingsProtoActionCreators (Unlock Nitro themes) |
 | 4950 | `stores/ChannelStore.tsx` | Basic, Full, default | ChannelStore |
 | 4972 | `stores/GuildStore.tsx` | default | GuildStore |
@@ -63,6 +65,7 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 5277 | `modules/main_tabs_v2/helpers/NavigationRouteUtils.native.tsx` | navigateToChannel, navigateToRootTab, pushModal, popModal | ModalAPI |
 | 5278 | `modules/main_tabs_v2/RootNavigationRef.native.tsx` | getRootNavigationRef | RootNavigationRef |
 | 5280 | `modules/chat/native/useChatLayout.tsx` | default, getChatLayout | useChatLayout (Full-screen chat in landscape) |
+| 5281 | `modules/screen/native/useWindowSizeClassifier.tsx` | default, getWindowSizeClassifier, WindowSizeClassifier | useWindowSizeClassifier (Full-screen chat in landscape) |
 | 5315 | `modules/action_sheet/native/ActionSheetActionCreators.tsx` | default, ACTION_SHEET_HEIGHT_HALF, ACTION_SHEET_HEIGHT_EXPANDED | ActionSheetActionCreators |
 | 5317 | `modules/haptics/HapticUtils.native.tsx` | HapticFeedbackTypes, triggerHapticFeedback | HapticUtils |
 | 5318 | `modules/haptics/HapticFeedbackTypes.tsx` | IMPACT_LIGHT, IMPACT_MEDIUM, SELECTION, default | HapticFeedbackTypes |
@@ -105,6 +108,7 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 6203 | `design/components/Card/native/Card.native.tsx` | Card, InternalCard | Card |
 | 6210 | `design/void/Pressables/native/Pressables.tsx` | PressableOpacity | PressableOpacity (translate bar, #82) |
 | 6213 | `design/components/TableRow/native/TableRowIcon.native.tsx` | TableRowIcon | TableRowIcon |
+| 6221 | `modules/user_profile/UserProfileStore.tsx` | default | UserProfileStore (Download profile pictures and banners) |
 | 6222 | `stores/SortedGuildStore.tsx` | default, GuildsNodeType, insertUnsortedGuilds | SortedGuildStore |
 | 6224 | `stores/GuildAvailabilityStore.tsx` | default, isUnavailable | GuildAvailabilityStore (Alert when you're removed) |
 | 6226 | `modules/read_states/ReadStateConstants.tsx` | CHANNEL, GUILD_EVENT, NOTIFICATION_CENTER | ReadStateTypes |
@@ -125,6 +129,7 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 6985 | `modules/stickers/StickersStore.tsx` | Unloaded, Loaded, default | StickersStore |
 | 6986 | `modules/stickers/GuildStickersStore.tsx` | default, getStickersByGuildId | GuildStickersStore |
 | 6990 | `stores/ReadStateStore.tsx` | IS_GUILD_CHANNEL, IS_THREAD, IS_MENTION_LOW_IMPORTANCE | ReadStateStore |
+| 6998 | `stores/CallStore.tsx` | default | CallStore (Voice channel options: rejoin the call) |
 | 7004 | `modules/message_request/MessageRequestStore.tsx` | getMessageRequestsCount | MessageRequestStore (Remove anything: message requests count) |
 | 7005 | `modules/message_request/SpamMessageRequestStore.tsx` | getSpamChannelsCount | SpamMessageRequestStore (Remove anything: message requests count) |
 | 7029 | `modules/applications/ApplicationActionCreators.tsx` | fetchApplication | ApplicationActionCreators (Badge Completer) |
@@ -225,6 +230,7 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 8706 | `modules/voice_panel/native/shared/FormComponents.tsx` | VoicePanelFormSection, MemberRowItem | VoiceChannelMembers |
 | 8712 | `design/components/Icon/native/redesign/generated/HeadphonesSlashIcon.tsx` | HeadphonesSlashIcon | HeadphonesSlashIcon (Fake deafen) |
 | 8857 | `design/components/Icon/native/redesign/generated/TrophyIcon.tsx` | TrophyIcon | TrophyIcon (Badge Completer) |
+| 8862 | `modules/media_viewer/native/components/openMediaModal.tsx` | openMediaModal | openMediaModal (Download profile pictures and banners) |
 | 8868 | `modules/media_viewer/native/MediaSourceUtil.tsx` | extractMediaFromAttachment, extractMediaFromEmbed, extractMediaFromMessageComponents, extractMediaSourcesFromMessage, extractMediaSourcesFromEmbed, extractMediaSourcesFromComponent | MediaSourceUtil (Load full-quality images) |
 | 8897 | `modules/suspicious_downloads/SuspiciousDownloadUtils.tsx` | isSuspiciousDownload | SuspiciousDownloadUtils (Always trust) |
 | 8915 | `design/components/Icon/native/redesign/generated/PauseIcon.tsx` | PauseIcon | PauseIcon (preview player) |
@@ -238,6 +244,7 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 9148 | `modules/chat_input/native/useChatBottomManagerUIStore.tsx` | default, updateChatInputContainerHeight, updateShowingAutoComplete | ChatInputHeightContext |
 | 9423 | `design/components/Icon/native/redesign/generated/BoostGemIcon.tsx` | BoostGemIcon | BoostGemIcon (Remove anything: Boost button in the server menu) |
 | 9524 | `design/components/Icon/native/redesign/generated/OrbsIcon.tsx` | OrbsIcon | OrbsIcon |
+| 9569 | `modules/user_profile/native/UserProfileBanner.tsx` | default | UserProfileBanner (Download profile pictures and banners) |
 | 9586 | `modules/user_profile/native/UserProfileCustomStatusBubble.tsx` | default | UserProfileCustomStatusBubble (Remove anything: your status bubble) |
 | 9607 | `modules/double_tap_to_react/native/DoubleTapReminderToast.tsx` | maybeShowDoubleTapReminderToast | DoubleTapReminderToast |
 | 9608 | `modules/double_tap_to_react/native/DoubleTapToReactUtils.tsx` | getFallbackDoubleTapDisambiguatedEmoji, reactionEmojiFromSettingsValue, disambiguatedEmojiFromSettingsValue | DoubleTapToReactUtils |
@@ -252,7 +259,10 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 9761 | `design/components/Icon/native/redesign/generated/UploadIcon.tsx` | UploadIcon | UploadIcon |
 | 9763 | `design/components/Icon/native/redesign/generated/ReactionIcon.tsx` | ReactionIcon | ReactionIcon |
 | 9815 | `modules/messages/native/emoji/MessageEmojiActionSheet.tsx` | default | MessageEmojiActionSheet (Clone emojis and stickers) |
+| 9816 | `modules/messages/native/emoji/StandardEmojiContent.tsx` | default | StandardEmojiContent (Use your phone's emojis: emoji sheet) |
+| 9817 | `modules/messages/native/emoji/useSharedMessageEmojiStyles.tsx` | useSharedMessageEmojiStyles | useSharedMessageEmojiStyles (Use your phone's emojis: emoji sheet) |
 | 9821 | `actions/EmojiActionCreators.tsx` | uploadEmoji | EmojiActionCreators (Clone emojis and stickers) |
+| 9823 | `modules/messages/native/emoji/CustomEmojiContent.tsx` | default | CustomEmojiContent (Remove anything: Get Nitro button) |
 | 9827 | `design/components/Icon/native/redesign/generated/StarIcon.tsx` | StarIcon | StarIcon |
 | 9850 | `design/components/Icon/native/redesign/generated/FlagIcon.tsx` | FlagIcon | FlagIcon (Remove anything: Report) |
 | 9857 | `design/components/Icon/native/redesign/generated/BackspaceIcon.tsx` | BackspaceIcon | BackspaceIcon |
@@ -288,15 +298,18 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 10821 | `design/components/Icon/native/redesign/generated/XLargeIcon.tsx` | XLargeIcon | XLargeIcon (Remove anything icon) |
 | 10829 | `modules/forums/native/composer/ForumComposer.tsx` | default | ForumComposer (Send long messages keeps the real limit) |
 | 10841 | `lib/uploader/native/getPreCompressionFileSize.tsx` | getPreCompressionFileSize | getPreCompressionFileSize (Compress big files: size gate) |
+| 10867 | `stores/views/GIFPickerViewStore.tsx` | default | GIFPickerViewStore (Bring back Tenor GIFs: current search) |
 | 10868 | `actions/GIFPickerActionCreators.tsx` | trackSearchStart, trackSearchResultViewed, search | GIFPickerActionCreators |
 | 10869 | `modules/gif_picker/GifProvider.tsx` | GIF_PROVIDER, GIF_PROVIDER_EMBED_NAME, getSearchPlaceholder | GifProvider (Bring back Tenor GIFs) |
 | 10871 | `modules/gif_picker/native/GIFPickerUtils.tsx` | GIF_HEADER_HEIGHT, useFavoriteGIFsMobile, GIF_PICKER_ITEM_ESIMTATED_HEIGHT | useFavoriteGIFsMobile |
+| 10876 | `modules/gif_picker/native/GIFPickerHeader.tsx` | default | GIFPickerHeader (Bring back Tenor GIFs: provider menu) |
 | 10883 | `design/components/Icon/native/redesign/generated/GifIcon.tsx` | GifIcon | GifIcon (Bring back Tenor GIFs) |
 | 10891 | `modules/stickers/StickersActionCreators.tsx` | createGuildSticker | StickersActionCreators (Clone emojis and stickers) |
 | 10892 | `modules/stickers/StickerSendability.tsx` | SENDABLE, SENDABLE_WITH_PREMIUM, NONSENDABLE | StickerUtils |
 | 10909 | `modules/stickers/native/StickerDetailActionSheet.tsx` | default | StickerDetailActionSheet (Clone emojis and stickers) |
 | 11137 | `design/components/Icon/native/redesign/generated/TagIcon.tsx` | TagIcon | TagIcon |
 | 11141 | `design/components/Icon/native/redesign/generated/IdIcon.tsx` | IdIcon | IdIcon |
+| 11146 | `modules/media_uploads/native/UploadPreviewActionSheet.tsx` | default | UploadPreviewActionSheet (Anonymous file names per-file choice) |
 | 11150 | `design/components/Icon/native/redesign/generated/PollsIcon.tsx` | PollsIcon | PollsIcon (Hide extra buttons) |
 | 11154 | `modules/media_keyboard/native/components/MediaKeyboardBottomSheetActions.tsx` | default | MediaKeyboardBottomSheetActions (Hide extra buttons: attach menu) |
 | 11367 | `design/components/Icon/native/redesign/generated/GiftIcon.tsx` | GiftIcon | GiftIcon |
@@ -312,9 +325,13 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 11722 | `design/components/Icon/native/redesign/generated/ClydeIcon.tsx` | ClydeIcon | ClydeIcon (Remove anything: Discord join date) |
 | 11762 | `design/components/Icon/native/redesign/generated/PencilSparkleIcon.tsx` | PencilSparkleIcon | PencilSparkleIcon (Local edit) |
 | 11765 | `design/components/Icon/native/redesign/generated/KeyboardIcon.tsx` | KeyboardIcon | KeyboardIcon |
+| 11781 | `modules/saved_messages/native/showForLaterModal.tsx` | showForLaterModal | showForLaterModal (Local bookmarks) |
+| 11786 | `modules/saved_messages/SavedMessagesStore.tsx` | default, getComparator | SavedMessagesStore (Local bookmarks) |
+| 11789 | `modules/saved_messages/SavedMessagesActions.tsx` | upsertSavedMessage, deleteSavedMessage, fetchAndUpdateSavedMessages, fetchBookmarks | SavedMessagesActions (Local bookmarks) |
+| 11794 | `design/components/Icon/native/redesign/generated/BookmarkIcon.tsx` | BookmarkIcon | BookmarkIcon (Local bookmarks) |
 | 11804 | `design/components/Icon/native/redesign/generated/BellZIcon.tsx` | BellZIcon | BellZIcon (Banners in Do Not Disturb) |
 | 11818 | `design/components/Icon/native/redesign/generated/ThemeDarkIcon.tsx` | ThemeDarkIcon | ThemeDarkIcon (Fix link previews, Dark Tumblr posts) |
-| 11868 | `modules/chat/native/ChatViewWrapper.tsx` | default | ChatViewWrapper |
+| 11868 | `modules/chat/native/ChatViewWrapper.tsx` | default | ChatViewWrapper (Expand the message bar: where the chat and its sticky header start) |
 | 11876 | `modules/safe_area/useSafeAreaInsetsSharedValue.native.tsx` | getSafeAreaInsetsWorklet | useSafeAreaInsetsSharedValue (Expand the message bar: room for the navigation bar) |
 | 11971 | `design/components/Icon/native/redesign/generated/ArrowLargeUpIcon.tsx` | ArrowLargeUpIcon | ArrowLargeUpIcon |
 | 11980 | `design/components/Icon/native/redesign/generated/XSmallBoldIcon.tsx` | XSmallBoldIcon | XSmallBoldIcon (Remove anything: red X badge) |
@@ -421,6 +438,7 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 15528 | `design/components/ContextMenu/native/ContextMenuItem.native.tsx` | ContextMenuItem | ContextMenuItem (Remove anything: marks profile menu items) |
 | 15530 | `design/components/ContextMenu/native/ContextMenuPopout.native.tsx` | ContextMenuPopout | ContextMenuPopout |
 | 15659 | `design/void/Status/native/Status.tsx` | default, StatusWithTyping | Status |
+| 15789 | - | timezones | Intl time zone list (Time zones picker) |
 | 15914 | `modules/notifications/native/NotificationTokenManager.tsx` | default | NotificationTokenManager |
 | 16066 | `components_native/AppContainer.tsx` | default | AppContainer (Remove anything: removal mode bar) |
 | 16090 | `modules/settings/native/renderer/SettingHookHarness.tsx` | default, getCachedSettingTitle, getCachedSettingSearchTerms | SettingHookHarness (Remove anything: setting titles) |
@@ -471,6 +489,7 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 18026 | `modules/guild_sidebar/native/ChannelInfo.tsx` | default | ChannelInfo |
 | 18143 | `modules/guilds_bar/native/GuildsBarConstants.tsx` | MESSAGES, FAVORITES, PENDING_JOIN_REQUESTS | FastListRenderSections |
 | 18147 | `modules/guilds_bar/native/utils/getGuildsBarGuildMenuItems.tsx` | default | getGuildsBarGuildMenuItems (Server info menu row) |
+| 18148 | `modules/guilds_bar/native/GuildsBarFolderMenuItems.tsx` | getGuildFolderMenuItems | GuildsBarFolderMenuItems (exceptions folder menu row) |
 | 18153 | `modules/guilds_bar/native/hooks/useGuildsBarProps.tsx` | MESSAGES, FAVORITES, PENDING_JOIN_REQUESTS | useGuildsBarProps |
 | 18233 | `modules/main_tabs_v2/native/tabs/you/utils/showYouAccountActionSheet.tsx` | showYouAccountActionSheet | showYouAccountActionSheet |
 | 18238 | `modules/multi_account/native/openManageAccountsModal.tsx` | default | openManageAccountsModal |
@@ -490,3 +509,4 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 19739 | `modules/app_icons/native/AppIconPremiumManager.tsx` | default | AppIconPremiumManager |
 | 19985 | `modules/guild_settings/native/GuildSettingsModalLanding.tsx` | default | GuildSettingsModalLanding (Edit servers locally: imports the real GuildStore) |
 | 19986 | `design/components/Icon/native/redesign/generated/ChannelListIcon.tsx` | ChannelListIcon | ChannelListIcon (Fast delete channels) |
+| 20050 | `design/components/Icon/native/redesign/generated/ListBulletsIcon.tsx` | ListBulletsIcon | ListBulletsIcon |

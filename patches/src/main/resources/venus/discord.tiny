@@ -100,7 +100,14 @@ c	com/discord/media_player/MediaSource	kg/c0
 	f	Ljava/lang/String;	messageId	i
 	f	Ljava/lang/String;	sourceUrl	a
 c	com/discord/metric_monitor/MetricEvent	mg/c
+c	com/discord/notifications/api/NotificationData	xh/e0
+	f	Lcom/discord/primitives/UserId;	receivingUserId	L
+c	com/discord/notifications/client/NotificationClient	yh/h
+	m	(Landroid/content/ContextWrapper;Lcom/discord/notifications/api/NotificationData;Ljava/util/Map;ZZ)V	showNotification	f
+	f	Lkotlin/jvm/functions/Function0;	shouldDisplayNotification	a
 c	com/discord/primitives/ChannelId	com/discord/primitives/ChannelId
+	f	J	snowflake	d
+c	com/discord/primitives/UserId	com/discord/primitives/UserId
 	f	J	snowflake	d
 c	com/discord/react_activities/ReactActivity	zi/g
 c	com/discord/theme/DiscordTheme	bl/t
