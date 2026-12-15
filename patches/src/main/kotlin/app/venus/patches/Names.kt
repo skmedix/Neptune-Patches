@@ -183,7 +183,8 @@ internal val discordNames = bytecodePatch {
             if ('(' !in member && classDef.fields.count { it.name == member.substringBefore(':') } > 1)
                 throw PatchException("Extension field $value ($name) shares its name with another field of its class")
         }
-        for (classDef in getAllClassesWithString(Names.EXTENSION_PREFIX).toList()) {
+        // A prefix match: getAllClassesWithString only finds whole strings.
+        for (classDef in classDefByStrings(Names.EXTENSION_PREFIX, app.morphe.patcher.StringComparisonType.STARTS_WITH).toList()) {
             if (!classDef.type.startsWith("Lapp/venus/")) continue
             val mutable = mutableClassDefBy(classDef)
             for (method in mutable.methods) {
