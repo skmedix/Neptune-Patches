@@ -1677,7 +1677,10 @@
     // Features that can get an account in trouble (#81): their Features row says so with red Risky and Experimental chips
     // under the title, and switching one on asks first in Discord's own dialog. Switching off, restoring a backup and
     // Reset never ask. The switch is controlled, so it stays off until you confirm.
-    const RISKY_FEATURES = {badges:() => tr("This is experimental. It tells Discord you're playing games you aren't, which breaks Discord's Terms of Service and could get your account suspended or banned.")};
+    const RISKY_FEATURES = {quests:() => tr("Discord can warn your account for completing Quests this way, and may limit or take away your Quest access. Use it at your own risk."), badges:() => tr("This is experimental. It tells Discord you're playing games you aren't, which breaks Discord's Terms of Service and could get your account suspended or banned.")};
+    // Risky features that are also experimental get a second chip.
+    const EXPERIMENTAL_FEATURES = {badges:true};
+    function riskLabel(feature, joiner) { return tr("Risky") + (EXPERIMENTAL_FEATURES[feature] ? joiner + tr("Experimental") : ""); }
     // Cancelling remounts the switch (riskCancels is in its key), so a native switch that already slid on slides back.
     let riskCancels = 0;
     function turnOnAsking(key, value) {
@@ -1701,16 +1704,16 @@
         useLanguage();
         const s = useRiskChips();
         const Text = inspectedExport(5692, "Text");
-        return el(RN.View, {accessible:true, accessibilityLabel:tr("Risky") + ", " + tr("Experimental") + ". " + tr(props.hint)},
-            riskChips(s),
+        return el(RN.View, {accessible:true, accessibilityLabel:riskLabel(props.feature, ", ") + ". " + tr(props.hint)},
+            riskChips(s, false, props.feature),
             // The same size and color as every other row's description, so this row doesn't look out of place.
             Text ? el(Text, {variant:"text-sm/medium", color:"text-muted"}, tr(props.hint)) : el(RN.Text, {style:{color:"#949ba4", fontSize:14}}, tr(props.hint)));
     }
-    function riskChips(s, flush) {
+    function riskChips(s, flush, feature) {
         const chip = (key, Icon, label) => el(RN.View, {key, style:s.chip},
             el(Icon, {size:"xxs", color:s.text.color}),
             el(RN.Text, {numberOfLines:1, style:s.text}, tr(label)));
-        return el(RN.View, {style:flush ? [s.row, {marginTop:0, marginBottom:0}] : s.row}, chip("risky", venusIcon(8000, "WarningIcon"), "Risky"), chip("experimental", venusIcon(17281, "BeakerIcon"), "Experimental"));
+        return el(RN.View, {style:flush ? [s.row, {marginTop:0, marginBottom:0}] : s.row}, chip("risky", venusIcon(8000, "WarningIcon"), "Risky"), EXPERIMENTAL_FEATURES[feature] && chip("experimental", venusIcon(17281, "BeakerIcon"), "Experimental"));
     }
     function useRiskChips() {
         return useThemed("riskChips", c => ({row:RISK_CHIP_DARK.row,
@@ -1721,14 +1724,14 @@
     // The card is the warning, so it doesn't repeat the list's chips inside it.
     const RISK_CARD_DARK = {card:{borderRadius:16, borderWidth:1, borderColor:"#f23f4366", backgroundColor:"#f23f4314", paddingHorizontal:16, paddingVertical:14, gap:8,
         flexDirection:"row", alignItems:"flex-start"}, badge:{width:36, height:36, borderRadius:18, alignItems:"center", justifyContent:"center", backgroundColor:"#f23f4329"}};
-    function riskCard(key, body) {
+    function riskCard(key, body, feature) {
         const s = useRiskChips(), c = useThemed("riskCard", t => ({card:Object.assign({}, RISK_CARD_DARK.card, {borderColor:t.BORDER_FEEDBACK_CRITICAL || t.TEXT_FEEDBACK_CRITICAL,
             backgroundColor:t.BACKGROUND_FEEDBACK_CRITICAL}), badge:RISK_CARD_DARK.badge}), RISK_CARD_DARK);
         const Warn = venusIcon(8000, "WarningIcon");
-        return el(RN.View, {key, style:[c.card, {gap:12}], accessible:true, accessibilityLabel:tr("Risky") + ", " + tr("Experimental") + ". " + tr(body)},
+        return el(RN.View, {key, style:[c.card, {gap:12}], accessible:true, accessibilityLabel:riskLabel(feature, ", ") + ". " + tr(body)},
             el(RN.View, {style:c.badge}, el(Warn, {size:"sm", color:s.text.color})),
             el(RN.View, {style:{flex:1, gap:4}},
-                el(RN.Text, {style:[s.text, {fontSize:14, fontWeight:"700"}]}, tr("Risky") + " \u00b7 " + tr("Experimental")),
+                el(RN.Text, {style:[s.text, {fontSize:14, fontWeight:"700"}]}, riskLabel(feature, " \u00b7 ")),
                 badgeText(tr(body), "text-sm/medium", "text-default", {color:"#dbdee1", fontSize:14})));
     }
     let stackNavigation, trailingSwitch, trailingChevron;
@@ -1816,7 +1819,7 @@
                     navigators.set(rowId, stackNavigation ? stackNavigation() : null);
                     return el(SubpageTrailing, {setting:key, label:tr(title), open});
                 } };
-            if (hint) next[rowId].useDescription = RISKY_FEATURES[key] ? () => el(RiskyDescription, {hint}) : () => tr(hint);
+            if (hint) next[rowId].useDescription = RISKY_FEATURES[key] ? () => el(RiskyDescription, {hint, feature:key}) : () => tr(hint);
         }
         // Option IDs are the ones earlier releases used, so nothing that points at them moves.
         const OPTION_IDS = {emojis:"VENUS_EMOJIS", stickers:"VENUS_STICKERS", hyperlinks:"VENUS_HYPERLINKS", pastelAll:"VENUS_PASTELALL", pastelContent:"VENUS_PASTELCONTENT", piDmHeader:"VENUS_PI_DM", piUserList:"VENUS_PI_LIST", piProfile:"VENUS_PI_PROFILE", piHideMobile:"VENUS_PI_MOBILE"};
@@ -6222,6 +6225,7 @@
         const Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, on = enabled("quests");
         const toggle = (key, label, subLabel, icon) => switchRow(Switch, key, label, subLabel, icon);
         const groups = [
+            riskCard("risk", "Discord can warn your account for completing Quests this way, and may limit or take away your Quest access. Use it at your own risk.", "quests"),
             on ? statusCard("status", questStatusText(), {title:questStatusTitle(), IconComponent:venusIcon(quest.error ? 13504 : quest.running ? 12181 : 14363,
                 quest.error ? "ChatWarningIcon" : quest.running ? "TimerIcon" : "QuestsIcon"),
                 footer:questShare() != null ? el(VenusProgress, {key:"progress:" + quest.running.id, value:questShare()}) : null}) : offCard("status", venusIcon(14363, "QuestsIcon"), "quests"),
@@ -7223,7 +7227,7 @@
         const Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, on = enabled("badges"), Button = inspectedExport(5699, "Button");
         const consent = on ? badgeConsented() : null;
         const groups = [
-            riskCard("risk", "Discord doesn't allow reporting games you aren't playing, so this could get your account suspended or banned. Use it at your own risk."),
+            riskCard("risk", "Discord doesn't allow reporting games you aren't playing, so this could get your account suspended or banned. Use it at your own risk.", "badges"),
             on ? badgeNowCard(s) : offCard("status", venusIcon(8857, "TrophyIcon"), "badges"),
             consent === false ? statusCard("consent", "Discord only counts games toward these badges while \"Use data to personalize my Discord experience\" is on.",
                 {title:tr("Personalization is off"), IconComponent:venusIcon(13504, "ChatWarningIcon"),

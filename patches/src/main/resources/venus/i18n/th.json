@@ -347,6 +347,7 @@
     "Direct message": "ข้อความส่วนตัว",
     "Direct messages": "ข้อความส่วนตัว",
     "Discord can take a day or two to add new play time.": "Discord อาจใช้เวลาหนึ่งถึงสองวันในการเพิ่มเวลาเล่นใหม่",
+    "Discord can warn your account for completing Quests this way, and may limit or take away your Quest access. Use it at your own risk.": "Discord อาจส่งคำเตือนถึงบัญชีของคุณที่ทำเควสต์ด้วยวิธีนี้ และอาจจำกัดหรือยกเลิกสิทธิ์เข้าถึงเควสต์ของคุณ ใช้งานโดยยอมรับความเสี่ยงเอง",
     "Discord crashed": "Discord ขัดข้อง",
     "Discord didn't reopen, so nothing changed. Try again in a moment.": "Discord ยังไม่ได้เปิดใหม่ จึงยังไม่มีการเปลี่ยนแปลง โปรดลองอีกครั้งในอีกสักครู่",
     "Discord doesn't allow reporting games you aren't playing, so this could get your account suspended or banned. Use it at your own risk.": "Discord ไม่อนุญาตให้รายงานเกมที่คุณไม่ได้เล่น บัญชีของคุณจึงอาจถูกระงับหรือแบน ใช้งานโดยยอมรับความเสี่ยงเอง",
