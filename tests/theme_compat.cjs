@@ -69,7 +69,7 @@ function bootWith(tables) {
     context.__r = id => modules[id] || null;
     return {context, api:context.__venusPatches, load, React};
 }
-// What Discord would draw for a token: resolveSemanticColor (587) reads an active experiment override first.
+// What Discord would draw for a token: resolveSemanticColor (575) reads an active experiment override first.
 function resolve(tables, token, slot) {
     const exp = tables.exp[token] && tables.exp[token]['mobile-visual-refresh'] && tables.exp[token]['mobile-visual-refresh'][slot];
     const e = exp || (tables.sem[token] && tables.sem[token][slot]);

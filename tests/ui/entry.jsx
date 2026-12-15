@@ -75,20 +75,20 @@ const me = { id: "123456789012345678", username: "venus", globalName: "Venus", a
 const store = extra => Object.assign({ addChangeListener() {}, removeChangeListener() {} }, extra);
 const go = route => { const next = new URLSearchParams(location.search); next.set("page", route); location.search = next.toString(); };
 const modules = {
-  17: React, 19: RN, 1164: { default: files },
-  5187: { Text: D.Text }, 5479: { Button: D.Button }, 7173: { FormSwitch: D.FormSwitch }, 6465: { TableRowIcon: D.TableRowIcon },
-  6457: { TableRow: D.TableRow }, 6542: { TableRowGroup: D.TableRowGroup, TableRowGroupTitle: D.TableRowGroupTitle }, 7172: { TableSwitchRow: D.TableSwitchRow },
-  6540: { TableRadioGroup: D.TableRadioGroup }, 6539: { TableRadioRow: D.TableRadioRow }, 6454: { TableCheckboxRow: D.TableCheckboxRow },
-  7016: { SearchField: D.SearchField }, 6563: { TextInput: D.TextInput }, 5477: { Stack: D.Stack }, 5191: { createStyles: D.createStyles },
-  587: { default: { colors: D.colors } }, 4926: { useThemeContext: () => ({ theme: D.themeName }) },
-  1392: { default: store({ getCurrentUser: () => me, getUser: id => id === me.id ? me : null }) },
-  4855: { default: store({ getFriendIDs: () => [], getRelationships: () => ({}) }) },
-  1505: { useStackNavigation: () => ({ navigate: go }) }, 15736: { onRouteSettingOnPress: ({ screen }) => go(screen.route) },
-  5400: { default: { show: o => console.log("DIALOG " + o.title + " | " + o.body) } },
-  4904: { default: { open: (key, o) => console.log("TOAST " + (o && o.text)) } },
-  7165: { Clipboard: { setString() {}, getString: () => Promise.resolve("") } },
+  17: React, 19: RN, 1148: { default: files },
+  5692: { Text: D.Text }, 5699: { Button: D.Button }, 7608: { FormSwitch: D.FormSwitch }, 6213: { TableRowIcon: D.TableRowIcon },
+  6202: { TableRow: D.TableRow }, 6198: { TableRowGroup: D.TableRowGroup, TableRowGroupTitle: D.TableRowGroupTitle }, 7607: { TableSwitchRow: D.TableSwitchRow },
+  7309: { TableRadioGroup: D.TableRadioGroup }, 7311: { TableRadioRow: D.TableRadioRow }, 7239: { TableCheckboxRow: D.TableCheckboxRow },
+  7464: { SearchBar: D.SearchField }, 7332: { TextInput: D.TextInput }, 6173: { Stack: D.Stack }, 5101: { createStyles: D.createStyles },
+  575: { default: { colors: D.colors } }, 5118: { useThemeContext: () => ({ theme: D.themeName }) },
+  1388: { default: store({ getCurrentUser: () => me, getUser: id => id === me.id ? me : null }) },
+  5043: { default: store({ getFriendIDs: () => [], getRelationships: () => ({}) }) },
+  1502: { useStackNavigation: () => ({ navigate: go }) }, 16260: { onRouteSettingOnPress: ({ screen }) => go(screen.route) },
+  6105: { default: { show: o => console.log("DIALOG " + o.title + " | " + o.body) } },
+  5783: { default: { open: (key, o) => console.log("TOAST " + (o && o.text)) } },
+  7599: { Clipboard: { setString() {}, getString: () => Promise.resolve("") } },
   // Voice channel options: the sounds Discord's soundboard store has loaded, one list per server (the servers come from scenes.jsx).
-  5528: { default: store({ getSounds: () => SOUNDS }) }, 5530: { DEFAULT_SOUND_GUILD_ID: "0" }, 7324: { maybeFetchSoundboardSounds() {} },
+  6981: { default: store({ getSounds: () => SOUNDS }) }, 6983: { DEFAULT_SOUND_GUILD_ID: "0" }, 10466: { maybeFetchSoundboardSounds() {} },
 };
 const sound = (guildId, i, name, emojiName) => ({ soundId: String(100 + i), guildId, name, emojiName, emojiId: null, available: true });
 const SOUNDS = q.get("sounds") === "0" ? new Map() : new Map([
@@ -123,24 +123,24 @@ function colorTables() {
   const d = colorsAll;
   D.tables.raw = Object.assign({}, d.raw);
   D.tables.sem = JSON.parse(JSON.stringify(d.sem));
-  modules[591] = { _private: { RawColors: D.tables.raw } };
-  modules[589] = { _private: { SemanticColors: D.tables.sem } };
-  modules[590] = { _private: { SemanticColorExperiments: JSON.parse(JSON.stringify(d.exp || {})) } };
-  modules[1207] = { default: store({ theme: D.themeName, emitChange() { rerender(); } }) };
+  modules[579] = { _private: { RawColors: D.tables.raw } };
+  modules[577] = { _private: { SemanticColors: D.tables.sem } };
+  modules[578] = { _private: { SemanticColorExperiments: JSON.parse(JSON.stringify(d.exp || {})) } };
+  modules[1192] = { default: store({ theme: D.themeName, emitChange() { rerender(); } }) };
 }
 function boot() {
   colorTables();
-  modules[15602] = { SETTING_RENDERER_CONFIG: { ACCOUNT: { type: "route", IconComponent: D.makeIcon("UserCircleIcon") } } };
-  modules[15733] = { SettingsList: D.makeSettingsList(() => registry) };
-  modules[15736] = { toSettingListItems: node => node };
-  modules[15735] = { renderSettingItem: D.makeSettingItem(() => registry) };
-  modules[15601] = { default: D.makeBlocklistStore() };
-  modules[11084] = { createList: x => x };
+  modules[16092] = { SETTING_RENDERER_CONFIG: { ACCOUNT: { type: "route", IconComponent: D.makeIcon("UserCircleIcon") } } };
+  modules[16257] = { SettingsList: D.makeSettingsList(() => registry) };
+  modules[16260] = { toSettingListItems: node => node };
+  modules[16259] = { renderSettingItem: D.makeSettingItem(() => registry) };
+  modules[16091] = { default: D.makeBlocklistStore() };
+  modules[12030] = { createList: x => x };
   const define = (id, exports) => global.__d((g, r, i, a, module) => { module.exports = exports; }, id, []);
   define(120, { default: () => {} });
-  [17, 19, 1164, 6542, 7172, 15733, 15735, 15736, 15601, 11084, 15602, 591, 589, 590, 1207].concat(S.hooked).forEach(id => define(id, modules[id]));
+  [17, 19, 1148, 6198, 7607, 16257, 16259, 16260, 16091, 12030, 16092, 579, 577, 578, 1192].concat(S.hooked).forEach(id => define(id, modules[id]));
   defined[120].exports.default();
-  registry = defined[15602].exports.SETTING_RENDERER_CONFIG;
+  registry = defined[16092].exports.SETTING_RENDERER_CONFIG;
 }
 
 window.__venusStart = function () {
