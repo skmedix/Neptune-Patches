@@ -1,3 +1,9 @@
+## 1.22.0-dev.2 (2026-12-15)
+
+### 🔧 Improvements
+
+* **Discord:** Removed the `HypeSquad house` patch: Discord removed the API it used to join or leave a house
+
 ## 1.22.0-dev.1 (2026-12-15)
 
 ### 🚀 Updated App Support
