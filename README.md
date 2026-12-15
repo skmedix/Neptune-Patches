@@ -1,15 +1,15 @@
-# Venus Patches
+# Neptune Patches
 
 Extra features and privacy options for Discord on Android, patched in with **[Morphe](https://morphe.software)**. No tracking, and everything works offline except ReviewDB, Translate messages, Fix link previews and Bring back Tenor GIFs.
 
-[**Add to Morphe**](https://morphe.software/add-source?github=skmedix/Neptune-Patches&name=Venus%20Patches) · [Downloads](https://github.com/skmedix/Neptune-Patches/releases) · [What's new](CHANGELOG.md) · [Report a problem](https://github.com/skmedix/Neptune-Patches/issues)
+[**Add to Morphe**](https://morphe.software/add-source?github=skmedix/Neptune-Patches&name=Neptune%20Patches) · [Downloads](https://github.com/skmedix/Neptune-Patches/releases) · [What's new](CHANGELOG.md) · [Report a problem](https://github.com/skmedix/Neptune-Patches/issues)
 
 **Works with:** Discord **357.17 - Stable** (the original APKM).
 
 ## Install
 
 1. Install [Morphe Manager](https://github.com/MorpheApp/morphe-manager/releases).
-2. Tap **[Add to Morphe](https://morphe.software/add-source?github=skmedix/Neptune-Patches&name=Venus%20Patches)**, or add `https://github.com/skmedix/Neptune-Patches` as a source.
+2. Tap **[Add to Morphe](https://morphe.software/add-source?github=skmedix/Neptune-Patches&name=Neptune%20Patches)**, or add `https://github.com/skmedix/Neptune-Patches` as a source.
 3. Pick the **original** Discord 357.17 APKM, not an already patched one.
 4. Keep the default selection (everything except **Custom branding**), then patch and install.
 5. Open **Discord Settings → Venus → Features** and turn on what you want. Everything starts off.
@@ -123,4 +123,4 @@ python3 scripts/build.py    # builds and tests patches/build/libs/*.mpp
 
 [GPL-3.0](LICENSE). Notices are in [NOTICE](NOTICE).
 
-Venus Patches was created by [VenusIsJaded](https://github.com/VenusIsJaded/Venus-Patches); this fork continues it.
+Neptune Patches continues Venus Patches, created by [VenusIsJaded](https://github.com/VenusIsJaded/Venus-Patches).

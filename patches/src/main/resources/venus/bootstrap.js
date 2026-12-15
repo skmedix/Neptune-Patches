@@ -1,4 +1,4 @@
-/* Venus Patches: bundled, offline runtime. No remote code or full client mod required. */
+/* Neptune Patches: bundled, offline runtime. No remote code or full client mod required. */
 (function (global) {
     "use strict";
     if (global.__venusPatches) return;
@@ -1660,7 +1660,7 @@
         }
         // About: the version and how many features are on, whether settings are saved, and where to get help.
         next.VENUS_VERSION = { type: "static", parent: "VENUS_GENERAL", IconComponent: venusIcon(11137, "TagIcon", icon),
-            useTitle: () => "Venus Patches " + revision, useDescription: function () { useSettings(); return featureSummary(); } };
+            useTitle: () => "Neptune Patches " + revision, useDescription: function () { useSettings(); return featureSummary(); } };
         next.VENUS_STATUS = { type: "static", parent: "VENUS_GENERAL", IconComponent: venusIcon(5805, "CircleInformationIcon", icon),
             useTitle: () => { useLanguage(); return tr("Status"); }, useDescription: function () { useSettings(); return aboutText(); } };
         const links = [];
@@ -1671,8 +1671,8 @@
         }
         link("VENUS_LINK_CHANGES", "What's new", "Changes in each release.", REPO + "/blob/main/CHANGELOG.md", 17524, "SparklesIcon");
         link("VENUS_LINK_ISSUES", "Report a problem", "Opens a new issue on GitHub.", REPO + "/issues/new/choose", 17463, "BugIcon");
-        link("VENUS_LINK_SOURCE", "Source code", "Venus Patches on GitHub. Free and open source (GPL-3.0).", REPO, 12543, "LinkExternalSmallIcon");
-        route("VENUS_GENERAL", "About", [section("Venus Patches", ["VENUS_VERSION", "VENUS_STATUS"]), section("Links", links)], undefined,
+        link("VENUS_LINK_SOURCE", "Source code", "Neptune Patches on GitHub. Free and open source (GPL-3.0).", REPO, 12543, "LinkExternalSmallIcon");
+        route("VENUS_GENERAL", "About", [section("Neptune Patches", ["VENUS_VERSION", "VENUS_STATUS"]), section("Links", links)], undefined,
             venusIcon(5805, "CircleInformationIcon", icon));
         // The nodes above stay for Discord's settings search; the page itself is the designed About page.
         next.VENUS_GENERAL.screen.getComponent = () => AboutSettings;
@@ -2453,7 +2453,7 @@
             el(RN.View, {key:"hero", style:s.hero},
                 el(RN.View, {style:{alignItems:"center", gap:6}, accessible:true},
                     popIn("logo", el(RN.View, {style:s.logo}, el(Sparkles, {size:"lg", color:"#ffffff"}))),
-                    text("Venus Patches " + revision, "heading-lg/bold", "text-strong", {color:"#f2f3f5", fontSize:20, fontWeight:"700"}),
+                    text("Neptune Patches " + revision, "heading-lg/bold", "text-strong", {color:"#f2f3f5", fontSize:20, fontWeight:"700"}),
                     text(tr("For Discord {version}", {version:DISCORD_VERSION}), "text-sm/medium", "text-muted", {color:"#949ba4", fontSize:14})),
                 el(RN.View, {style:{alignSelf:"stretch", gap:10, marginTop:14}},
                     text(keys.length ? tr("{on} of {total} turned on", {on, total:keys.length}) : tr("No features were patched in."), "text-md/semibold", "text-strong", {color:"#f2f3f5", fontSize:16, fontWeight:"600"}),
@@ -2469,7 +2469,7 @@
             el(Group, {key:"links", title:tr("Links")},
                 linkRow("changes", "What's new", "Changes in each release.", REPO + "/blob/main/CHANGELOG.md", 17524, "SparklesIcon"),
                 linkRow("issues", "Report a problem", "Opens a new issue on GitHub.", REPO + "/issues/new/choose", 17463, "BugIcon"),
-                linkRow("source", "Source code", "Venus Patches on GitHub. Free and open source (GPL-3.0).", REPO, 12543, "LinkExternalSmallIcon")),
+                linkRow("source", "Source code", "Neptune Patches on GitHub. Free and open source (GPL-3.0).", REPO, 12543, "LinkExternalSmallIcon")),
             troubleshootingGroup(ui),
             footnote("note", "Nothing is tracked, and everything works offline except the features that say they use a service.")];
         return settingsBody(ui, groups);
@@ -2492,7 +2492,8 @@
     }
     // Backup and restore (#68): every Venus setting in one small JSON file, so patching again or a new phone doesn't
     // mean setting everything up again. Never includes the ReviewDB sign-in, saved accounts or kept deleted messages.
-    const BACKUP_APP = "Venus Patches", BACKUP_FORMAT = 1, BACKUP_MAX_BYTES = 1024 * 1024;
+    // Backups from Venus Patches say so in "app"; they still import.
+    const BACKUP_APP = "Neptune Patches", BACKUP_APPS = [BACKUP_APP, "Venus Patches"], BACKUP_FORMAT = 1, BACKUP_MAX_BYTES = 1024 * 1024;
     function backupDate(ms) {
         const d = new Date(ms), pad = n => (n < 10 ? "0" : "") + n;
         return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
@@ -2537,7 +2538,7 @@
         let data;
         try { data = JSON.parse(text.trim()); } catch (_) { throw new Error(tr("That isn't a Venus backup.")); }
         if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error(tr("That isn't a Venus backup."));
-        const wrapped = data.app === BACKUP_APP && data.settings && typeof data.settings === "object" && !Array.isArray(data.settings);
+        const wrapped = BACKUP_APPS.indexOf(data.app) >= 0 && data.settings && typeof data.settings === "object" && !Array.isArray(data.settings);
         if (wrapped && typeof data.format === "number" && data.format > BACKUP_FORMAT) throw new Error(tr("This backup is from a newer Venus. Update Venus to restore it."));
         const raw = migrateSettings(Object.assign({}, wrapped ? data.settings : data)), values = {}, defaults = defaultSettings();
         Object.keys(defaults).forEach(key => { const value = acceptedSetting(key, raw[key]); if (value !== undefined) values[key] = value; });
@@ -12218,7 +12219,7 @@
             try { if (fg && typeof fg.removeServiceHandler === "function") fg.removeServiceHandler(BACKGROUND_SERVICE_KEY); } catch (_) {}
             return;
         }
-        const title = tr("Venus Patches");
+        const title = tr("Neptune Patches");
         const content = questBusy && quest.running ? tr("Now: {name}.", {name:quest.running.name}) :
             questBusy ? tr("Quest Completer") :
             badgeBusy && badges.current ? tr("Playing {name}", {name:badges.current.game.name}) :

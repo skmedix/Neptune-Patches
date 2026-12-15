@@ -20,8 +20,8 @@ provided that such references:
 - Do not suggest authorship by the Morphe project; and
 - Appear only in a secondary or descriptive context, not as part of the product or project name.
 
-Venus Patches NOTICE
-====================
+Neptune Patches NOTICE
+======================
 
 Some features are based on ideas from community Discord plugins. The code is written for this
 project: it hooks Discord's own pinned 350.8 JavaScript bundle and doesn't include or load
@@ -32,7 +32,7 @@ under The Unlicense. Release 1.3.9 briefly replaced them with Venus-drawn glyphs
 brings the original icons back.
 
 ReviewDB talks to the community ReviewDB service (manti.vendicated.dev) only when you turn it
-on. Venus Patches isn't affiliated with or endorsed by that service, or by Discord Inc.
+on. Neptune Patches isn't affiliated with or endorsed by that service, or by Discord Inc.
 Discord is a trademark of Discord Inc.
 
 Quest Completer is based on the approach of community quest scripts: aamiaa's "Complete Recent
@@ -63,4 +63,4 @@ Custom branding renames the package, its permission and its providers the same w
 
 Bring back Tenor GIFs is based on the idea of Livie's BringBackTenor Vendetta plugin (lvwmwm/vendettian-plugins). Its
 code is written for this project against Discord 350.8's own GIF picker. It asks Tenor's public v1 API
-(g.tenor.com) for GIFs only while it's on. Venus Patches isn't affiliated with or endorsed by Tenor or Google.
+(g.tenor.com) for GIFs only while it's on. Neptune Patches isn't affiliated with or endorsed by Tenor or Google.

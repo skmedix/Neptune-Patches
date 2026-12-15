@@ -1,4 +1,4 @@
-name: Build Venus Patches
+name: Build Neptune Patches
 
 on:
   push:
@@ -58,7 +58,7 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: venus-patches-mpp
+          name: neptune-patches-mpp
           path: |
             patches/build/libs/*.mpp
             patches/build/libs/SHA256SUMS

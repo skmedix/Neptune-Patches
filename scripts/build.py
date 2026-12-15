@@ -896,7 +896,7 @@ def build():
         "--output", dex, classes)
     # Same JVM classes + classes.dex layout and manifest keys as the official plugin.
     manifest = "\r\n".join([
-        "Manifest-Version: 1.0", "Name: Venus Patches",
+        "Manifest-Version: 1.0", "Name: Neptune Patches",
         "Description: Extra features and privacy options for Discord on Android.",
         f"Version: {VERSION}", "Patcher-Version: 1.15.0",
         "Source: https://github.com/skmedix/Neptune-Patches",

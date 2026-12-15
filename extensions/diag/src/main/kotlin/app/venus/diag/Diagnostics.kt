@@ -198,7 +198,7 @@ object Diagnostics {
         line(out, "Discord open for", duration(now - startedAt))
         val c = app
         if (c != null) {
-            line(out, "Venus Patches", venusRevision(c))
+            line(out, "Neptune Patches", venusRevision(c))
             line(out, "Discord", discordVersion(c))
         }
     }
@@ -215,7 +215,7 @@ object Diagnostics {
     private fun details(out: java.lang.StringBuilder) {
         val c = app ?: return
         section(out, "Discord and Venus")
-        line(out, "Venus Patches", venusRevision(c))
+        line(out, "Neptune Patches", venusRevision(c))
         line(out, "Discord", discordVersion(c))
         line(out, "Package", c.packageName)
         line(out, "Installed by", try { installer(c) } catch (_: Throwable) { null })
@@ -645,6 +645,12 @@ object Diagnostics {
         show(activity, text, false)
     }
 
+    /** The patches version in a report; reports written by Venus Patches name it that way. */
+    private fun patchesVersion(report: String): String {
+        val version = field(report, "Neptune Patches")
+        return if (version.length > 0) version else field(report, "Venus Patches")
+    }
+
     private fun field(report: String, key: String): String {
         val raw = report as java.lang.String
         val at = raw.indexOf("\n" + key + ": ")
@@ -770,7 +776,7 @@ object Diagnostics {
             val chips = LinearLayout(activity)
             chips.orientation = LinearLayout.VERTICAL
             chips.setPadding(0, dp(12), 0, 0)
-            for (pair in arrayOf(arrayOf("Venus", field(report, "Venus Patches")), arrayOf("Discord", field(report, "Discord")),
+            for (pair in arrayOf(arrayOf("Neptune", patchesVersion(report)), arrayOf("Discord", field(report, "Discord")),
                     arrayOf(Build.MANUFACTURER, Build.MODEL + " · Android " + Build.VERSION.RELEASE))) {
                 if (pair[1].length == 0) continue
                 val chip = LinearLayout(activity)

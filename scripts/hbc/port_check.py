@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Porting & verification assistant for upgrading Venus Patches to a new Discord Android release.
+Porting & verification assistant for upgrading Neptune Patches to a new Discord Android release.
 
 Usage:
     python3 scripts/hbc/port_check.py [work/new/assets/index.android.bundle]
