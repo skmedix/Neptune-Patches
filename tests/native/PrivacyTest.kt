@@ -4,6 +4,8 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.DexFileFactory
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.*
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -18,10 +20,13 @@ import java.util.zip.ZipFile
 /** Detached method assembly and in-memory HBC fixtures only. Never runs Patcher or writes an APK. */
 private data class Quad<A, B, C, D>(val a: A, val b: B, val c: C, val d: D)
 
+/** Hands-free AudioManager calls in Phoenix's audio code, which "Keep Bluetooth audio clear in calls" leaves alone. */
+private const val PHOENIX_HANDSFREE_CALLS = 4
+
 fun main(args: Array<String>) {
     val groups = listOf(HbcPrivacy.analytics, HbcPrivacy.telemetry, HbcPrivacy.crash)
     val natives = NativePrivacy.crash + NativePrivacy.telemetry + NativePrivacy.attribution + NativePrivacy.advertising
-    check(natives.size == 139 && natives.distinct().size == natives.size)
+    check(natives.size == 104 && natives.distinct().size == natives.size)
     check(groups.flatten().size == 101 && groups.flatten().map { it.offset }.distinct().size == 101)
     check(HbcPrivacy.resolvedPromise.last() == 6.toByte())
     // Cross-check every opcode constant against scripts/hbc/ops.txt (Hermes 250829098 BytecodeList.def)
@@ -99,15 +104,38 @@ fun main(args: Array<String>) {
     for (case in 0..4) checkHermesCorruption(original, case)
     checkHermesComposition(original, groups, args.getOrNull(1))
     val dex = DexFileFactory.loadDexContainer(apk, Opcodes.getDefault())
-    val methods = dex.dexEntryNames.flatMap { dex.getEntry(it)!!.dexFile.classes.flatMap { it.methods } }
-    // Assemble the shared loader in isolation and verify that it cannot select a file/OTA loader.
-    val loader = MutableMethod(methods.single { it.definingClass == "Lcom/facebook/react/runtime/ReactInstance;" && it.name == "loadJSBundle" })
-    pinPackagedDiscordBundle(loader)
-    val loaderPrefix = loader.implementation!!.instructions.take(5)
-    check(loaderPrefix.mapNotNull { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string } == listOf("assets://index.android.bundle"))
-    check(loaderPrefix.mapNotNull { ((it as? ReferenceInstruction)?.reference as? MethodReference)?.name } == listOf("createAssetLoader"))
+    val classes = dex.dexEntryNames.flatMap { dex.getEntry(it)!!.dexFile.classes }
+    val methods = classes.flatMap { it.methods }
+    /** The method a Venus name points to in this build (see Names.kt). */
+    fun venus(owner: String, name: String, returnType: String, parameters: List<String>): Method {
+        val (target, targetName, descriptor) = Names.method(owner, name, "(${parameters.joinToString("")})$returnType")
+        return methods.singleOrNull { it.definingClass == target && it.name == targetName &&
+            "(${it.parameterTypes.joinToString("")})${it.returnType}" == descriptor } ?: error("$owner->$name$descriptor not found")
+    }
+    /** The one method the patches find by content with [matches]. */
+    fun found(what: String, matches: (Method, ClassDef) -> Boolean): Method {
+        val all = classes.flatMap { c -> c.methods.filter { matches(it, c) } }
+        return all.singleOrNull() ?: error("$what: ${all.size} matches")
+    }
+    fun resolves(ref: MethodReference) = methods.any { it.definingClass == ref.definingClass && it.name == ref.name &&
+        it.returnType == ref.returnType && it.parameterTypes.map { p -> p.toString() } == ref.parameterTypes.map { p -> p.toString() } }
+    fun fieldResolves(field: FieldReference) =
+        classes.any { c -> c.type == field.definingClass && c.fields.any { it.name == field.name && it.type == field.type } }
+    // Switch payloads are 4-byte aligned, so re-encoding a method with a switch adds or drops a padding nop before them.
+    fun ops(code: Iterable<Instruction>) = code.map { it.opcode }.filter { it != Opcode.NOP }
+    // A merged case check ([MergedCase.only]): copy this, read the discriminator, load the case, branch away.
+    val caseCheck = listOf(Opcode.MOVE_OBJECT_FROM16, Opcode.IGET, Opcode.CONST, Opcode.IF_NE)
+    // The packaged bundle: getBundle answers that no OTA bundle is installed, before any of Discord's code.
+    val bundleSource = venus(BUNDLE_UPDATER, "getBundle", "Lcom/discord/bundle_updater/BundleUpdater\$OtaBundle;", listOf())
+    val bundle = MutableMethod(bundleSource)
+    pinPackagedDiscordBundle(bundle)
+    val bundleCode = bundle.implementation!!.instructions.toList()
+    check(bundleCode.size == bundleSource.implementation!!.instructions.count() + 2 &&
+        bundleCode.take(2).map { it.opcode } == listOf(Opcode.CONST_4, Opcode.RETURN_OBJECT) &&
+        (bundleCode[0] as NarrowLiteralInstruction).narrowLiteral == 0) { "getBundle must answer null first" }
+    check(bundleCode.drop(2).map { it.opcode } == bundleSource.implementation!!.instructions.map { it.opcode })
     // Launch OTA checks return no Future; a check with a callback runs Discord's own code unchanged.
-    val otaMethod = methods.single { it.definingClass == BUNDLE_UPDATER && it.name == "checkForUpdate" && it.parameterTypes.size == 2 }
+    val otaMethod = found("OTA check") { m, _ -> isLaunchOtaCheck(m) }
     val otaUntouched = otaMethod.implementation!!.instructions.map { it.opcode }
     val ota = MutableMethod(otaMethod)
     skipLaunchOtaChecks(ota)
@@ -116,51 +144,50 @@ fun main(args: Array<String>) {
     check(otaGuarded.size == otaUntouched.size + OTA_GUARD_SIZE) { "OTA guard is ${otaGuarded.size - otaUntouched.size} instructions" }
     check(otaGuarded.drop(OTA_GUARD_SIZE).map { it.opcode } == otaUntouched) { "Discord's own OTA code changed" }
     check(otaGuarded.take(OTA_GUARD_SIZE).map { it.opcode } == listOf(Opcode.IF_NEZ, Opcode.CONST_4, Opcode.RETURN_OBJECT, Opcode.NOP))
-    check((otaGuarded[0] as OneRegisterInstruction).registerA == ota.implementation!!.registerCount - 1) { "OTA guard must test the callback" }
+    // Static (updater, flags, callback, mask): the callback is p2, the third register from the end.
+    check((otaGuarded[0] as OneRegisterInstruction).registerA == ota.implementation!!.registerCount - 2) { "OTA guard must test the callback" }
     // Quest Completer's User-Agent guard, assembled on Discord's real interceptor (a detached fixture, not a Patcher run).
-    val interceptorMethod = methods.single { it.definingClass == USER_AGENT_INTERCEPTOR && it.name == "intercept" }
+    val interceptorMethod = found("User-Agent interceptor") { m, c -> isUserAgentInterceptor(m, c) }
     val untouched = interceptorMethod.implementation!!.instructions.map { it.opcode }
     val interceptor = MutableMethod(interceptorMethod)
     keepDesktopQuestAgent(interceptor)
     val guarded = interceptor.implementation!!.instructions.toList()
     check(interceptor.implementation!!.registerCount == interceptorMethod.implementation!!.registerCount) { "Guard changed the register count" }
-    check(guarded.size == untouched.size + QUEST_AGENT_GUARD_SIZE) { "Guard is ${guarded.size - untouched.size} instructions, expected $QUEST_AGENT_GUARD_SIZE" }
-    check(guarded.drop(QUEST_AGENT_GUARD_SIZE).map { it.opcode } == untouched) { "Discord's own User-Agent code changed" }
-    // The last added instruction is the nop both branches land on; the 13 before it are the guard itself.
-    check(guarded[QUEST_AGENT_GUARD_SIZE - 1].opcode == Opcode.NOP)
-    val guard = guarded.take(QUEST_AGENT_GUARD_SIZE - 1)
-    check(guard.map { it.opcode } == listOf(Opcode.INVOKE_INTERFACE, Opcode.MOVE_RESULT_OBJECT, Opcode.CONST_STRING, Opcode.INVOKE_VIRTUAL,
-        Opcode.MOVE_RESULT_OBJECT, Opcode.IF_EQZ, Opcode.CONST_STRING, Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT, Opcode.IF_EQZ,
-        Opcode.INVOKE_INTERFACE, Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT)) { "Guard opcodes: ${guard.map { it.opcode }}" }
+    // The guard ends at its label's nop.
+    val agentAdded = guarded.indexOfFirst { it.opcode == Opcode.NOP } + 1
+    check(agentAdded == QUEST_AGENT_GUARD_SIZE || agentAdded == QUEST_AGENT_GUARD_SIZE + MergedCase.ONLY_SIZE) { "Guard is $agentAdded instructions: ${guarded.take(agentAdded + 2).map { it.opcode }}" }
+    check(ops(guarded.drop(agentAdded)) == ops(interceptorMethod.implementation!!.instructions)) { "Discord's own User-Agent code changed" }
+    val agentCase = agentAdded - QUEST_AGENT_GUARD_SIZE
+    if (agentCase > 0) check(guarded.take(agentCase).map { it.opcode } == caseCheck) { "User-Agent case check: ${guarded.take(agentCase).map { it.opcode }}" }
+    // The last added instruction is the nop every branch lands on.
+    check(guarded[agentAdded - 1].opcode == Opcode.NOP)
+    val guard = guarded.subList(agentCase, agentAdded - 1)
+    check(guard.map { it.opcode } == listOf(Opcode.MOVE_OBJECT_FROM16, Opcode.INVOKE_INTERFACE, Opcode.MOVE_RESULT_OBJECT, Opcode.IGET_OBJECT,
+        Opcode.CONST_STRING, Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT_OBJECT, Opcode.IF_EQZ, Opcode.CONST_STRING, Opcode.INVOKE_VIRTUAL,
+        Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.INVOKE_INTERFACE, Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT)) { "Guard opcodes: ${guard.map { it.opcode }}" }
     check(guard.mapNotNull { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string } == listOf("User-Agent", QUEST_DESKTOP_AGENT))
-    // Both if-eqz jump past the guard to the label's nop, just before Discord's own first instruction.
-    val guardUnits = guard.sumOf { it.codeUnits }
-    for (index in listOf(5, 9)) {
-        val at = guard.take(index).sumOf { it.codeUnits }
-        check(at + (guard[index] as OffsetInstruction).codeOffset == guardUnits) { "Guard branch $index lands at the wrong place" }
-        check((guard[index] as OneRegisterInstruction).registerA == 1)
+    // Every branch jumps past the guard to the label's nop, just before Discord's own first instruction.
+    val agentCode = guarded.take(agentAdded - 1)
+    val agentUnits = agentCode.sumOf { it.codeUnits }
+    for ((index, instruction) in agentCode.withIndex()) if (instruction is OffsetInstruction) {
+        check(agentCode.take(index).sumOf { it.codeUnits } + instruction.codeOffset == agentUnits) { "Guard branch $index lands at the wrong place" }
     }
-    // Only v0-v2 and the Chain parameter (p1 = v4 of 5) are touched.
+    // Only v0-v3 are written; the Chain parameter (p1) is copied into v3 first.
     val parameter = interceptor.implementation!!.registerCount - 1
-    for (instruction in guard) {
-        val regs = when (instruction) {
-            is FiveRegisterInstruction -> listOf(instruction.registerC, instruction.registerD, instruction.registerE,
-                instruction.registerF, instruction.registerG).take(instruction.registerCount)
-            is OneRegisterInstruction -> listOf(instruction.registerA)
-            else -> emptyList()
-        }
-        check(regs.all { it in 0..2 || it == parameter }) { "Guard touches register outside v0-v2/p1: $regs" }
-    }
+    check((guard[0] as TwoRegisterInstruction).let { it.registerA == 3 && it.registerB == parameter }) { "Guard must copy the Chain parameter" }
+    for (instruction in agentCode) if (instruction is OneRegisterInstruction && instruction !is OffsetInstruction)
+        check(instruction.registerA in 0..3) { "Guard writes outside v0-v3" }
     val calls = guard.mapNotNull { ((it as? ReferenceInstruction)?.reference as? MethodReference) }
-    check(calls.map { it.definingClass + "->" + it.name } == listOf("Lokhttp3/Interceptor\$Chain;->h", "Lokhttp3/Request;->a",
-        "Ljava/lang/String;->startsWith", "Lokhttp3/Interceptor\$Chain;->a"))
-    for (call in calls.filter { it.definingClass != "Ljava/lang/String;" })
-        check(methods.any { it.definingClass == call.definingClass && it.name == call.name && it.returnType == call.returnType &&
-            it.parameterTypes.map { p -> p.toString() } == call.parameterTypes.map { p -> p.toString() } }) { "Unresolved host call $call" }
-    check((guard[10] as FiveRegisterInstruction).let { it.registerC == parameter && it.registerD == 0 }) { "Guard must proceed with the original request" }
+    check(calls.map { it.toString() } == listOf(
+        Names.smali("Lokhttp3/Interceptor\$Chain;->request()Lokhttp3/Request;"),
+        Names.smali("Lokhttp3/Headers;->get(Ljava/lang/String;)Ljava/lang/String;"),
+        "Ljava/lang/String;->startsWith(Ljava/lang/String;)Z",
+        Names.smali("Lokhttp3/Interceptor\$Chain;->proceed(Lokhttp3/Request;)Lokhttp3/Response;"))) { "Guard calls: $calls" }
+    for (call in calls.filter { it.definingClass != "Ljava/lang/String;" }) check(resolves(call)) { "Unresolved host call $call" }
+    for (field in guard.mapNotNull { (it as? ReferenceInstruction)?.reference as? FieldReference }) check(fieldResolves(field)) { "Unresolved field $field" }
+    check((guard[12] as FiveRegisterInstruction).let { it.registerC == 3 && it.registerD == 0 }) { "Guard must proceed with the original request" }
     // Force system font: assembled on Discord's real font lookup and Application.onCreate (detached fixtures).
-    val fontMethod = methods.single { it.definingClass == FONT_MANAGER && it.name == "getTypeface" &&
-        it.parameterTypes.map { p -> p.toString() } == listOf("Ljava/lang/String;", FONT_STYLE, "Landroid/content/res/AssetManager;") }
+    val fontMethod = venus(FONT_MANAGER, "getTypeface", "Landroid/graphics/Typeface;", listOf("Ljava/lang/String;", FONT_STYLE, "Landroid/content/res/AssetManager;"))
     val fontOriginal = fontMethod.implementation!!.instructions.map { it.opcode }
     val font = MutableMethod(fontMethod)
     useSystemFont(font)
@@ -169,24 +196,24 @@ fun main(args: Array<String>) {
     check(fontGuarded.size == fontOriginal.size + SYSTEM_FONT_GUARD_SIZE) { "Font guard is ${fontGuarded.size - fontOriginal.size} instructions" }
     check(fontGuarded.drop(SYSTEM_FONT_GUARD_SIZE).map { it.opcode } == fontOriginal) { "Discord's own font lookup changed" }
     val fontGuard = fontGuarded.take(SYSTEM_FONT_GUARD_SIZE - 1)
-    check(fontGuard.map { it.opcode } == listOf(Opcode.SGET_BOOLEAN, Opcode.IF_EQZ, Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT,
-        Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT_OBJECT, Opcode.IF_EQZ, Opcode.RETURN_OBJECT)) { "Font guard opcodes: ${fontGuard.map { it.opcode }}" }
+    check(fontGuard.map { it.opcode } == listOf(Opcode.SGET_BOOLEAN, Opcode.IF_EQZ, Opcode.CONST_4, Opcode.IGET, Opcode.CONST_16, Opcode.IF_LT,
+        Opcode.CONST_4, Opcode.IGET_BOOLEAN, Opcode.IF_EQZ, Opcode.ADD_INT_LIT8, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT_OBJECT,
+        Opcode.IF_EQZ, Opcode.RETURN_OBJECT)) { "Font guard opcodes: ${fontGuard.map { it.opcode }}" }
     check(fontGuarded[SYSTEM_FONT_GUARD_SIZE - 1].opcode == Opcode.NOP)
+    // Both "Discord's font" branches land on the nop; the style branches stay inside the guard.
     val fontUnits = fontGuard.sumOf { it.codeUnits }
-    for (index in listOf(1, 6)) {
+    for (index in listOf(1, 12)) {
         val at = fontGuard.take(index).sumOf { it.codeUnits }
         check(at + (fontGuard[index] as OffsetInstruction).codeOffset == fontUnits) { "Font guard branch $index lands at the wrong place" }
     }
-    // p1 = family name, p2 = TypefaceStyle: only v0 is written.
+    // p1 = family name, p2 = TypefaceStyle: only v0-v2 are written.
     val fontRegs = font.implementation!!.registerCount
-    check(fontRegs == 6) { "Font lookup has $fontRegs registers, expected 6" }
-    check((fontGuard[2] as FiveRegisterInstruction).registerC == fontRegs - 2) { "getNearestStyle must run on the TypefaceStyle parameter" }
-    check((fontGuard[4] as FiveRegisterInstruction).let { it.registerC == fontRegs - 3 && it.registerD == 0 }) { "Font guard passes the wrong family" }
-    for (instruction in fontGuard) if (instruction is OneRegisterInstruction) check(instruction.registerA == 0) { "Font guard writes outside v0" }
+    check((fontGuard[3] as TwoRegisterInstruction).registerB == fontRegs - 2 && (fontGuard[7] as TwoRegisterInstruction).registerB == fontRegs - 2) { "The style must come from the TypefaceStyle parameter" }
+    check((fontGuard[10] as FiveRegisterInstruction).let { it.registerC == fontRegs - 3 && it.registerD == 1 }) { "Font guard passes the wrong family or style" }
+    for (instruction in fontGuard) if (instruction is OneRegisterInstruction && instruction !is OffsetInstruction) check(instruction.registerA in 0..2) { "Font guard writes outside v0-v2" }
     check(((fontGuard[0] as ReferenceInstruction).reference as FieldReference).let { it.definingClass == SYSTEM_FONT && it.name == "enabled" && it.type == "Z" })
-    check(((fontGuard[2] as ReferenceInstruction).reference as MethodReference).let { ref -> methods.any { it.definingClass == ref.definingClass &&
-        it.name == "getNearestStyle" && it.returnType == "I" && it.parameterTypes.isEmpty() && it.accessFlags and 1 != 0 } }) { "getNearestStyle is gone" }
-    val appCreate = methods.single { it.definingClass == "Lcom/discord/MainApplication;" && it.name == "onCreate" && it.parameterTypes.isEmpty() }
+    for (index in listOf(3, 7)) check(fieldResolves((fontGuard[index] as ReferenceInstruction).reference as FieldReference)) { "TypefaceStyle field is gone" }
+    val appCreate = venus("Lcom/discord/MainApplication;", "onCreate", "V", listOf())
     val app = MutableMethod(appCreate)
     readSystemFontSetting(app)
     val appCode = app.implementation!!.instructions.toList()
@@ -208,52 +235,49 @@ fun main(args: Array<String>) {
     }
     checkBranches(font, "Font guard"); checkBranches(interceptor, "User-Agent guard")
     // Pastelize reply text (#45): assembled on Discord's real reply preview text lambda (a detached fixture).
-    val replyMethod = methods.single { it.definingClass == REPLY_PREVIEW && it.name.startsWith("configureReply\$lambda\$") &&
-        it.returnType == "Lkotlin/Unit;" && it.parameterTypes.map { p -> p.toString() } == listOf("Lcom/discord/chat/bridge/structurabletext/StructurableText;", REPLY_PREVIEW, BRIDGE_MESSAGE, "I") }
+    val replyMethod = found("Reply preview text") { m, _ -> isReplyPreviewText(m) }
     val replyOriginal = replyMethod.implementation!!.instructions.map { it.opcode }
     val reply = MutableMethod(replyMethod)
     pastelReplyText(reply)
     val replyCode = reply.implementation!!.instructions.toList()
+    val replyAdded = MergedCase.ONLY_SIZE + PASTEL_REPLY_GUARD_SIZE
     check(reply.implementation!!.registerCount == replyMethod.implementation!!.registerCount) { "Reply guard changed the register count" }
-    check(replyCode.size == replyOriginal.size + PASTEL_REPLY_GUARD_SIZE) { "Reply guard is ${replyCode.size - replyOriginal.size} instructions" }
-    check(replyCode.drop(PASTEL_REPLY_GUARD_SIZE).map { it.opcode } == replyOriginal) { "Discord's own reply text code changed" }
-    check(replyCode[PASTEL_REPLY_GUARD_SIZE - 1].opcode == Opcode.NOP)
-    val replyGuard = replyCode.take(PASTEL_REPLY_GUARD_SIZE)
-    // Only v0-v2 are written, and Discord's own code writes them before it reads them.
-    for (instruction in replyGuard) if (instruction is OneRegisterInstruction && instruction.opcode != Opcode.IF_EQZ && instruction.opcode != Opcode.IF_NEZ)
+    check(replyCode.indexOfFirst { it.opcode == Opcode.NOP } + 1 == replyAdded) { "Reply guard: ${replyCode.take(replyAdded + 2).map { it.opcode }}" }
+    check(ops(replyCode.drop(replyAdded)) == ops(replyMethod.implementation!!.instructions)) { "Discord's own reply text code changed" }
+    check(replyCode.take(MergedCase.ONLY_SIZE).map { it.opcode } == caseCheck) { "Reply case check: ${replyCode.take(MergedCase.ONLY_SIZE).map { it.opcode }}" }
+    check(replyCode[replyAdded - 1].opcode == Opcode.NOP)
+    val replyGuard = replyCode.take(replyAdded)
+    // Only v0-v2 are written; locals hold nothing at method entry.
+    for (instruction in replyGuard) if (instruction is OneRegisterInstruction && instruction !is OffsetInstruction)
         check(instruction.registerA in 0..2) { "Reply guard writes outside v0-v2" }
-    val replyRegs = reply.implementation!!.registerCount
-    check((replyGuard[0] as TwoRegisterInstruction).registerB == replyRegs - 2) { "Reply guard must read the replied message (p2)" }
-    check(replyGuard.any { it is TwoRegisterInstruction && it.opcode == Opcode.MOVE_OBJECT_FROM16 && it.registerB == replyRegs - 3 }) { "Reply guard must read the preview (p1)" }
-    check(replyCode[PASTEL_REPLY_GUARD_SIZE].opcode == Opcode.MOVE_OBJECT_FROM16) { "Discord's code no longer starts by moving its parameters" }
+    check((replyGuard[0] as TwoRegisterInstruction).registerB == reply.implementation!!.registerCount - 2) { "Reply guard must start from this (p0)" }
     for (call in replyGuard.mapNotNull { (it as? ReferenceInstruction)?.reference as? MethodReference })
-        check(methods.any { it.definingClass == call.definingClass && it.name == call.name && it.returnType == call.returnType &&
-            it.parameterTypes.map { p -> p.toString() } == call.parameterTypes.map { p -> p.toString() } } ||
-            call.definingClass == "Ljava/lang/Integer;" || call.definingClass == "Landroid/widget/TextView;") { "Unresolved reply guard call $call" }
-    val dexClasses = dex.dexEntryNames.flatMap { dex.getEntry(it)!!.dexFile.classes }
+        check(resolves(call) || call.definingClass == "Ljava/lang/Integer;" || call.definingClass == "Landroid/widget/TextView;") { "Unresolved reply guard call $call" }
     for (field in replyGuard.mapNotNull { (it as? ReferenceInstruction)?.reference as? FieldReference })
-        check(dexClasses.any { c -> c.type == field.definingClass && c.fields.any { it.name == field.name && it.type == field.type } }) { "Unresolved reply guard field $field" }
+        check(fieldResolves(field)) { "Unresolved reply guard field $field" }
     checkBranches(reply, "Reply guard")
     // Message highlights (#60) and Bulk delete (#94): assembled on Discord's real HighlightedMessageDrawer.drawHighlight (a detached fixture).
-    val gutterMethod = methods.single { it.definingClass == HIGHLIGHT_DRAWER && it.name == "drawHighlight" && it.parameterTypes.size == 4 }
+    val gutterMethod = venus(HIGHLIGHT_DRAWER, "drawHighlight", "V", listOf("Landroid/graphics/Canvas;", "Landroid/view/View;"))
+    val gutterResource = gutterWidthResource(classes.single { it.type == gutterMethod.definingClass })
+    check(gutterResource ushr 24 == 0x7f) { "message_gutter_width resource id ${Integer.toHexString(gutterResource)} is not the app's" }
     val gutterOriginal = gutterMethod.implementation!!.instructions.map { it.opcode }
     val gutter = MutableMethod(gutterMethod)
-    scaleMessageGutterWidth(gutter)
+    scaleMessageGutterWidth(gutter, gutterResource)
     val gutterCode = gutter.implementation!!.instructions.toList()
     check(gutter.implementation!!.registerCount == gutterMethod.implementation!!.registerCount) { "Gutter guard changed the register count" }
     check(gutterCode.size == gutterOriginal.size + MESSAGE_GUTTER_GUARD_SIZE) { "Gutter guard is ${gutterCode.size - gutterOriginal.size} instructions" }
     check(gutterCode.drop(MESSAGE_GUTTER_GUARD_SIZE).map { it.opcode } == gutterOriginal) { "Discord's own drawHighlight code changed" }
     check(gutterCode[MESSAGE_GUTTER_GUARD_SIZE - 1].opcode == Opcode.NOP)
     val gutterGuard = gutterCode.take(MESSAGE_GUTTER_GUARD_SIZE)
-    for (instruction in gutterGuard) if (instruction is OneRegisterInstruction && instruction.opcode != Opcode.IF_EQZ && instruction.opcode != Opcode.IF_NEZ)
+    for (instruction in gutterGuard) if (instruction is OneRegisterInstruction && instruction !is OffsetInstruction)
         check(instruction.registerA in 0..2) { "Gutter guard writes outside v0-v2" }
     for (field in gutterGuard.mapNotNull { (it as? ReferenceInstruction)?.reference as? FieldReference })
-        check(dexClasses.any { c -> c.type == field.definingClass && c.fields.any { it.name == field.name && it.type == field.type } }) { "Unresolved gutter guard field $field" }
+        check(fieldResolves(field) || field.definingClass == BULK_DELETE_DRAWER) { "Unresolved gutter guard field $field" }
+    check(gutterGuard.any { it is NarrowLiteralInstruction && it.opcode == Opcode.CONST && it.narrowLiteral == gutterResource }) { "Gutter guard must read message_gutter_width" }
     checkBranches(gutter, "Gutter guard")
-    check(try { scaleMessageGutterWidth(gutter); false } catch (_: app.morphe.patcher.patch.PatchException) { true }) { "A second gutter guard was accepted" }
+    check(try { scaleMessageGutterWidth(gutter, gutterResource); false } catch (_: app.morphe.patcher.patch.PatchException) { true }) { "A second gutter guard was accepted" }
     // Passkey hint: assembled on Discord's one security key reject (a detached fixture, not a Patcher run).
-    val rejectMethod = methods.single { it.definingClass == SECURITY_KEY_MODULE && it.name == "reject" &&
-        it.parameterTypes.map { p -> p.toString() } == listOf("Ljava/lang/String;", "Ljava/lang/String;", "Ljava/lang/Throwable;") }
+    val rejectMethod = venus(SECURITY_KEY_MODULE, "reject", "V", listOf("Ljava/lang/String;", "Ljava/lang/String;", "Ljava/lang/Throwable;"))
     val rejectOriginal = rejectMethod.implementation!!.instructions.map { it.opcode }
     val reject = MutableMethod(rejectMethod)
     explainPasskeyError(reject)
@@ -270,30 +294,35 @@ fun main(args: Array<String>) {
     checkBranches(reject, "Passkey hint")
     check(try { explainPasskeyError(reject); false } catch (_: app.morphe.patcher.patch.PatchException) { true }) { "A second passkey hint was accepted" }
     // Every passkey and security key failure still reaches this one reject.
-    val rejectCallers = methods.filter { m -> m.implementation?.instructions?.any { ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let { r ->
-        r.definingClass == SECURITY_KEY_MODULE && r.name == "reject" && r.parameterTypes.size == 3 } == true } == true }.map { it.definingClass + "->" + it.name }.toSet()
-    check(rejectCallers == setOf("$SECURITY_KEY_MODULE->reject", "$SECURITY_KEY_MODULE->reject\$default", "$SECURITY_KEY_MODULE->access\$reject")) { "Security key reject callers changed: $rejectCallers" }
+    val rejectRef = "${rejectMethod.definingClass}->${rejectMethod.name}(${rejectMethod.parameterTypes.joinToString("")})${rejectMethod.returnType}"
+    val rejectCallers = methods.filter { m -> m.implementation?.instructions?.any { ((it as? ReferenceInstruction)?.reference as? MethodReference)?.toString() == rejectRef } == true }
+        .map { it.definingClass + "->" + it.name }.toSet()
+    val module = Names.cls(SECURITY_KEY_MODULE)
+    check(rejectCallers == setOf("$module->reject", "$module->reject\$default", "$module->access\$reject")) { "Security key reject callers changed: $rejectCallers" }
     // Force system emojis: the one native emoji picture lookup, its reopen bridge and the launch-time setting read.
-    val emojiMethod = methods.single { it.definingClass == SURROGATES && it.name == "toAssetUrl-impl" &&
-        it.parameterTypes.map { p -> p.toString() } == listOf("Ljava/lang/String;") && it.returnType == "Ljava/lang/String;" }
+    val emojiMethod = venus(SURROGATES, "toAssetUrl-impl", "Ljava/lang/String;", listOf("Ljava/lang/String;"))
     check(emojiMethod.accessFlags and 8 != 0) { "toAssetUrl-impl is no longer static" }
     val emojiOriginal = emojiMethod.implementation!!.instructions.map { it.opcode }
     val emoji = MutableMethod(emojiMethod)
     useSystemEmoji(emoji)
     val emojiCode = emoji.implementation!!.instructions.toList()
-    check(emoji.implementation!!.registerCount == 3 && emojiMethod.implementation!!.registerCount == 3) { "Emoji lookup register count changed" }
+    val emojiRegs = emojiMethod.implementation!!.registerCount
+    check(emoji.implementation!!.registerCount == emojiRegs && emojiRegs <= 16) { "Emoji lookup has $emojiRegs registers" }
     check(emojiCode.size == emojiOriginal.size + SYSTEM_EMOJI_GUARD_SIZE && emojiCode.drop(SYSTEM_EMOJI_GUARD_SIZE).map { it.opcode } == emojiOriginal) { "Discord's own emoji lookup changed" }
     val emojiGuard = emojiCode.take(SYSTEM_EMOJI_GUARD_SIZE - 1)
     check(emojiGuard.map { it.opcode } == listOf(Opcode.SGET_BOOLEAN, Opcode.IF_EQZ, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT_OBJECT,
         Opcode.IF_EQZ, Opcode.RETURN_OBJECT) && emojiCode[SYSTEM_EMOJI_GUARD_SIZE - 1].opcode == Opcode.NOP) { "Emoji guard opcodes: ${emojiGuard.map { it.opcode }}" }
     for (instruction in emojiGuard) if (instruction is OneRegisterInstruction) check(instruction.registerA == 0) { "Emoji guard writes outside v0" }
-    check((emojiGuard[2] as FiveRegisterInstruction).let { it.registerCount == 1 && it.registerC == 2 }) { "Emoji guard must pass the surrogates parameter" }
+    check((emojiGuard[2] as FiveRegisterInstruction).let { it.registerCount == 1 && it.registerC == emojiRegs - 1 }) { "Emoji guard must pass the surrogates parameter" }
     check(((emojiGuard[2] as ReferenceInstruction).reference as MethodReference).let { it.definingClass == SYSTEM_EMOJI && it.name == "url" })
     checkBranches(emoji, "Emoji guard")
-    // No caller depends on Discord's asset URL beyond loading it as a picture.
-    val emojiCallers = methods.filter { m -> m.implementation?.instructions?.any { ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let { r ->
-        r.definingClass == SURROGATES && r.name == "toAssetUrl-impl" } == true } == true }.map { it.definingClass + "->" + it.name }.sorted()
-    check(emojiCallers == listOf("Lcom/discord/emoji/RenderableEmoji\$Unicode;->getUrl", "Lcom/discord/emoji_picker/EmojiPickerItem\$Emoji;->getUnicodeUrl")) { "Emoji lookup callers changed: $emojiCallers" }
+    // No caller depends on Discord's asset URL beyond loading it as a picture. The callers are RenderableEmoji.Unicode's
+    // getUrl and EmojiPickerItem.Emoji's getUnicodeUrl, which R8 inlines into the views that load the picture; a new
+    // caller means reading what it does with the URL before changing this count.
+    val emojiRef = "${emojiMethod.definingClass}->${emojiMethod.name}(Ljava/lang/String;)Ljava/lang/String;"
+    val emojiCallers = methods.filter { m -> m.implementation?.instructions?.any { ((it as? ReferenceInstruction)?.reference as? MethodReference)?.toString() == emojiRef } == true }
+        .map { it.definingClass + "->" + it.name }.sorted()
+    check(emojiCallers.size == 4) { "Emoji lookup callers changed: $emojiCallers" }
     val videoOriginal = methods.single { it.definingClass == FILE_MODULE && it.name == "getVideoDimensions" }
     check(videoOriginal.implementation!!.instructions.any { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == "getVideoDimensions is only supported on iOS" }) { "getVideoDimensions now does real work on Android" }
     val video = MutableMethod(videoOriginal)
@@ -405,8 +434,7 @@ fun main(args: Array<String>) {
     // Material You's native colors: one swap at the top of applySaturationFactor(I)I, the choke point of every theme
     // color Discord's native views draw with. Only v0 is written besides the color parameter itself.
     run {
-        val original = methods.single { it.definingClass == COLOR_UTILS && it.name == "applySaturationFactor" &&
-            it.parameterTypes.map { p -> p.toString() } == listOf("I") && it.returnType == "I" }
+        val original = venus(COLOR_UTILS, "applySaturationFactor", "I", listOf("I"))
         check(original.accessFlags and 8 != 0) { "applySaturationFactor is no longer static" }
         val guarded = MutableMethod(original)
         materialYouNativeColors(guarded)
@@ -425,12 +453,14 @@ fun main(args: Array<String>) {
         checkBranches(guarded, "applySaturationFactor")
         check(try { materialYouNativeColors(guarded); false } catch (_: app.morphe.patcher.patch.PatchException) { true }) { "A second guard in applySaturationFactor was accepted" }
         // The only callers are Discord's getColorCompat variants, so the swap covers exactly the theme colors.
-        val callers = methods.filter { m -> m.implementation?.instructions?.any { ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let { r ->
-            r.definingClass == COLOR_UTILS && r.name == "applySaturationFactor" } == true } == true }.map { it.name }.toSet()
-        check(callers == setOf("getColorCompat")) { "applySaturationFactor callers changed: $callers" }
+        val saturation = "${original.definingClass}->${original.name}(I)I"
+        val callers = methods.filter { m -> m.implementation?.instructions?.any { ((it as? ReferenceInstruction)?.reference as? MethodReference)?.toString() == saturation } == true }.toSet()
+        check(callers == setOf(venus(COLOR_UTILS, "getColorCompat", "I", listOf("Landroid/content/Context;", "I")),
+            venus(COLOR_UTILS, "getColorCompat", "I", listOf("I", "Landroid/content/res/Resources\$Theme;", "Landroid/content/res/Resources;")))) {
+            "applySaturationFactor callers changed: ${callers.map { it.definingClass + "->" + it.name }}" }
         // Direct brand color reads: each gets the swap right after its result, on the same register, nothing else moved.
         for ((owner, name, parameters) in MATERIAL_YOU_DIRECT_READS) {
-            val source = methods.single { it.definingClass == owner && it.name == name && it.parameterTypes.map { p -> p.toString() } == parameters }
+            val source = venus(owner, name, "V", parameters)
             val method = MutableMethod(source)
             val count = materialYouDirectColors(method)
             val before = source.implementation!!.instructions.toList()
@@ -454,18 +484,20 @@ fun main(args: Array<String>) {
             allCode.subList(1, 4).map { ((it as ReferenceInstruction).reference as MethodReference).definingClass }.toSet() == setOf(SYSTEM_FONT, SYSTEM_EMOJI, SYSTEM_COLORS)) { "Setting reads must sit right after super.onCreate()" }
         checkBranches(all, "MainApplication.onCreate with Material You")
     }
-    // Keep Bluetooth audio clear in calls: each hands-free AudioManager call in com.discord.audio becomes a static call to
-    // Handsfree with the same registers. Nothing else in the method moves, and no hands-free call is left behind.
+    // Keep Bluetooth audio clear in calls: each hands-free AudioManager call React Native's audio managers make becomes a
+    // static call to Handsfree with the same registers. Nothing else in the method moves, and no hands-free call is left behind.
     run {
         val handsfreeNames = HANDSFREE_CALLS.keys.map { it.substringBefore('(') }.toSet()
-        for (site in HANDSFREE_SITES) {
-            val source = methods.single { it.definingClass == site.owner && it.name == site.name && it.parameterTypes.map { p -> p.toString() } == site.parameters }
+        val sites = HANDSFREE_SITES.map { site -> Triple("${site.owner}->${site.name}", venus(site.owner, site.name, site.returnType, site.parameters), site.calls) } +
+            Triple("SCO device callback", found("SCO device callback") { m, c -> isScoDeviceCallback(m, c) }, 1) +
+            Triple("SCO state receiver", found("SCO state receiver") { m, c -> isScoStateReceiver(m, c) }, 1)
+        for ((label, source, calls) in sites) {
             val method = MutableMethod(source)
             val count = keepBluetoothA2dp(method)
-            check(count == site.calls) { "${site.owner}->${site.name}: $count hands-free calls, expected ${site.calls}" }
+            check(count == calls) { "$label: $count hands-free calls, expected $calls" }
             val before = source.implementation!!.instructions.toList()
             val after = method.implementation!!.instructions.toList()
-            check(method.implementation!!.registerCount == source.implementation!!.registerCount && after.size == before.size) { "${site.name}: code size or registers changed" }
+            check(method.implementation!!.registerCount == source.implementation!!.registerCount && after.size == before.size) { "$label: code size or registers changed" }
             var swapped = 0
             for (i in before.indices) {
                 val old = (before[i] as? ReferenceInstruction)?.reference as? MethodReference
@@ -473,19 +505,22 @@ fun main(args: Array<String>) {
                     val new = after[i]
                     val ref = (new as ReferenceInstruction).reference as MethodReference
                     check(new.opcode == Opcode.INVOKE_STATIC && ref.definingClass == HANDSFREE && ref.name == old.name &&
-                        ref.parameterTypes.map { it.toString() } == listOf(AUDIO_MANAGER) + old.parameterTypes.map { it.toString() } && ref.returnType == old.returnType) { "${site.name}: bad swap $ref" }
+                        ref.parameterTypes.map { it.toString() } == listOf(AUDIO_MANAGER) + old.parameterTypes.map { it.toString() } && ref.returnType == old.returnType) { "$label: bad swap $ref" }
                     val a = before[i] as FiveRegisterInstruction; val b = new as FiveRegisterInstruction
-                    check(listOf(a.registerCount, a.registerC, a.registerD, a.registerE) == listOf(b.registerCount, b.registerC, b.registerD, b.registerE)) { "${site.name}: swap changed registers" }
+                    check(listOf(a.registerCount, a.registerC, a.registerD, a.registerE) == listOf(b.registerCount, b.registerC, b.registerD, b.registerE)) { "$label: swap changed registers" }
                     swapped++
-                } else check(after[i].opcode == before[i].opcode && after[i].codeUnits == before[i].codeUnits) { "${site.name}: Discord's code moved at $i" }
+                } else check(after[i].opcode == before[i].opcode && after[i].codeUnits == before[i].codeUnits) { "$label: Discord's code moved at $i" }
             }
-            check(swapped == site.calls)
-            checkBranches(method, "${site.owner}->${site.name}")
+            check(swapped == calls)
+            checkBranches(method, label)
         }
-        // Every hands-free call Discord's audio code makes is covered, so none still reaches Android directly.
-        val all = methods.filter { it.definingClass.startsWith("Lcom/discord/audio/") }.flatMap { m -> (m.implementation?.instructions ?: emptyList()).mapNotNull {
+        // Every other hands-free call is Phoenix's (its audio router and voice module), which Venus doesn't run.
+        // A change in their number means a new caller: check whether React Native reaches it.
+        val covered = sites.map { it.second }.toSet()
+        val others = methods.filter { it !in covered }.flatMap { m -> (m.implementation?.instructions ?: emptyList()).mapNotNull {
             ((it as? ReferenceInstruction)?.reference as? MethodReference)?.takeIf { r -> r.definingClass == AUDIO_MANAGER && r.name in handsfreeNames }?.let { m } } }
-        check(all.size == HANDSFREE_SITES.sumOf { it.calls }) { "Discord makes ${all.size} hands-free calls; Venus covers ${HANDSFREE_SITES.sumOf { it.calls }}" }
+        check(others.size == PHOENIX_HANDSFREE_CALLS && others.all { it.definingClass.startsWith("Lcom/discord/media/audio/route/") ||
+            it.definingClass.startsWith("Lcom/discord/nativeapp/") }) { "Hands-free calls Venus leaves alone: ${others.map { it.definingClass + "->" + it.name }}" }
         val created = MutableMethod(appCreate)
         readHandsfreeContext(created)
         val code = created.implementation!!.instructions.toList()
@@ -524,7 +559,7 @@ fun main(args: Array<String>) {
             check(prefix.map { it.opcode } == listOf(Opcode.NEW_INSTANCE, Opcode.CONST_STRING, Opcode.CONST_4, Opcode.INVOKE_DIRECT, Opcode.RETURN_OBJECT))
             check(((prefix[1] as ReferenceInstruction).reference as StringReference).string == "" && (prefix[2] as WideLiteralInstruction).wideLiteral == 1L)
             val init = calls.single()
-            check(init.name == "<init>" && init.definingClass == target.returns && init.parameterTypes.map { it.toString() } == listOf("Ljava/lang/String;", "Z"))
+            check(init.name == "<init>" && init.definingClass == Names.cls(target.returns) && init.parameterTypes.map { it.toString() } == listOf("Ljava/lang/String;", "Z"))
             val constructor = methods.single { it.definingClass == init.definingClass && it.name == "<init>" &&
                 it.parameterTypes.map { p -> p.toString() } == listOf("Ljava/lang/String;", "Z") }
             check(constructor.implementation!!.instructions.map { it.opcode } == listOf(Opcode.INVOKE_DIRECT, Opcode.IPUT_OBJECT, Opcode.IPUT_BOOLEAN, Opcode.RETURN_VOID)) {

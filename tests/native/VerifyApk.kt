@@ -70,35 +70,26 @@ fun main(args: Array<String>) {
         check(footer.digest().contentEquals(hbc.copyOfRange(hbc.size - 20, hbc.size)))
     }
     val dex = DexFileFactory.loadDexContainer(apk, Opcodes.getDefault())
-    val instances = dex.dexEntryNames.flatMap { name ->
-        dex.getEntry(name)!!.dexFile.classes.filter { it.type == "Lcom/facebook/react/runtime/ReactInstance;" }
+    val classList = dex.dexEntryNames.flatMap { dex.getEntry(it)!!.dexFile.classes }
+    /** The method a Venus name points to in this build (see Names.kt). */
+    fun venus(owner: String, name: String, returnType: String, parameters: List<String>): Method {
+        val (target, targetName, descriptor) = app.venus.patches.Names.method(owner, name, "(${parameters.joinToString("")})$returnType")
+        return classList.filter { it.type == target }.flatMap { it.methods }.singleOrNull { it.name == targetName &&
+            "(${it.parameterTypes.joinToString("")})${it.returnType}" == descriptor } ?: error("$owner->$name$descriptor not found")
     }
-    check(instances.size == 1) { "Expected one ReactInstance definition, got ${instances.size}" }
-    val owner = instances.single()
-    val method = owner.methods.single { it.name == "loadJSBundle" }
-    val implementation = method.implementation!!
-    val instructions = implementation.instructions.toList()
-    check(implementation.registerCount == 4)
-    for (instruction in instructions) {
-        val registers = when (instruction) {
-            is FiveRegisterInstruction -> listOf(instruction.registerC, instruction.registerD,
-                instruction.registerE, instruction.registerF, instruction.registerG).take(instruction.registerCount)
-            is ThreeRegisterInstruction -> listOf(instruction.registerA, instruction.registerB, instruction.registerC)
-            is TwoRegisterInstruction -> listOf(instruction.registerA, instruction.registerB)
-            is OneRegisterInstruction -> listOf(instruction.registerA)
-            else -> emptyList()
-        }
-        check(registers.all { it < implementation.registerCount }) { "Out of range DEX register" }
-    }
-    val refs = instructions.mapNotNull { (it as? ReferenceInstruction)?.reference }
-    val assets = refs.filterIsInstance<StringReference>().map { it.string }
-    check("assets://venus/bootstrap.js" !in assets && "assets://index.android.bundle" in assets)
-    val calls = refs.filterIsInstance<MethodReference>().map { it.name }
-    check(calls.count { it == "createAssetLoader" } == 1)
-    check(calls.none { it == "loadJSBundleFromAssets" || it == "loadJSBundleFromFile" }) {
-        "Private native loader must not be invoked from the patched entry point"
-    }
-    check(calls.count { it == "loadScript" } == 1) { "Expected one main bundle load" }
+    // Discord loads the packaged bundle: BundleUpdater.getBundle answers that no OTA bundle is installed.
+    val getBundle = venus(app.venus.patches.BUNDLE_UPDATER, "getBundle", "Lcom/discord/bundle_updater/BundleUpdater\$OtaBundle;", listOf())
+    val bundleCode = getBundle.implementation!!.instructions.toList()
+    check(bundleCode[0].opcode == Opcode.CONST_4 && (bundleCode[0] as com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction).narrowLiteral == 0 &&
+        bundleCode[1].opcode == Opcode.RETURN_OBJECT) { "getBundle doesn't pin the packaged bundle" }
+    // Every "discord:" name in Venus code was renamed for this build.
+    val unrenamed = classList.filter { it.type.startsWith("Lapp/venus/") }.flatMap { c -> c.methods.flatMap { m ->
+        m.implementation?.instructions?.mapNotNull { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string }
+            ?.filter { it.startsWith(app.venus.patches.Names.EXTENSION_PREFIX) }?.toList() ?: emptyList() } }
+    check(unrenamed.isEmpty()) { "Extension names left as Venus names: $unrenamed" }
+    // Keep media playing's picture-in-picture window builds a MediaPlayerView with the constructor the patch adds.
+    val playerView = classList.single { it.type == app.venus.patches.Names.cls("Lcom/discord/media_player/MediaPlayerView;") }
+    check(playerView.methods.any { it.name == "<init>" && it.parameterTypes.isEmpty() && it.accessFlags and 1 != 0 }) { "MediaPlayerView has no public constructor" }
     val abiErrors = mutableListOf<String>()
     val allClasses = dex.dexEntryNames.flatMap { dex.getEntry(it)!!.dexFile.classes }.associateBy { it.type }
     fun resolve(reference: MethodReference, type: String = reference.definingClass, seen: MutableSet<String> = mutableSetOf()): Method? {
@@ -154,20 +145,16 @@ fun main(args: Array<String>) {
     }
     check(abiErrors.isEmpty()) { abiErrors.joinToString("\n") }
     // Quest Completer: Discord's User-Agent interceptor lets a Windows desktop agent through, and only that.
-    val interceptors = dex.dexEntryNames.flatMap { name ->
-        dex.getEntry(name)!!.dexFile.classes.filter { it.type == "Lcom/discord/client_info/ClientUserAgent\$DiscordUserAgentInterceptor;" }
-    }
-    check(interceptors.size == 1) { "Expected one User-Agent interceptor" }
-    val intercept = interceptors.single().methods.single { it.name == "intercept" }.implementation!!
-    val interceptCode = intercept.instructions.toList()
+    val interceptors = classList.flatMap { c -> c.methods.filter { app.venus.patches.isUserAgentInterceptor(it, c) } }
+    check(interceptors.size == 1) { "Expected one User-Agent interceptor, got ${interceptors.size}" }
+    val interceptCode = interceptors.single().implementation!!.instructions.toList()
     val agentStrings = interceptCode.mapNotNull { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string }
-    check(intercept.registerCount == 5 && interceptCode.size == 29) { "Unexpected interceptor size ${interceptCode.size}" }
-    check(agentStrings.first() == "User-Agent" &&
-        agentStrings[1] == "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) discord/") { "Desktop agent guard missing" }
-    check(interceptCode[12].opcode == Opcode.RETURN_OBJECT && interceptCode[13].opcode == Opcode.NOP)
-    // Discord's own code after the guard still forces Discord-Android on every other request.
-    check(interceptCode.drop(14).any { ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let { ref ->
-        ref.definingClass == "Lokhttp3/Request\$Builder;" && ref.name == "a" } == true })
+    check(agentStrings.take(2) == listOf("User-Agent", app.venus.patches.QUEST_DESKTOP_AGENT)) { "Desktop agent guard missing" }
+    // The guard returns Discord's response for a desktop agent and lands on a nop before Discord's own code.
+    val guardEnd = interceptCode.indexOfFirst { it.opcode == Opcode.NOP }
+    check(guardEnd == app.venus.patches.QUEST_AGENT_GUARD_SIZE - 1 ||
+        guardEnd == app.venus.patches.QUEST_AGENT_GUARD_SIZE + app.venus.patches.MergedCase.ONLY_SIZE - 1) { "Unexpected guard size ${guardEnd + 1}" }
+    check(interceptCode[guardEnd - 1].opcode == Opcode.RETURN_OBJECT)
     val fileModules = dex.dexEntryNames.flatMap { name ->
         dex.getEntry(name)!!.dexFile.classes.filter { it.type == "Lcom/discord/file_manager/FileModule;" }
     }
