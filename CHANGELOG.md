@@ -1,22 +1,52 @@
-## 1.22.0-dev.2 (2026-12-15)
-
-### 🔧 Improvements
-
-* **Discord:** Removed the `HypeSquad house` patch: Discord removed the API it used to join or leave a house
-
-## 1.22.0-dev.1 (2026-12-15)
+## 1.22.0 (2026-12-15)
 
 ### 🚀 Updated App Support
 
 * **Discord:** Add support for `357.17 - Stable`
 
+### ✨ New Features
+
+* **Discord:** Add `Local bookmarks` patch: bookmark as many messages as you like, kept on this phone and shown in Discord's Bookmarks
+* **Discord:** Add `Time zones` patch: see someone's local time next to their messages and on their profile
+* **Discord:** Add `Download profile pictures and banners` patch: save anyone's profile picture or banner like a photo in chat
+* **Discord:** Add `Copy mentions` patch: copy anyone's mention from the menu on their profile
+* **Discord - Account switcher:** Show notifications from your other accounts while Discord is open
+* **Discord - Bring back Tenor GIFs:** Add Giphy, and a Tenor, Giphy or Klipy switcher next to the GIF search bar
+* **Discord - Voice channel options:** Rejoin the call when Discord closes it
+* **Discord - Keep deleted messages:** Choose where it works, and turn it on or off for any server, folder, channel or person
+* **Discord - Hide typing indicator:** Choose where it works, and turn it on or off for any server, folder or channel
+* **Discord - Pastel name colors:** Color names in the member list too, or only in DMs and groups
+* **Discord - Show owner and mod tags:** Show the tags in the member list too
+* **Discord - Remove anything:** Remove the Get Nitro buttons in emoji and sticker menus
+* **Discord - Anonymous file names:** Keep a file's real name, one file at a time
+* **Discord - Translate messages:** Choose whether translations are saved on your phone or kept only until a restart
+* **Discord - Send Nitro stickers and emojis as links:** Links like these show as real emojis and stickers, with Discord's own menu
+
 ### 🐛 Bug Fixes
 
 * **Discord:** Fixed Discord crashing when Android refused to restart its background service after that service's daily time on Android 15 and newer ran out; the service now stops instead
+* **Discord:** Fixed root mount installs crashing on launch because two copies of React Native were loaded
+* **Discord:** Fixed APKPure and Uptodown files patching fine and then crashing on launch; patching now stops and says which file to use
+* **Discord:** Fixed converting a long audio file into a voice message crashing Discord when the phone ran out of memory
+* **Discord - Keep media playing:** Fixed Discord crashing when the media service stopped before it reached the foreground
+* **Discord - Keep media playing:** Fixed the notification preview cutting off the playback times
+* **Discord - Full-screen chat in landscape:** Fixed the chat going blank after swiping a message to reply or edit
+* **Discord - Keep deleted messages:** Fixed kept stickers and newer-style messages coming back empty after a restart
+* **Discord - Use your phone's emojis:** Fixed the emoji sheet still showing Discord's emoji picture
+* **Discord - Expand the message bar:** Fixed the reply bar's close button not responding and the open bar sliding under the header
+* **Discord - Neptune settings:** Fixed the Use and Apply buttons sitting off center next to labelled fields
 
 ### 🔧 Improvements
 
 * **Discord:** Renamed to Neptune Patches, continuing Venus Patches by VenusIsJaded; backups made with Venus Patches still import
+* **Discord:** Renamed Venus settings and the profile bar button to Neptune, and Custom branding's default app name to Neptune
+* **Discord:** Removed the `HypeSquad house` patch: Discord removed the API it used to join or leave a house
+* **Discord - Complete Quests automatically:** Marked as risky, with a warning before turning it on: Discord can warn accounts and limit their Quest access
+* **Discord - Complete Quests automatically:** Play and Activity Quests report as the current Windows desktop app
+
+### ⚡ Performance Improvements
+
+* **Discord:** Faster startup, and less work while scrolling the server bar, the member list and long chats
 
 ## [1.21.1](https://github.com/VenusIsJaded/Venus-Patches/compare/v1.21.0...v1.21.1) (2026-11-03)
 
