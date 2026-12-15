@@ -13,7 +13,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CHANGELOG = ROOT / "CHANGELOG.md"
-REPO = "https://github.com/skmedix/Venus-Patches"
+REPO = "https://github.com/skmedix/Neptune-Patches"
+# Releases up to 1.21.1 were made in the original repository; their compare links stay there.
+UPSTREAM = "https://github.com/VenusIsJaded/Venus-Patches"
 
 # The headings Morphe Manager maps to its own icons and titles, in the order they're written. App support comes
 # first, so the Discord version a release works with is the first thing you read.
@@ -52,7 +54,7 @@ def check():
             raise SystemExit(f"CHANGELOG.md: {version} is listed twice")
         seen.add(version)
         url = HEADING.match(heading).group("url")
-        if url and not url.startswith(f"{REPO}/compare/v") or url and not url.endswith(f"...v{version}"):
+        if url and not url.startswith((f"{REPO}/compare/v", f"{UPSTREAM}/compare/v")) or url and not url.endswith(f"...v{version}"):
             raise SystemExit(f"CHANGELOG.md: {version} compare link should end in ...v{version}")
         order, section, bullets = [], None, 0
         for line in body.splitlines():
