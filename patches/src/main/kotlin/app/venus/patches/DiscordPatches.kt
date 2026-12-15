@@ -1,6 +1,7 @@
 package app.venus.patches
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.StringComparisonType
 import app.morphe.patcher.string
 import app.morphe.patcher.patch.ApkFileType
@@ -306,6 +307,46 @@ internal val diagnostics = bytecodePatch {
     }
 }
 
+internal const val FOREGROUND_GUARD = "Lapp/venus/diag/ForegroundGuard;"
+private const val FOREGROUND_SERVICE = "Lcom/discord/foreground_service/ForegroundService;"
+
+/**
+ * Sends each Service.startForeground call in [method] to [FOREGROUND_GUARD] with the same registers, so Android refusing
+ * to promote the service stops it instead of crashing Discord. Returns how many calls it moved.
+ */
+internal fun guardForegroundStart(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod): Int {
+    val calls = method.implementation!!.instructions.withIndex().filter { (_, instruction) ->
+        val reference = (instruction as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference
+            as? com.android.tools.smali.dexlib2.iface.reference.MethodReference
+        instruction.opcode == com.android.tools.smali.dexlib2.Opcode.INVOKE_VIRTUAL &&
+            reference?.definingClass == "Landroid/app/Service;" && reference.name == "startForeground"
+    }.toList()
+    for ((index, instruction) in calls) {
+        val call = instruction as com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+        val reference = (instruction as com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction).reference
+            as com.android.tools.smali.dexlib2.iface.reference.MethodReference
+        val registers = listOf(call.registerC, call.registerD, call.registerE, call.registerF, call.registerG).take(call.registerCount)
+        method.replaceInstruction(index, "invoke-static {${registers.joinToString { "v$it" }}}, " +
+            "$FOREGROUND_GUARD->startForeground(Landroid/app/Service;${reference.parameterTypes.joinToString("")})V")
+    }
+    return calls.size
+}
+
+/** Hidden helper of Venus settings: Discord's foreground service stops instead of crashing when Android won't promote it. */
+internal val foregroundServiceGuard = bytecodePatch {
+    dependsOn(diagnostics)
+    execute {
+        // One call for Android 9 and older, one with the service type for Android 10 and newer.
+        val moved = guardForegroundStart(named(
+            definingClass = "Lcom/discord/foreground_service/utils/ForegroundServiceUtilsKt;",
+            name = "startForegroundCompat",
+            returnType = "V",
+            parameters = listOf(FOREGROUND_SERVICE, FOREGROUND_SERVICE, "Landroid/app/Notification;")
+        ).method)
+        if (moved != 2) throw PatchException("startForegroundCompat makes $moved startForeground calls, expected 2")
+    }
+}
+
 @Suppress("unused")
 val venusSettings = bytecodePatch(
     name = "Venus settings",
@@ -313,7 +354,8 @@ val venusSettings = bytecodePatch(
 ) {
     compatibleWith(discord)
     section(PLUGINS)
-    dependsOn(reactNativeClient, runtimeAssets, packagedDiscordBundle, passkeyErrorHint, settingsLanguages, diagnostics)
+    dependsOn(reactNativeClient, runtimeAssets, packagedDiscordBundle, passkeyErrorHint, settingsLanguages, diagnostics,
+        foregroundServiceGuard)
 }
 
 

@@ -70,6 +70,8 @@ c	com/discord/crash_reporting/TelemetryRing	com/discord/crash_reporting/t
 c	com/discord/crash_reporting/TelemetryRingTypes$Budget	com/discord/crash_reporting/z
 c	com/discord/emoji/Surrogates	h7/t
 	m	(Ljava/lang/String;)Ljava/lang/String;	toAssetUrl-impl	D
+c	com/discord/foreground_service/utils/ForegroundServiceUtilsKt	a10/c
+	m	(Lcom/discord/foreground_service/ForegroundService;Lcom/discord/foreground_service/ForegroundService;Landroid/app/Notification;)V	startForegroundCompat	k
 c	com/discord/jank_stats/JankSessionRecorder	mf/h
 	m	(Ljava/lang/String;Ljava/lang/String;)V	openSegment	g
 c	com/discord/media_player/ExoMediaPlayer	kg/q

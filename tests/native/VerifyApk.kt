@@ -90,6 +90,12 @@ fun main(args: Array<String>) {
     // Keep media playing's picture-in-picture window builds a MediaPlayerView with the constructor the patch adds.
     val playerView = classList.single { it.type == app.venus.patches.Names.cls("Lcom/discord/media_player/MediaPlayerView;") }
     check(playerView.methods.any { it.name == "<init>" && it.parameterTypes.isEmpty() && it.accessFlags and 1 != 0 }) { "MediaPlayerView has no public constructor" }
+    // Discord's foreground service is promoted only through ForegroundGuard, which stops it when Android refuses.
+    val foregroundStart = venus("Lcom/discord/foreground_service/utils/ForegroundServiceUtilsKt;", "startForegroundCompat", "V",
+        listOf("Lcom/discord/foreground_service/ForegroundService;", "Lcom/discord/foreground_service/ForegroundService;", "Landroid/app/Notification;"))
+    val foregroundCalls = foregroundStart.implementation!!.instructions.mapNotNull { (it as? ReferenceInstruction)?.reference as? MethodReference }
+    check(foregroundCalls.none { it.definingClass == "Landroid/app/Service;" && it.name == "startForeground" } &&
+        foregroundCalls.count { it.definingClass == app.venus.patches.FOREGROUND_GUARD } == 2) { "Foreground service start isn't guarded" }
     val abiErrors = mutableListOf<String>()
     val allClasses = dex.dexEntryNames.flatMap { dex.getEntry(it)!!.dexFile.classes }.associateBy { it.type }
     fun resolve(reference: MethodReference, type: String = reference.definingClass, seen: MutableSet<String> = mutableSetOf()): Method? {

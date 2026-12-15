@@ -528,6 +528,33 @@ fun main(args: Array<String>) {
             ((code[1] as ReferenceInstruction).reference as MethodReference).definingClass == HANDSFREE) { "Handsfree.init must sit right after super.onCreate()" }
         checkBranches(created, "MainApplication.onCreate with Handsfree")
     }
+    // Discord's foreground service: both startForeground calls go to ForegroundGuard with the same registers, nothing
+    // else moves, and no other code of Discord's foreground service promotes it.
+    run {
+        val source = venus("Lcom/discord/foreground_service/utils/ForegroundServiceUtilsKt;", "startForegroundCompat", "V",
+            listOf("Lcom/discord/foreground_service/ForegroundService;", "Lcom/discord/foreground_service/ForegroundService;", "Landroid/app/Notification;"))
+        val method = MutableMethod(source)
+        check(guardForegroundStart(method) == 2) { "startForegroundCompat no longer makes 2 startForeground calls" }
+        val before = source.implementation!!.instructions.toList()
+        val after = method.implementation!!.instructions.toList()
+        check(after.size == before.size && method.implementation!!.registerCount == source.implementation!!.registerCount)
+        for (i in before.indices) {
+            val old = (before[i] as? ReferenceInstruction)?.reference as? MethodReference
+            if (old?.definingClass == "Landroid/app/Service;" && old.name == "startForeground") {
+                val ref = (after[i] as ReferenceInstruction).reference as MethodReference
+                check(after[i].opcode == Opcode.INVOKE_STATIC && ref.definingClass == FOREGROUND_GUARD && ref.name == "startForeground" &&
+                    ref.parameterTypes.map { it.toString() } == listOf("Landroid/app/Service;") + old.parameterTypes.map { it.toString() }) { "Bad foreground swap $ref" }
+                val a = before[i] as FiveRegisterInstruction; val b = after[i] as FiveRegisterInstruction
+                check(listOf(a.registerCount, a.registerC, a.registerD, a.registerE, a.registerF) ==
+                    listOf(b.registerCount, b.registerC, b.registerD, b.registerE, b.registerF)) { "Foreground swap changed registers" }
+            } else check(after[i].opcode == before[i].opcode && after[i].codeUnits == before[i].codeUnits) { "startForegroundCompat moved at $i" }
+        }
+        checkBranches(method, "startForegroundCompat")
+        val promoters = methods.filter { it.definingClass.startsWith("Lcom/discord/foreground_service/") || it.parameterTypes.any { p ->
+            p.toString() == "Lcom/discord/foreground_service/ForegroundService;" } }.filter { m -> m.implementation?.instructions?.any {
+            ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let { r -> r.definingClass == "Landroid/app/Service;" && r.name == "startForeground" } == true } == true }
+        check(promoters == listOf(source)) { "Other foreground service promoters: ${promoters.map { it.definingClass + "->" + it.name }}" }
+    }
     fun resolveHost(ref: MethodReference): Boolean = methods.any {
         it.definingClass == ref.definingClass && it.name == ref.name && it.returnType == ref.returnType &&
             it.parameterTypes.map { parameter -> parameter.toString() } == ref.parameterTypes.map { parameter -> parameter.toString() } && it.accessFlags and 1 != 0
