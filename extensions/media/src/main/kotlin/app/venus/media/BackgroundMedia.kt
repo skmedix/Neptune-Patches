@@ -28,6 +28,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Rational
 import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -52,8 +53,9 @@ import java.net.URL
  *   with play/pause and back/forward buttons. Tapping it opens Discord where you were; closing it pauses the video.
  *
  * Settings are read from Venus' settings file at the moment they matter, like [app.venus.audio.Handsfree], so a
- * change applies without restarting. Only Java/Android APIs: the host's Kotlin helpers are obfuscated, and Discord's
- * classes are reached through reflection by their unobfuscated names.
+ * change applies without restarting. Only Java/Android APIs: the host's Kotlin helpers are obfuscated. Discord's
+ * classes and members are reached through reflection by Venus names, the "discord:" strings below, which Venus
+ * renames for the Discord build it patches: a class to the name Class.forName takes, a member to its bare name.
  */
 object BackgroundMedia {
     const val NOTIFICATION_ID = 0x7e5a5
@@ -64,10 +66,59 @@ object BackgroundMedia {
     private const val ACTION_BACK = "app.venus.media.BACK"
     private const val ACTION_FORWARD = "app.venus.media.FORWARD"
     private const val ACTION_STOP = "app.venus.media.STOP"
-    private const val AUDIO_MANAGER = "com.discord.chat.presentation.message.view.voicemessages.AudioPlayerManager"
-    private const val PLAYER_MANAGER = "com.discord.media_player.MediaPlayerManager"
-    private const val PLAYER_VIEW = "com.discord.media_player.MediaPlayerView"
-    private const val MEDIA_VIEW = "com.discord.chat.presentation.message.view.MediaView"
+
+    private const val AUDIO_MANAGER = "discord:Lcom/discord/chat/presentation/message/view/voicemessages/AudioPlayerManager;"
+    private const val AUDIO_MANAGER_INSTANCE = "discord:Lcom/discord/chat/presentation/message/view/voicemessages/AudioPlayerManager;->INSTANCE:Lcom/discord/chat/presentation/message/view/voicemessages/AudioPlayerManager;"
+    private const val AUDIO_PLAYER = "discord:Lcom/discord/chat/presentation/message/view/voicemessages/AudioPlayerManager;->mediaPlayer:Lcom/discord/media_player/MediaPlayer;"
+    private const val AUDIO_SOURCE_FLOW = "discord:Lcom/discord/chat/presentation/message/view/voicemessages/AudioPlayerManager;->_currentPlayerSourceFlow:Lkotlinx/coroutines/flow/StateFlowImpl;"
+    private const val AUDIO_SOURCE = "discord:Lcom/discord/chat/presentation/message/view/voicemessages/AudioPlayerManager\$AudioSource;"
+    private const val STORE_DURATION = "discord:Lcom/discord/chat/presentation/message/view/voicemessages/AudioPlayerManager;->storeDuration(Lcom/discord/chat/presentation/message/view/voicemessages/AudioPlayerManager\$AudioSource;)V"
+    private const val REQUEST_AUDIO_FOCUS = "discord:Lcom/discord/chat/presentation/message/view/voicemessages/AudioPlayerManager;->requestAudioFocus()Z"
+
+    private const val PLAYER = "discord:Lcom/discord/media_player/MediaPlayer;"
+    private const val IS_PLAYING = "discord:Lcom/discord/media_player/MediaPlayer;->isPlaying()Z"
+    private const val IS_MUTED = "discord:Lcom/discord/media_player/MediaPlayer;->isMuted()Z"
+    private const val HAS_ENDED = "discord:Lcom/discord/media_player/MediaPlayer;->hasEnded()Z"
+    private const val POSITION = "discord:Lcom/discord/media_player/MediaPlayer;->currentPositionMs()J"
+    private const val DURATION = "discord:Lcom/discord/media_player/MediaPlayer;->durationMs()J"
+    private const val SOURCE = "discord:Lcom/discord/media_player/MediaPlayer;->getMediaSource()Lcom/discord/media_player/MediaSource;"
+    private const val PAUSE = "discord:Lcom/discord/media_player/MediaPlayer;->pause()V"
+    private const val PLAY = "discord:Lcom/discord/media_player/MediaPlayer;->play()V"
+    private const val PLAY_OR_RESET = "discord:Lcom/discord/media_player/MediaPlayer;->playOrReset()V"
+    private const val SEEK_TO = "discord:Lcom/discord/media_player/MediaPlayer;->seekTo(J)V"
+    private const val REATTACH = "discord:Lcom/discord/media_player/MediaPlayer;->reattachSurface(Lcom/discord/media_player/MediaPlayerView;)V"
+
+    private const val EXO_MEDIA_PLAYER = "discord:Lcom/discord/media_player/ExoMediaPlayer;"
+    private const val EXO_PLAYER = "discord:Lcom/discord/media_player/ExoMediaPlayer;->exoPlayer:Lcom/google/android/exoplayer2/SimpleExoPlayer;"
+    private const val HAS_VIDEO_TRACK = "discord:Lcom/discord/media_player/ExoMediaPlayer;->hasVideoTrack:Z"
+    private const val SIMPLE_EXO_PLAYER = "discord:Lcom/google/android/exoplayer2/SimpleExoPlayer;"
+    private const val VIDEO_SIZE = "discord:Lcom/google/android/exoplayer2/SimpleExoPlayer;->z()Lcom/google/android/exoplayer2/video/VideoSize;"
+    private const val VIDEO_SIZE_CLASS = "discord:Lcom/google/android/exoplayer2/video/VideoSize;"
+    private const val VIDEO_WIDTH = "discord:Lcom/google/android/exoplayer2/video/VideoSize;->d:I"
+    private const val VIDEO_HEIGHT = "discord:Lcom/google/android/exoplayer2/video/VideoSize;->e:I"
+
+    private const val PLAYER_MANAGER = "discord:Lcom/discord/media_player/MediaPlayerManager;"
+    private const val ACTIVE_PLAYER = "discord:Lcom/discord/media_player/MediaPlayerManager;->activePlayerRef:Ljava/lang/ref/WeakReference;"
+    private const val PLAYER_VIEW = "discord:Lcom/discord/media_player/MediaPlayerView;"
+    private const val PLAYER_VIEW_SURFACE = "discord:Lcom/discord/media_player/MediaPlayerView;->view:Landroid/widget/FrameLayout;"
+    private const val EXO_PLAYER_VIEW = "discord:Lcom/google/android/exoplayer2/ui/PlayerView;"
+    private const val SET_USE_CONTROLLER = "discord:Lcom/google/android/exoplayer2/ui/PlayerView;->setUseController(Z)V"
+    private const val SET_RESIZE_MODE = "discord:Lcom/google/android/exoplayer2/ui/PlayerView;->setResizeMode(I)V"
+    /** Discord's ExoPlayer view layout: a PlayerView with a SurfaceView. */
+    private const val EXO_PLAYER_LAYOUT = "player_view_with_surface_view"
+
+    private const val MEDIA_VIEW = "discord:Lcom/discord/chat/presentation/message/view/MediaView;"
+    private const val MEDIA_VIEW_PLAYER = "discord:Lcom/discord/chat/presentation/message/view/MediaView;->mediaPlayer:Lcom/discord/media_player/MediaPlayer;"
+    private const val MEDIA_VIEW_PLAYER_VIEW = "discord:Lcom/discord/chat/presentation/message/view/MediaView;->mediaPlayerView:Lcom/discord/media_player/MediaPlayerView;"
+
+    private const val MEDIA_SOURCE = "discord:Lcom/discord/media_player/MediaSource;"
+    private const val SOURCE_CHANNEL = "discord:Lcom/discord/media_player/MediaSource;->channelId:Lcom/discord/primitives/ChannelId;"
+    private const val SOURCE_MESSAGE = "discord:Lcom/discord/media_player/MediaSource;->messageId:Ljava/lang/String;"
+    private const val SOURCE_URL = "discord:Lcom/discord/media_player/MediaSource;->sourceUrl:Ljava/lang/String;"
+    private const val SOURCE_GIFV = "discord:Lcom/discord/media_player/MediaSource;->isGifv:Z"
+    private const val SOURCE_VIDEO = "discord:Lcom/discord/media_player/MediaSource;->isVideo:Z"
+    private const val CHANNEL_ID = "discord:Lcom/discord/primitives/ChannelId;"
+    private const val SNOWFLAKE = "discord:Lcom/discord/primitives/ChannelId;->snowflake:J"
 
     @Volatile private var appContext: Context? = null
     private val main = Handler(Looper.getMainLooper())
@@ -144,88 +195,120 @@ object BackgroundMedia {
 
     // ===================================================================== reflection
 
-    private fun classOf(name: String): Class<*>? = try { Class.forName(name, false, BackgroundMedia::class.java.classLoader) } catch (_: Throwable) { null }
+    private val NONE = arrayOf<Class<*>>()
 
-    private fun staticField(className: String, name: String): Any? = try {
-        val field = classOf(className)!!.getDeclaredField(name)
+    private fun type(name: String): Class<*>? = try { Class.forName(name, false, BackgroundMedia::class.java.classLoader) } catch (_: Throwable) { null }
+
+    /** Field [name] of class [owner], read from [target], or from the class when it's static (pass null). */
+    private fun field(owner: String, name: String, target: Any?): Any? = try {
+        val field = type(owner)!!.getDeclaredField(name)
         field.isAccessible = true
-        field.get(null)
+        field.get(target)
     } catch (_: Throwable) { null }
 
-    private fun fieldOf(target: Any?, name: String): Any? {
-        var type: Class<*>? = target?.javaClass
-        while (type != null) {
-            try {
-                val field = type.getDeclaredField(name)
-                field.isAccessible = true
-                return field.get(target)
-            } catch (_: NoSuchFieldException) {
-                type = type.superclass
-            } catch (_: Throwable) { return null }
-        }
-        return null
-    }
-
-    /** Calls the first method named [name] (or starting with it, for Kotlin's mangled value-class getters) with [args]. */
-    private fun call(target: Any?, name: String, vararg args: Any?): Any? {
-        if (target == null) return null
-        var type: Class<*>? = target.javaClass
-        while (type != null) {
-            val methods = type.declaredMethods
-            var i = 0
-            while (i < methods.size) {
-                val method = methods[i]
-                @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN", "CAST_NEVER_SUCCEEDS")
-                val methodName = method.name as java.lang.String
-                if (method.parameterTypes.size == args.size && (methodName.equals(name) || methodName.startsWith("$name-"))) {
-                    return try {
-                        method.isAccessible = true
-                        method.invoke(target, *args)
-                    } catch (_: Throwable) { null }
-                }
-                i++
-            }
-            type = type.superclass
-        }
-        return null
-    }
+    /** Calls [owner]'s method [name] taking [types] on [target] (null for a static method), or null when that fails. */
+    private fun invoke(owner: String, name: String, target: Any?, types: Array<Class<*>>, vararg args: Any?): Any? = try {
+        val method = type(owner)!!.getDeclaredMethod(name, *types)
+        method.isAccessible = true
+        method.invoke(target, *args)
+    } catch (_: Throwable) { null }
 
     private fun isTrue(value: Any?) = value is Boolean && value
     private fun longOf(value: Any?) = if (value is Long) value else 0L
 
-    private fun isPlaying(player: Any?) = isTrue(call(player, "isPlaying"))
-    private fun position(player: Any?) = Math.max(0L, longOf(call(player, "currentPositionMs")))
+    /** A no-argument MediaPlayer method; MediaPlayer is the interface every Discord player implements. */
+    private fun playerCall(player: Any?, name: String): Any? = if (player == null) null else invoke(PLAYER, name, player, NONE)
+
+    private fun isPlaying(player: Any?) = isTrue(playerCall(player, IS_PLAYING))
+    private fun position(player: Any?) = Math.max(0L, longOf(playerCall(player, POSITION)))
     private fun duration(player: Any?): Long {
-        val value = longOf(call(player, "durationMs"))
+        val value = longOf(playerCall(player, DURATION))
         return if (value > 0 && value < 86400000L) value else 0L
+    }
+    private fun pause(player: Any?) { playerCall(player, PAUSE) }
+    private fun play(player: Any?) { playerCall(player, PLAY) }
+    private fun seekTo(player: Any?, ms: Long) { if (player != null) invoke(PLAYER, SEEK_TO, player, arrayOf(java.lang.Long.TYPE), ms) }
+    private fun reattach(player: Any?, view: Any?) {
+        val viewType = type(PLAYER_VIEW) ?: return
+        if (player != null) invoke(PLAYER, REATTACH, player, arrayOf(viewType), view)
     }
 
     /** The voice message / audio file player, created by Discord on the first play. */
-    private fun currentAudioPlayer(): Any? = staticField(AUDIO_MANAGER, "mediaPlayer")
-    private fun audioManagerInstance(): Any? = staticField(AUDIO_MANAGER, "INSTANCE")
+    private fun currentAudioPlayer(): Any? = field(AUDIO_MANAGER, AUDIO_PLAYER, null)
+    private fun audioManagerInstance(): Any? = field(AUDIO_MANAGER, AUDIO_MANAGER_INSTANCE, null)
+
+    /** Pauses the voice message player and saves where it stopped, as Discord does for a pause from the chat. */
+    private fun pauseAudio() {
+        pause(currentAudioPlayer())
+        try {
+            val flow = field(AUDIO_MANAGER, AUDIO_SOURCE_FLOW, null) ?: return
+            val source = flow.javaClass.getMethod("getValue").invoke(flow)
+            invoke(AUDIO_MANAGER, STORE_DURATION, audioManagerInstance(), arrayOf(type(AUDIO_SOURCE)!!), source)
+        } catch (_: Throwable) { }
+    }
+
+    /** Resumes the voice message player once Discord gets audio focus, as Discord does for a play from the chat. */
+    private fun resumeAudio(player: Any) {
+        when (invoke(AUDIO_MANAGER, REQUEST_AUDIO_FOCUS, audioManagerInstance(), NONE)) {
+            true -> playerCall(player, PLAY_OR_RESET)
+            false -> return
+            else -> if (!isPlaying(player)) play(player)
+        }
+    }
 
     /** The chat video player Discord last made active (MediaView players register here). */
     private fun activeVideoPlayer(): Any? {
-        val ref = staticField(PLAYER_MANAGER, "activePlayerRef")
+        val ref = field(PLAYER_MANAGER, ACTIVE_PLAYER, null)
         return if (ref is WeakReference<*>) ref.get() else null
     }
 
     private fun snowflake(value: Any?): String {
         if (value == null) return ""
-        val boxed = call(value, "getSnowflake")
-        return if (boxed is Long) boxed.toString() else value.toString()
+        val id = field(CHANNEL_ID, SNOWFLAKE, value)
+        return if (id is Long) id.toString() else value.toString()
     }
 
     /** channelId/messageId/url of what [player] plays, as Discord's MediaSource knows them. */
     private fun sourceInfo(player: Any?): JSONObject {
         val out = JSONObject()
-        val source = call(player, "getMediaSource") ?: return out
+        val source = playerCall(player, SOURCE) ?: return out
         try {
-            out.put("channelId", snowflake(call(source, "getChannelId")))
-            out.put("messageId", (call(source, "getMessageId") ?: "").toString())
-            out.put("url", (call(source, "getSourceUrl") ?: "").toString())
+            out.put("channelId", snowflake(field(MEDIA_SOURCE, SOURCE_CHANNEL, source)))
+            out.put("messageId", (field(MEDIA_SOURCE, SOURCE_MESSAGE, source) ?: "").toString())
+            out.put("url", (field(MEDIA_SOURCE, SOURCE_URL, source) ?: "").toString())
         } catch (_: Throwable) { }
         return out
+    }
+
+    /** The surface view a MediaPlayerView shows: Discord's ExoPlayer PlayerView, or its newer player's own view. */
+    private fun surfaceOf(playerView: Any?): View? = field(PLAYER_VIEW, PLAYER_VIEW_SURFACE, playerView) as? View
+
+    /**
+     * A second MediaPlayerView for the window, with the same kind of surface as the chat's [original], since each
+     * Discord player draws only into its own kind. Letterboxed instead of Discord's crop, so the whole picture shows.
+     * MediaPlayerView's no-argument constructor is added by Keep media playing.
+     */
+    private fun newPlayerView(context: Context, original: Any?): Any? {
+        val holder = type(PLAYER_VIEW) ?: return null
+        val shown = surfaceOf(original) ?: return null
+        val exoView = type(EXO_PLAYER_VIEW)
+        val surface: View
+        if (exoView != null && exoView.isInstance(shown)) {
+            val layout = context.resources.getIdentifier(EXO_PLAYER_LAYOUT, "layout", context.packageName)
+            if (layout == 0) return null
+            surface = LayoutInflater.from(context).inflate(layout, null, false)
+            if (!exoView.isInstance(surface)) return null
+            invoke(EXO_PLAYER_VIEW, SET_USE_CONTROLLER, surface, arrayOf(java.lang.Boolean.TYPE), false)
+            invoke(EXO_PLAYER_VIEW, SET_RESIZE_MODE, surface, arrayOf(Integer.TYPE), 0)
+        } else {
+            surface = shown.javaClass.getConstructor(Context::class.java, java.lang.Boolean.TYPE).newInstance(context, false) as View
+            surface.javaClass.getMethod("setResizeMode", String::class.java).invoke(surface, "fit")
+        }
+        val view = holder.getConstructor().newInstance()
+        val field = holder.getDeclaredField(PLAYER_VIEW_SURFACE)
+        field.isAccessible = true
+        field.set(view, surface)
+        return view
     }
 
     // ===================================================================== hooks
@@ -252,7 +335,7 @@ object BackgroundMedia {
     @JvmStatic
     fun keepVideo(mediaView: View?): Boolean {
         val player = pipPlayer ?: return false
-        return mediaView != null && fieldOf(mediaView, "mediaPlayer") === player
+        return mediaView != null && field(MEDIA_VIEW, MEDIA_VIEW_PLAYER, mediaView) === player
     }
 
     /**
@@ -283,24 +366,27 @@ object BackgroundMedia {
             if (audio != null && audio.mode == AudioManager.MODE_IN_COMMUNICATION) return false
             if (activity.isInPictureInPictureMode || !activity.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) return false
             val player = activeVideoPlayer() ?: return false
-            if (!isPlaying(player) || isTrue(call(player, "isMuted"))) return false
-            val source = call(player, "getMediaSource")
-            if (source != null && isTrue(call(source, "isGifv"))) return false
-            if (source != null && !isTrue(call(source, "isVideo")) && !isTrue(fieldOf(player, "hasVideoTrack"))) return false
-            val mediaView = findMediaView(activity.window.decorView, player)
-            val playerView = if (mediaView == null) null else fieldOf(mediaView, "mediaPlayerView")
-            val surface = call(playerView, "getView") as? View
+            if (!isPlaying(player) || isTrue(playerCall(player, IS_MUTED))) return false
+            val source = playerCall(player, SOURCE)
+            val exo = type(EXO_MEDIA_PLAYER)?.isInstance(player) == true
+            if (source != null && isTrue(field(MEDIA_SOURCE, SOURCE_GIFV, source))) return false
+            if (source != null && !isTrue(field(MEDIA_SOURCE, SOURCE_VIDEO, source)) &&
+                !(exo && isTrue(field(EXO_MEDIA_PLAYER, HAS_VIDEO_TRACK, player)))) return false
+            // The window borrows the chat's player and gives it back to the chat's view afterwards: no view, no window.
+            val mediaView = findMediaView(activity.window.decorView, player) ?: return false
+            val playerView = field(MEDIA_VIEW, MEDIA_VIEW_PLAYER_VIEW, mediaView) ?: return false
+            val surface = surfaceOf(playerView)
             val hint = Rect()
             pipAspect = Rational(16, 9)
             if (surface != null && surface.width > 0 && surface.height > 0) {
                 pipAspect = clampAspect(surface.width, surface.height)
                 surface.getGlobalVisibleRect(hint)
             }
-            // The video's own size (ExoPlayer's VideoSize: width d, height e) beats the chat thumbnail's.
-            val size = call(fieldOf(player, "exoPlayer"), "z")
-            if (size != null && jstr(size.javaClass.name).endsWith("VideoSize")) {
-                val w = fieldOf(size, "d") as? Int ?: 0
-                val h = fieldOf(size, "e") as? Int ?: 0
+            // The video's own size beats the chat thumbnail's. Only ExoPlayer reports it.
+            if (exo) {
+                val size = invoke(SIMPLE_EXO_PLAYER, VIDEO_SIZE, field(EXO_MEDIA_PLAYER, EXO_PLAYER, player), NONE)
+                val w = field(VIDEO_SIZE_CLASS, VIDEO_WIDTH, size) as? Int ?: 0
+                val h = field(VIDEO_SIZE_CLASS, VIDEO_HEIGHT, size) as? Int ?: 0
                 if (w > 0 && h > 0) pipAspect = clampAspect(w, h)
             }
             pipPlayer = player
@@ -340,14 +426,12 @@ object BackgroundMedia {
                 val overlay = FrameLayout(activity)
                 overlay.setBackgroundColor(Color.BLACK)
                 overlay.isClickable = true
-                val view = classOf(PLAYER_VIEW)!!.getConstructor(Context::class.java).newInstance(activity)
-                val surface = call(view, "getView") as View
-                // Letterbox instead of Discord's crop, so the whole picture shows in the window.
-                call(call(view, "getPlayerView"), "setResizeMode", 0)
+                val view = newPlayerView(activity, pipOriginalView) ?: throw IllegalStateException("no player view")
+                val surface = surfaceOf(view)!!
                 overlay.addView(surface, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER))
                 decor.addView(overlay, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
                 pipOverlay = overlay
-                call(player, "reattachSurface", view)
+                reattach(player, view)
             } else {
                 pipExitedAt = SystemClock.uptimeMillis()
                 restorePipSurface()
@@ -363,7 +447,7 @@ object BackgroundMedia {
     fun onStop(activity: Activity?) {
         val player = pipPlayer ?: return
         if (activity?.isInPictureInPictureMode == true || SystemClock.uptimeMillis() - pipExitedAt < 1500) {
-            call(player, "pause")
+            pause(player)
             restorePipSurface()
             clearPip()
         }
@@ -387,7 +471,7 @@ object BackgroundMedia {
 
     private fun findMediaView(view: View?, player: Any): View? {
         if (view == null) return null
-        if (view.javaClass.name == MEDIA_VIEW && fieldOf(view, "mediaPlayer") === player) return view
+        if (type(MEDIA_VIEW)?.isInstance(view) == true && field(MEDIA_VIEW, MEDIA_VIEW_PLAYER, view) === player) return view
         if (view is ViewGroup) {
             var i = 0
             while (i < view.childCount) {
@@ -429,9 +513,9 @@ object BackgroundMedia {
         try { (overlay?.parent as? ViewGroup)?.removeView(overlay) } catch (_: Throwable) { }
         val original = pipOriginalView
         if (original != null) {
-            call(pipPlayer, "reattachSurface", original)
+            reattach(pipPlayer, original)
             // The chat's view was measured at the window's size meanwhile; lay it out again so its play button is centered.
-            try { (call(original, "getView") as? View)?.let { v -> (v.parent as? View ?: v).requestLayout() } } catch (_: Throwable) { }
+            try { surfaceOf(original)?.let { v -> (v.parent as? View ?: v).requestLayout() } } catch (_: Throwable) { }
         }
     }
 
@@ -474,7 +558,7 @@ object BackgroundMedia {
     }
 
     private fun endAudio(pause: Boolean) {
-        if (pause) call(audioManagerInstance(), "pauseCurrentPlayer", false)
+        if (pause) pauseAudio()
         registerNoisy(false)
         // Tell the system player the session is over before releasing it, so the shade and lock screen drop their card.
         try { session?.setPlaybackState(PlaybackState.Builder().setState(PlaybackState.STATE_NONE, 0L, 0f).build()) } catch (_: Throwable) { }
@@ -676,10 +760,9 @@ object BackgroundMedia {
     private fun audioAction(action: String) {
         val player = audioPlayer ?: return
         when (action) {
-            ACTION_TOGGLE -> if (isPlaying(player)) call(audioManagerInstance(), "pauseCurrentPlayer", false)
-                else { if (call(audioManagerInstance(), "playOrReset") == null && !isPlaying(player)) call(player, "play") }
-            ACTION_BACK -> call(player, "seekTo", Math.max(0L, position(player) - skipMs()))
-            ACTION_FORWARD -> { val end = duration(player); val to = position(player) + skipMs(); call(player, "seekTo", if (end > 0) Math.min(end, to) else to) }
+            ACTION_TOGGLE -> if (isPlaying(player)) pauseAudio() else resumeAudio(player)
+            ACTION_BACK -> seekTo(player, Math.max(0L, position(player) - skipMs()))
+            ACTION_FORWARD -> { val end = duration(player); val to = position(player) + skipMs(); seekTo(player, if (end > 0) Math.min(end, to) else to) }
             ACTION_STOP -> { endAudio(true); return }
         }
         // A skip doesn't change play/pause, so sync() alone never published the new position: the notification's and lock
@@ -690,9 +773,9 @@ object BackgroundMedia {
     private fun videoAction(action: String) {
         val player = pipPlayer ?: return
         when (action) {
-            ACTION_TOGGLE -> if (isPlaying(player)) call(player, "pause") else call(player, "play")
-            ACTION_BACK -> call(player, "seekTo", Math.max(0L, position(player) - skipMs()))
-            ACTION_FORWARD -> { val end = duration(player); val to = position(player) + skipMs(); call(player, "seekTo", if (end > 0) Math.min(end, to) else to) }
+            ACTION_TOGGLE -> if (isPlaying(player)) pause(player) else play(player)
+            ACTION_BACK -> seekTo(player, Math.max(0L, position(player) - skipMs()))
+            ACTION_FORWARD -> { val end = duration(player); val to = position(player) + skipMs(); seekTo(player, if (end > 0) Math.min(end, to) else to) }
         }
         main.postDelayed(Runnable { sync() }, 120)
     }
@@ -705,7 +788,7 @@ object BackgroundMedia {
         }
         val player = audioPlayer
         if (session != null && player != null) {
-            if (currentAudioPlayer() !== player || isTrue(call(player, "hasEnded"))) { endAudio(false); return }
+            if (currentAudioPlayer() !== player || isTrue(playerCall(player, HAS_ENDED))) { endAudio(false); return }
             val playing = isPlaying(player)
             if (playing != audioPlaying) {
                 audioPlaying = playing
@@ -748,7 +831,7 @@ object BackgroundMedia {
         override fun onStop() { audioAction(ACTION_STOP) }
         override fun onRewind() { audioAction(ACTION_BACK) }
         override fun onFastForward() { audioAction(ACTION_FORWARD) }
-        override fun onSeekTo(pos: Long) { call(audioPlayer, "seekTo", Math.max(0L, pos)); main.postDelayed(Runnable { refreshAudio(false); post() }, 120) }
+        override fun onSeekTo(pos: Long) { seekTo(audioPlayer, Math.max(0L, pos)); main.postDelayed(Runnable { refreshAudio(false); post() }, 120) }
         override fun onCustomAction(action: String, extras: android.os.Bundle?) { audioAction(action) }
     }
 

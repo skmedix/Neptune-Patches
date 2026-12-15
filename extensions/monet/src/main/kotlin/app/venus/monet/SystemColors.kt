@@ -181,8 +181,8 @@ object SystemColors {
      */
     private fun refreshThemeObjects() {
         try {
-            val manager = Class.forName("com.discord.theme.ThemeManager")
-            val field = manager.getDeclaredField("themes")
+            val manager = Class.forName("discord:Lcom/discord/theme/ThemeManager;")
+            val field = manager.getDeclaredField("discord:Lcom/discord/theme/ThemeManager;->themes:Ljava/util/EnumMap;")
             field.isAccessible = true
             @Suppress("UNCHECKED_CAST")
             val themes = field.get(null) as? MutableMap<Any?, Any?> ?: return
@@ -191,8 +191,10 @@ object SystemColors {
             while (entries.hasNext()) { val entry = entries.next(); held.add(entry.key); held.add(entry.value) }
             themes.clear()
             if (held.size == 0) return
-            val instance = manager.getField("INSTANCE").get(null)
-            val getTheme = manager.getMethod("getTheme", Class.forName("com.discord.theme.DiscordTheme"))
+            val build = manager.getDeclaredMethod(
+                "discord:Lcom/discord/theme/ThemeManager;->initThemeObject(Lcom/discord/theme/DiscordTheme;)Lcom/discord/theme/DiscordThemeObject;",
+                Class.forName("discord:Lcom/discord/theme/DiscordTheme;"))
+            build.isAccessible = true
             var i = 0
             while (i < held.size) {
                 val key = held[i]
@@ -200,7 +202,7 @@ object SystemColors {
                 i += 2
                 if (old == null) continue
                 try {
-                    val fresh = getTheme.invoke(instance, key) ?: continue
+                    val fresh = build.invoke(null, key) ?: continue
                     if (fresh.javaClass != old.javaClass) continue
                     var type: Class<*>? = old.javaClass
                     while (type != null && type != Any::class.java) {
@@ -225,12 +227,20 @@ object SystemColors {
         else context?.javaClass?.getMethod("getCurrentActivity")?.invoke(context) as? Activity
     } catch (_: Throwable) { null }
 
-    /** Window background and system bars the way Discord redraws them on a theme change, then every native list. */
+    /**
+     * Window background and system bars the way Discord redraws them on a theme change, then every native list.
+     * updateWindowBackground also updates the system bars; it is passed Discord's current splash setting, which it stores.
+     */
     private fun refresh(activity: Activity) {
         try {
-            val utils = Class.forName("com.discord.theme.utils.ActivityThemeUtils")
-            val instance = utils.getField("INSTANCE").get(null)
-            utils.getMethod("updateActivityTheming\$theme_release", Activity::class.java).invoke(instance, activity)
+            val manager = Class.forName("discord:Lcom/discord/theme/ThemeManager;")
+            val splash = manager.getDeclaredField("discord:Lcom/discord/theme/ThemeManager;->showSplashImage:Z")
+            splash.isAccessible = true
+            val update = manager.getDeclaredMethod(
+                "discord:Lcom/discord/theme/ThemeManager;->updateWindowBackground(Landroid/content/Context;Z)V",
+                Context::class.java, java.lang.Boolean.TYPE)
+            update.isAccessible = true
+            update.invoke(null, activity, splash.getBoolean(null))
         } catch (_: Throwable) { }
         try { sweep(activity.window.decorView, 0) } catch (_: Throwable) { }
     }

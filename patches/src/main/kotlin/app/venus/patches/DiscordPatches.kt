@@ -1,8 +1,8 @@
 package app.venus.patches
 
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.StringComparisonType
+import app.morphe.patcher.string
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
@@ -10,8 +10,8 @@ import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.rawResourcePatch
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.PatchBuilder
+import com.android.tools.smali.dexlib2.AccessFlags
 
-private const val INSTANCE = "Lcom/facebook/react/runtime/ReactInstance;"
 internal val discord = Compatibility(
     packageName = "com.discord",
     name = "Discord",
@@ -90,35 +90,38 @@ private val runtimeAssets = rawResourcePatch {
     }
 }
 
-private object BundleLoader : Fingerprint(
-    definingClass = INSTANCE,
-    name = "loadJSBundle",
-    returnType = "V",
-    parameters = listOf("Lcom/facebook/react/bridge/JSBundleLoader;")
-)
-
 internal val packagedDiscordBundle = bytecodePatch {
     dependsOn(discordBundleGuard)
     execute {
-        val method = BundleLoader.method
-        val owner = BundleLoader.originalClassDef
-        if (owner.fields.none {
-            it.name == "context" && it.type == "Lcom/facebook/react/runtime/BridgelessReactContext;"
-        }) throw PatchException("Discord's React Native context ABI changed")
-        val loader = Fingerprint(
-            definingClass = "Lcom/facebook/react/bridge/JSBundleLoader;",
-            name = "createAssetLoader",
-            parameters = listOf("Landroid/content/Context;", "Ljava/lang/String;", "Z")
-        ).originalMethod
-        if (loader.returnType != "Lcom/facebook/react/bridge/JSBundleLoader;")
-            throw PatchException("Asset loader factory ABI changed")
-        pinPackagedDiscordBundle(method)
-        skipLaunchOtaChecks(Fingerprint(
+        pinPackagedDiscordBundle(named(
             definingClass = BUNDLE_UPDATER,
-            name = "checkForUpdate",
-            returnType = "Ljava/util/concurrent/Future;",
-            parameters = listOf("I", "Lkotlin/jvm/functions/Function0;")
+            name = "getBundle",
+            returnType = "Lcom/discord/bundle_updater/BundleUpdater\$OtaBundle;",
+            parameters = listOf()
         ).method)
+        skipLaunchOtaChecks(LaunchOtaCheck.method)
+    }
+}
+
+/**
+ * Discord ships two clients in one APK: React Native, which Venus modifies, and Phoenix, its native Rust
+ * client (com.discord.nativeapp). This check decides at every launch, and for push messages and the
+ * background host, whether Phoenix runs; a server rollout can turn it on for any install. When it answers
+ * false Discord takes its own "launching React Native" path: Phoenix's activity never opens and
+ * FatClient never starts, so the Venus bundle and settings are always what you get.
+ */
+private object PhoenixLaunchChoice : Fingerprint(
+    definingClass = "Lcom/discord/phoenix_launch/PhoenixLaunch;",
+    returnType = "Z",
+    filters = listOf(string("Phoenix didn't stay up for 3 launches", StringComparisonType.STARTS_WITH)),
+)
+
+internal val reactNativeClient = bytecodePatch {
+    execute {
+        val method = PhoenixLaunchChoice.method
+        if (!AccessFlags.STATIC.isSet(method.accessFlags) || method.parameterTypes.size != 1)
+            throw PatchException("Discord's Phoenix launch check changed")
+        method.addInstructions(0, "const/4 v0, 0x0\nreturn v0")
     }
 }
 
@@ -127,19 +130,39 @@ internal const val BUNDLE_UPDATER = "Lcom/discord/bundle_updater/BundleUpdater;"
 internal const val OTA_GUARD_SIZE = 4
 
 /**
+ * BundleUpdater's update check, found by shape: R8 folds the instance method into its static default-arguments
+ * wrapper and narrows the callback to one of its lambda classes, so neither its name nor its exact signature
+ * lasts. It is the static method of BundleUpdater that takes (BundleUpdater, flags, callback, default mask)
+ * and returns the check's Future.
+ */
+internal fun isLaunchOtaCheck(method: com.android.tools.smali.dexlib2.iface.Method): Boolean {
+    val parameters = method.parameterTypes.map { it.toString() }
+    return AccessFlags.STATIC.isSet(method.accessFlags) && method.returnType == "Ljava/util/concurrent/Future;" &&
+        method.definingClass == Names.cls(BUNDLE_UPDATER) && parameters.size == 4 && parameters[0] == method.definingClass &&
+        parameters[1] == "I" && parameters[2].startsWith("L") && parameters[3] == "I"
+}
+
+private object LaunchOtaCheck : Fingerprint(
+    accessFlags = listOf(AccessFlags.STATIC),
+    returnType = "Ljava/util/concurrent/Future;",
+    custom = { method, _ -> isLaunchOtaCheck(method) }
+)
+
+/**
  * Discord checks for an over-the-air JS bundle every time an activity opens, and after a crash it blocks
  * the first screen until that check (and any download) finishes. Venus always runs the packaged bundle
  * (see [pinPackagedDiscordBundle]), so those bundles were downloaded, unpacked and stored for nothing,
  * using network, disk and CPU while Discord starts. Launch checks pass no callback: they now return no
  * Future, which every caller already handles (Discord does the same while a check is running). A check
  * with a callback, such as the developer "check for update and reload" action, runs unchanged.
- * 5 registers, 3 of them parameters: v0 is free.
+ * Static (updater, flags, callback, mask) with at least one local: p2 is the callback, v0 is free.
  */
 internal fun skipLaunchOtaChecks(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
     val implementation = method.implementation ?: throw PatchException("OTA check has no code")
-    if (method.definingClass != BUNDLE_UPDATER || method.parameterTypes.map { it.toString() } != listOf("I", "Lkotlin/jvm/functions/Function0;") ||
-        method.returnType != "Ljava/util/concurrent/Future;" || implementation.registerCount - 3 < 1)
-        throw PatchException("BundleUpdater.checkForUpdate ABI changed")
+    if (!AccessFlags.STATIC.isSet(method.accessFlags) || method.definingClass != Names.cls(BUNDLE_UPDATER) ||
+        method.parameterTypes.size != 4 || method.returnType != "Ljava/util/concurrent/Future;" ||
+        implementation.registerCount - 4 < 1)
+        throw PatchException("BundleUpdater's update check ABI changed")
     requireUnpatched(method, "venus-")
     method.addInstructions(0, """
         if-nez p2, :venus_ota_check
@@ -150,18 +173,19 @@ internal fun skipLaunchOtaChecks(method: app.morphe.patcher.util.proxy.mutableTy
     """)
 }
 
-
+/**
+ * Pins JS to the packaged bundle Venus inspected and patched: BundleUpdater.getBundle answers that no
+ * over-the-air bundle is installed, and every caller then loads assets://index.android.bundle (the loader,
+ * the crash reporter's release name and the installed-commit lookup all handle that case).
+ */
 internal fun pinPackagedDiscordBundle(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
-    // Pin JS execution to the inspected packaged bundle, avoiding incompatible OTA cache bundles.
-    // 350.8 has two scratch locals; p1 is deliberately replaced with an asset loader.
-    if ((method.implementation?.registerCount ?: 0) - 2 < 2)
-        throw PatchException("Bundle loader no longer has two safe scratch registers")
+    if (method.parameterTypes.isNotEmpty() || method.returnType != Names.cls("Lcom/discord/bundle_updater/BundleUpdater\$OtaBundle;") ||
+        (method.implementation?.registerCount ?: 0) < 1)
+        throw PatchException("BundleUpdater.getBundle ABI changed")
+    requireUnpatched(method, "venus-")
     method.addInstructions(0, """
-        iget-object v0, p0, $INSTANCE->context:Lcom/facebook/react/runtime/BridgelessReactContext;
-        const-string v1, "assets://index.android.bundle"
-        const/4 p1, 0x0
-        invoke-static {v0, v1, p1}, Lcom/facebook/react/bridge/JSBundleLoader;->createAssetLoader(Landroid/content/Context;Ljava/lang/String;Z)Lcom/facebook/react/bridge/JSBundleLoader;
-        move-result-object p1
+        const/4 v0, 0x0
+        return-object v0
     """)
 }
 
@@ -216,7 +240,7 @@ internal val settingsLanguages = bytecodePatch {
     dependsOn(discordBundleGuard, i18nAssets)
     extendWith("extensions/i18n.mpe")
     execute {
-        languageBridge(Fingerprint(
+        languageBridge(named(
             definingClass = FILE_MODULE,
             name = "readAsset",
             returnType = "V",
@@ -267,13 +291,13 @@ internal val diagnostics = bytecodePatch {
     dependsOn(discordBundleGuard)
     extendWith("extensions/diag.mpe")
     execute {
-        diagnosticsBridge(Fingerprint(
+        diagnosticsBridge(named(
             definingClass = FILE_MODULE,
             name = "clearFolder",
             returnType = "V",
             parameters = listOf("Ljava/lang/String;", "Ljava/lang/String;", PROMISE)
         ).method)
-        readDiagnostics(Fingerprint(
+        readDiagnostics(named(
             definingClass = "Lcom/discord/MainApplication;",
             name = "onCreate",
             returnType = "V",
@@ -289,7 +313,7 @@ val venusSettings = bytecodePatch(
 ) {
     compatibleWith(discord)
     section(PLUGINS)
-    dependsOn(runtimeAssets, packagedDiscordBundle, passkeyErrorHint, settingsLanguages, diagnostics)
+    dependsOn(reactNativeClient, runtimeAssets, packagedDiscordBundle, passkeyErrorHint, settingsLanguages, diagnostics)
 }
 
 
@@ -457,7 +481,7 @@ val customVoiceMessages = bytecodePatch(
     extendWith("extensions/voice.mpe")
     execute {
         voiceSelected = true
-        voiceBridge(Fingerprint(
+        voiceBridge(named(
             definingClass = FILE_MODULE,
             name = "getSize",
             returnType = "V",
@@ -565,7 +589,7 @@ val compressUploads = bytecodePatch(
     extendWith("extensions/compress.mpe")
     execute {
         additionalSelections += "compressUploads"
-        compressBridge(Fingerprint(
+        compressBridge(named(
             definingClass = FILE_MODULE,
             name = "removeFile",
             returnType = "V",
@@ -595,29 +619,59 @@ val hiddenChannels = bundledPlugin("hiddenChannels", "Show hidden channels", "Ch
 internal const val REPLY_PREVIEW = "Lcom/discord/chat/presentation/message/MessageViewReplyPreview;"
 internal const val REPLY_BINDING = "Lcom/discord/chat/databinding/MessageViewReplyPreviewBinding;"
 internal const val BRIDGE_MESSAGE = "Lcom/discord/chat/bridge/Message;"
-/** Instructions [pastelReplyText] adds before Discord's own reply text code, counting the nop its label lands on. */
-internal const val PASTEL_REPLY_GUARD_SIZE = 17
+/**
+ * Instructions [pastelReplyText] adds before Discord's own reply text code, counting the nop its label lands on,
+ * after the merged case check ([MergedCase.ONLY_SIZE] more).
+ */
+internal const val PASTEL_REPLY_GUARD_SIZE = 20
+
+/**
+ * The lambda that fills a reply preview's text, found by what it touches: R8 merges it with other lambdas into one
+ * Function1 class, so neither its class nor its number lasts. It reads the preview's binding and asks the replied
+ * message whether to show the role on the author's name.
+ */
+internal fun isReplyPreviewText(method: com.android.tools.smali.dexlib2.iface.Method): Boolean {
+    if (method.name != "invoke" || method.returnType != "Ljava/lang/Object;" ||
+        method.parameterTypes.map { it.toString() } != listOf("Ljava/lang/Object;")) return false
+    val used = references(method)
+    return Names.smali("$REPLY_PREVIEW->binding:$REPLY_BINDING") in used &&
+        Names.smali("$BRIDGE_MESSAGE->getShouldShowRoleOnName()Z") in used
+}
+
+private object ReplyPreviewText : Fingerprint(
+    name = "invoke",
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/Object;"),
+    custom = { method, _ -> isReplyPreviewText(method) }
+)
 
 /**
  * Discord's reply preview paints the quoted text in one theme color, set once when the view is made, and
  * never reads the message's textColor, so Pastelize's "Color message text" never reached replies (#45).
  * Before the reply text is drawn, this sets it to the replied message's textColor, or Discord's own
  * color when there is none: Venus only sends textColor on a reply when it colors it. Recycled previews
- * get their color set each time. 43 registers, 4 of them parameters: v0-v2 are free until Discord's first move.
+ * get their color set each time. The lambda keeps the preview and the message in fields, which the guard
+ * takes from the case's own code. Needs 3 locals: v0-v2.
  */
 internal fun pastelReplyText(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
     val implementation = method.implementation ?: throw PatchException("Reply preview text has no code")
-    if (method.parameterTypes.map { it.toString() } != listOf("Lcom/discord/chat/bridge/structurabletext/StructurableText;", REPLY_PREVIEW, BRIDGE_MESSAGE, "I") ||
-        method.returnType != "Lkotlin/Unit;" || implementation.registerCount - 5 < 3)
-        throw PatchException("MessageViewReplyPreview reply text ABI changed")
+    if (implementation.registerCount - 2 < 3) throw PatchException("MessageViewReplyPreview reply text ABI changed")
     requireUnpatched(method, "venus-")
-    method.addInstructions(0, """
-        move-object/from16 v2, p2
-        if-eqz v2, :venus_reply_text
-        invoke-virtual {v2}, $BRIDGE_MESSAGE->getTextColor()Ljava/lang/Integer;
+    val preview = Names.cls(REPLY_PREVIEW)
+    val case = mergedCase(method, "Reply preview text") { code -> code.any {
+        it.opcode == com.android.tools.smali.dexlib2.Opcode.CHECK_CAST &&
+            (it as com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction).reference.toString() == preview
+    } } ?: throw PatchException("Reply preview text is no longer a merged lambda")
+    val previewField = case.fieldCastTo(preview)
+    val messageField = case.fieldCastTo(Names.cls(BRIDGE_MESSAGE))
+    method.addInstructions(0, case.only("v2", "v0", "v1", "venus_reply_text") + """
+        iget-object v1, v2, $messageField
+        if-eqz v1, :venus_reply_text
+        check-cast v1, $BRIDGE_MESSAGE
+        invoke-virtual {v1}, $BRIDGE_MESSAGE->getTextColor()Ljava/lang/Integer;
         move-result-object v0
         if-nez v0, :venus_reply_color
-        invoke-static {}, Lcom/discord/theme/ThemeManagerKt;->getTheme()Lcom/discord/theme/DiscordThemeObject;
+        invoke-static {}, Lcom/discord/theme/ThemeManager;->getTheme()Lcom/discord/theme/DiscordThemeObject;
         move-result-object v0
         invoke-virtual {v0}, Lcom/discord/theme/DiscordThemeObject;->getInteractiveTextDefault()I
         move-result v0
@@ -626,9 +680,11 @@ internal fun pastelReplyText(method: app.morphe.patcher.util.proxy.mutableTypes.
         invoke-virtual {v0}, Ljava/lang/Integer;->intValue()I
         move-result v0
         :venus_reply_set
-        move-object/from16 v1, p1
+        iget-object v1, v2, $previewField
+        check-cast v1, $REPLY_PREVIEW
         iget-object v1, v1, $REPLY_PREVIEW->binding:$REPLY_BINDING
-        iget-object v1, v1, $REPLY_BINDING->replyText:Lcom/discord/chat/presentation/message/view/MessageContentView;
+        iget-object v1, v1, $REPLY_BINDING->replyText:Ljava/lang/Object;
+        check-cast v1, Lcom/discord/chat/presentation/message/view/MessageContentView;
         invoke-virtual {v1, v0}, Landroid/widget/TextView;->setTextColor(I)V
         :venus_reply_text
         nop
@@ -645,12 +701,7 @@ val pastelize = bytecodePatch(
     dependsOn(venusSettings)
     execute {
         additionalSelections += "pastelize"
-        pastelReplyText(Fingerprint(
-            // The lambda's number changes between builds ($9 in 349.9, $2 in 350.8); its signature is unique.
-            definingClass = REPLY_PREVIEW,
-            returnType = "Lkotlin/Unit;",
-            parameters = listOf("Lcom/discord/chat/bridge/structurabletext/StructurableText;", REPLY_PREVIEW, BRIDGE_MESSAGE, "I")
-        ).method)
+        pastelReplyText(ReplyPreviewText.method)
     }
 }
 
@@ -673,24 +724,35 @@ internal const val FONT_MANAGER = "Lcom/facebook/react/common/assets/ReactFontMa
 internal const val FONT_STYLE = "Lcom/facebook/react/common/assets/ReactFontManager\$TypefaceStyle;"
 internal const val SYSTEM_FONT = "Lapp/venus/font/SystemFont;"
 /** Instructions [useSystemFont] adds before Discord's own font lookup, counting the nop its label lands on. */
-internal const val SYSTEM_FONT_GUARD_SIZE = 9
+internal const val SYSTEM_FONT_GUARD_SIZE = 15
 
 /**
  * Every Discord text, React Native or native chat, gets its font from this one ReactFontManager method.
  * When Force system font is on, Discord's own families come back as the phone's font; everything else,
- * and every lookup while it's off, runs Discord's code untouched. 6 registers, 4 of them parameters: v0-v1 are free.
+ * and every lookup while it's off, runs Discord's code untouched. The style SystemFont takes is React
+ * Native's nearest style: bit 0 bold (weight 700 or more), bit 1 italic. Needs 3 locals (v0-v2), and the
+ * parameters below v16 for iget and invoke.
  */
 internal fun useSystemFont(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
     val implementation = method.implementation ?: throw PatchException("Font lookup has no code")
-    if (method.parameterTypes.map { it.toString() } != listOf("Ljava/lang/String;", FONT_STYLE, "Landroid/content/res/AssetManager;") ||
-        method.returnType != "Landroid/graphics/Typeface;" || implementation.registerCount - 4 < 2)
+    if (method.parameterTypes.map { it.toString() } != listOf("Ljava/lang/String;", Names.cls(FONT_STYLE), "Landroid/content/res/AssetManager;") ||
+        method.returnType != "Landroid/graphics/Typeface;" || implementation.registerCount - 4 < 3 || implementation.registerCount > 16)
         throw PatchException("ReactFontManager.getTypeface ABI changed")
+    requireUnpatched(method, "venus-")
     method.addInstructions(0, """
         sget-boolean v0, $SYSTEM_FONT->enabled:Z
         if-eqz v0, :venus_discord_font
-        invoke-virtual {p2}, $FONT_STYLE->getNearestStyle()I
-        move-result v0
-        invoke-static {p1, v0}, $SYSTEM_FONT->typeface(Ljava/lang/String;I)Landroid/graphics/Typeface;
+        const/4 v1, 0x0
+        iget v0, p2, $FONT_STYLE->weight:I
+        const/16 v2, 0x2bc
+        if-lt v0, v2, :venus_font_upright
+        const/4 v1, 0x1
+        :venus_font_upright
+        iget-boolean v0, p2, $FONT_STYLE->italic:Z
+        if-eqz v0, :venus_font_style
+        add-int/lit8 v1, v1, 0x2
+        :venus_font_style
+        invoke-static {p1, v1}, $SYSTEM_FONT->typeface(Ljava/lang/String;I)Landroid/graphics/Typeface;
         move-result-object v0
         if-eqz v0, :venus_discord_font
         return-object v0
@@ -746,19 +808,19 @@ val forceSystemFont = bytecodePatch(
     extendWith("extensions/font.mpe")
     execute {
         additionalSelections += "systemFont"
-        useSystemFont(Fingerprint(
+        useSystemFont(named(
             definingClass = FONT_MANAGER,
             name = "getTypeface",
             returnType = "Landroid/graphics/Typeface;",
             parameters = listOf("Ljava/lang/String;", FONT_STYLE, "Landroid/content/res/AssetManager;")
         ).method)
-        systemFontBridge(Fingerprint(
+        systemFontBridge(named(
             definingClass = FILE_MODULE,
             name = "fileExists",
             returnType = "V",
             parameters = listOf("Ljava/lang/String;", PROMISE)
         ).method)
-        readSystemFontSetting(Fingerprint(
+        readSystemFontSetting(named(
             definingClass = "Lcom/discord/MainApplication;",
             name = "onCreate",
             returnType = "V",
@@ -781,7 +843,7 @@ internal const val SYSTEM_EMOJI_GUARD_SIZE = 7
 internal fun useSystemEmoji(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
     val implementation = method.implementation ?: throw PatchException("Emoji picture lookup has no code")
     if (method.parameterTypes.map { it.toString() } != listOf("Ljava/lang/String;") || method.returnType != "Ljava/lang/String;" ||
-        implementation.registerCount - 1 < 2)
+        !AccessFlags.STATIC.isSet(method.accessFlags) || implementation.registerCount - 1 < 2 || implementation.registerCount > 16)
         throw PatchException("Surrogates.toAssetUrl ABI changed")
     requireUnpatched(method, "venus-")
     method.addInstructions(0, """
@@ -837,23 +899,23 @@ val forceSystemEmojis = bytecodePatch(
 ) {
     compatibleWith(discord)
     section(PLUGINS)
-    dependsOn(venusSettings)
+    dependsOn(venusSettings, discordNames)
     extendWith("extensions/emoji.mpe")
     execute {
         additionalSelections += "systemEmoji"
-        useSystemEmoji(Fingerprint(
+        useSystemEmoji(named(
             definingClass = SURROGATES,
             name = "toAssetUrl-impl",
             returnType = "Ljava/lang/String;",
             parameters = listOf("Ljava/lang/String;")
         ).method)
-        systemEmojiBridge(Fingerprint(
+        systemEmojiBridge(named(
             definingClass = FILE_MODULE,
             name = "getVideoDimensions",
             returnType = "V",
             parameters = listOf("Ljava/lang/String;", PROMISE)
         ).method)
-        readSystemEmojiSetting(Fingerprint(
+        readSystemEmojiSetting(named(
             definingClass = "Lcom/discord/MainApplication;",
             name = "onCreate",
             returnType = "V",
@@ -916,24 +978,24 @@ val unlockNitroThemes = bundledPlugin("nitroThemes", "Unlock Nitro themes",
  * table through getFileHash and every native color read goes through it. Installed once, whichever patches are selected.
  */
 private val nativeThemeColors = bytecodePatch {
-    dependsOn(venusSettings)
+    dependsOn(venusSettings, discordNames)
     extendWith("extensions/monet.mpe")
     execute {
-        materialYouBridge(Fingerprint(
+        materialYouBridge(named(
             definingClass = FILE_MODULE,
             name = "getFileHash",
             returnType = "V",
             parameters = listOf("Ljava/lang/String;", "Ljava/lang/String;", "D", PROMISE)
         ).method)
-        materialYouNativeColors(Fingerprint(
+        materialYouNativeColors(named(
             definingClass = COLOR_UTILS,
             name = "applySaturationFactor",
             returnType = "I",
             parameters = listOf("I")
         ).method)
         for ((owner, name, parameters) in MATERIAL_YOU_DIRECT_READS)
-            materialYouDirectColors(Fingerprint(definingClass = owner, name = name, parameters = parameters).method)
-        readMaterialYouColors(Fingerprint(
+            materialYouDirectColors(named(definingClass = owner, name = name, returnType = "V", parameters = parameters).method)
+        readMaterialYouColors(named(
             definingClass = "Lcom/discord/MainApplication;",
             name = "onCreate",
             returnType = "V",
@@ -959,10 +1021,27 @@ val iconPacks = bundledPlugin("iconPacks", "Icon packs",
     "Replace Discord's icons with community icon packs or a custom icon pack link. Works with Themes+ icon packs.")
 
 internal const val HIGHLIGHT_DRAWER = "Lcom/discord/chat/presentation/message/decorations/HighlightedMessageDrawer;"
-internal const val CHAT_R_DIMEN = "Lcom/discord/chat/R\$dimen;"
 internal const val BULK_DELETE_DRAWER = "Lapp/venus/chat/BulkDeleteDrawer;"
 /** Instructions [scaleMessageGutterWidth] adds before Discord's own drawHighlight code, counting the nop its label lands on. */
-internal const val MESSAGE_GUTTER_GUARD_SIZE = 35
+internal const val MESSAGE_GUTTER_GUARD_SIZE = 36
+
+/**
+ * The resource id of message_gutter_width (2dp): the drawer's constructor reads it with getDimensionPixelSize and
+ * stores the result in gutterWidth. R8 inlines the R class, so the id is taken from that code.
+ */
+internal fun gutterWidthResource(drawer: com.android.tools.smali.dexlib2.iface.ClassDef): Int {
+    val width = Names.smali("$HIGHLIGHT_DRAWER->gutterWidth:I")
+    val ids = drawer.methods.filter { it.name == "<init>" }.mapNotNull { constructor ->
+        val code = constructor.implementation?.instructions?.toList() ?: return@mapNotNull null
+        code.indices.firstNotNullOfOrNull { i ->
+            val id = (code[i] as? com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction)?.narrowLiteral
+            val next = code.getOrNull(i + 1)?.let { (it as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString() }
+            val stored = code.getOrNull(i + 3)?.let { (it as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString() }
+            id?.takeIf { next == "Landroid/content/res/Resources;->getDimensionPixelSize(I)I" && stored == width }
+        }
+    }.distinct()
+    return ids.singleOrNull() ?: throw PatchException("message_gutter_width not found in the highlight drawer's constructor: $ids")
+}
 
 /**
  * Discord's native HighlightedMessageDrawer sets gutterWidth once from R.dimen.message_gutter_width (2dp)
@@ -971,19 +1050,19 @@ internal const val MESSAGE_GUTTER_GUARD_SIZE = 35
  * - Bulk delete messages encodes a right-side selection circle in gutterPaintColor's alpha byte (`code = 256 - alpha` in 16..40,
  *   where bit 5 is selected vs unselected and `code & 15` is the optional left-bar width multiplier 0..8).
  * Normal 0xFF colors reset gutterWidth to 1x so toggling or changing thickness updates every row live without restarting Discord (#60, #94).
- * 12 registers, 5 of them parameters (p0..p4 = v7..v11): v0-v2 are free until Discord's first const-string.
+ * R8 types the color field as Object. Needs 3 locals (v0-v2); p0-p2 must sit below v16.
  */
-internal fun scaleMessageGutterWidth(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
+internal fun scaleMessageGutterWidth(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod, gutterWidthResource: Int) {
     val implementation = method.implementation ?: throw PatchException("HighlightedMessageDrawer.drawHighlight has no code")
-    if (method.definingClass != HIGHLIGHT_DRAWER || method.parameterTypes.map { it.toString() } != listOf("Landroid/graphics/Canvas;", "Landroid/view/View;", "I", "I") ||
-        method.returnType != "V" || implementation.registerCount - 5 < 3)
+    if (method.definingClass != Names.cls(HIGHLIGHT_DRAWER) ||
+        method.parameterTypes.map { it.toString() } != listOf("Landroid/graphics/Canvas;", "Landroid/view/View;") ||
+        method.returnType != "V" || implementation.registerCount - 3 < 3 || implementation.registerCount > 16)
         throw PatchException("HighlightedMessageDrawer.drawHighlight ABI changed")
-    if (implementation.instructions.firstOrNull()?.opcode == com.android.tools.smali.dexlib2.Opcode.IGET_OBJECT)
-        throw PatchException("${method.definingClass}->${method.name} already has a Venus guard; each method may only get one")
     requireUnpatched(method, "venus-")
     method.addInstructions(0, """
-        iget-object v0, p0, $HIGHLIGHT_DRAWER->gutterPaintColor:Ljava/lang/Integer;
+        iget-object v0, p0, $HIGHLIGHT_DRAWER->gutterPaintColor:Ljava/lang/Object;
         if-eqz v0, :venus_gutter_done
+        check-cast v0, Ljava/lang/Integer;
         invoke-virtual {v0}, Ljava/lang/Integer;->intValue()I
         move-result v0
         ushr-int/lit8 v1, v0, 0x18
@@ -996,7 +1075,7 @@ internal fun scaleMessageGutterWidth(method: app.morphe.patcher.util.proxy.mutab
         move-result v1
         if-nez v1, :venus_gutter_restore_color
         const/4 v0, 0x0
-        iput-object v0, p0, $HIGHLIGHT_DRAWER->gutterPaintColor:Ljava/lang/Integer;
+        iput-object v0, p0, $HIGHLIGHT_DRAWER->gutterPaintColor:Ljava/lang/Object;
         goto :venus_gutter_done
         :venus_gutter_check_mult
         const/4 v2, 0x2
@@ -1008,14 +1087,14 @@ internal fun scaleMessageGutterWidth(method: app.morphe.patcher.util.proxy.mutab
         or-int/2addr v0, v2
         invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
         move-result-object v0
-        iput-object v0, p0, $HIGHLIGHT_DRAWER->gutterPaintColor:Ljava/lang/Integer;
+        iput-object v0, p0, $HIGHLIGHT_DRAWER->gutterPaintColor:Ljava/lang/Object;
         goto :venus_gutter_scale
         :venus_gutter_default
         const/4 v1, 0x1
         :venus_gutter_scale
         invoke-virtual {p2}, Landroid/view/View;->getResources()Landroid/content/res/Resources;
         move-result-object v0
-        sget v2, $CHAT_R_DIMEN->message_gutter_width:I
+        const v2, $gutterWidthResource
         invoke-virtual {v0, v2}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
         move-result v0
         mul-int/2addr v0, v1
@@ -1023,6 +1102,20 @@ internal fun scaleMessageGutterWidth(method: app.morphe.patcher.util.proxy.mutab
         :venus_gutter_done
         nop
     """)
+}
+
+/** Guards the highlight drawer once, for whichever of Message highlights and Bulk delete messages runs first. */
+private fun app.morphe.patcher.patch.BytecodePatchContext.guardMessageGutter() {
+    if (messageGutterGuarded) return
+    messageGutterGuarded = true
+    val drawer = named(
+        definingClass = HIGHLIGHT_DRAWER,
+        name = "drawHighlight",
+        returnType = "V",
+        parameters = listOf("Landroid/graphics/Canvas;", "Landroid/view/View;")
+    ).method
+    val owner = classDefByOrNull(drawer.definingClass) ?: throw PatchException("Highlight drawer class missing")
+    scaleMessageGutterWidth(drawer, gutterWidthResource(owner))
 }
 
 @Suppress("unused")
@@ -1036,46 +1129,73 @@ val messageHighlights = bytecodePatch(
     extendWith("extensions/chat.mpe")
     execute {
         additionalSelections += "messageHighlight"
-        if (!messageGutterGuarded) {
-            messageGutterGuarded = true
-            scaleMessageGutterWidth(Fingerprint(
-                definingClass = HIGHLIGHT_DRAWER,
-                name = "drawHighlight",
-                returnType = "V",
-                parameters = listOf("Landroid/graphics/Canvas;", "Landroid/view/View;", "I", "I")
-            ).method)
-        }
+        guardMessageGutter()
     }
 }
 
-internal const val USER_AGENT_INTERCEPTOR = "Lcom/discord/client_info/ClientUserAgent\$DiscordUserAgentInterceptor;"
-/** The start of the Windows desktop User-Agent that Quest Completer sends Play and Activity heartbeats with. */
+private const val OKHTTP_CHAIN = "Lokhttp3/Interceptor${'$'}Chain;"
 internal const val QUEST_DESKTOP_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) discord/"
-/** Instructions [keepDesktopQuestAgent] adds before Discord's own code, counting the nop its label lands on. */
-internal const val QUEST_AGENT_GUARD_SIZE = 14
+/**
+ * Instructions [keepDesktopQuestAgent] adds before Discord's own code, counting the nop its label lands on; in a
+ * merged interceptor class the case check adds [MergedCase.ONLY_SIZE] more.
+ */
+internal const val QUEST_AGENT_GUARD_SIZE = 16
+
+/**
+ * The case of a merged interceptor (or the whole method) that sets the User-Agent from the interceptor's own string:
+ * a field of [owner] that is a String, or that R8 retyped as Object and the code casts to String.
+ */
+private fun setsOwnUserAgent(code: List<com.android.tools.smali.dexlib2.iface.instruction.Instruction>, owner: String) =
+    code.hasString("User-Agent") && code.withIndex().any { (index, it) ->
+        val field = (it as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference
+            as? com.android.tools.smali.dexlib2.iface.reference.FieldReference
+        val next = code.getOrNull(index + 1)
+        it.opcode == com.android.tools.smali.dexlib2.Opcode.IGET_OBJECT && field?.definingClass == owner && (field.type == "Ljava/lang/String;" ||
+            next?.opcode == com.android.tools.smali.dexlib2.Opcode.CHECK_CAST &&
+            (next as com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction).reference.toString() == "Ljava/lang/String;")
+    }
+
+/**
+ * Discord's User-Agent interceptor, found by what it does: R8 merges it with other OkHttp interceptors into one
+ * class, so it has no name of its own. It is an Interceptor's intercept method that writes the interceptor's own
+ * User-Agent string (OkHttp's bridge interceptor, merged into the same class, writes a constant one).
+ */
+internal fun isUserAgentInterceptor(method: com.android.tools.smali.dexlib2.iface.Method, classDef: com.android.tools.smali.dexlib2.iface.ClassDef): Boolean =
+    Names.cls("Lokhttp3/Interceptor;") in classDef.interfaces && method.returnType == Names.cls("Lokhttp3/Response;") &&
+        method.parameterTypes.map { it.toString() } == listOf(Names.cls(OKHTTP_CHAIN)) &&
+        setsOwnUserAgent(method.implementation?.instructions?.toList() ?: emptyList(), classDef.type)
+
+private object UserAgentInterceptor : Fingerprint(
+    strings = listOf("User-Agent"),
+    custom = { method, classDef -> isUserAgentInterceptor(method, classDef) }
+)
 
 /**
  * Discord's OkHttp interceptor replaces every request's User-Agent with Discord-Android/357017;RNA.
  * A request that already says it's the Windows desktop app passes through untouched; everything else is unchanged.
- * Locals v0-v2 are free: the interceptor has 5 registers and 2 of them are parameters.
+ * The guard uses v0-v3, so the method needs 4 locals; parameters can sit above v15, so p1 is copied first.
  */
 internal fun keepDesktopQuestAgent(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
     val implementation = method.implementation ?: throw PatchException("User-Agent interceptor has no code")
-    if (method.parameterTypes.map { it.toString() } != listOf("Lokhttp3/Interceptor\$Chain;") ||
-        method.returnType != "Lokhttp3/Response;" || implementation.registerCount - 2 < 3)
+    if (method.parameterTypes.map { it.toString() } != listOf(Names.cls(OKHTTP_CHAIN)) ||
+        method.returnType != Names.cls("Lokhttp3/Response;") || implementation.registerCount - 2 < 4)
         throw PatchException("Discord's User-Agent interceptor ABI changed")
-    method.addInstructions(0, """
-        invoke-interface {p1}, Lokhttp3/Interceptor${'$'}Chain;->h()Lokhttp3/Request;
+    requireUnpatched(method, "venus-")
+    val case = mergedCase(method, "User-Agent interceptor") { setsOwnUserAgent(it, method.definingClass) }
+    method.addInstructions(0, (case?.only("v3", "v0", "v1", "venus_android_agent") ?: "") + """
+        move-object/from16 v3, p1
+        invoke-interface {v3}, $OKHTTP_CHAIN->request()Lokhttp3/Request;
         move-result-object v0
-        const-string v1, "User-Agent"
-        invoke-virtual {v0, v1}, Lokhttp3/Request;->a(Ljava/lang/String;)Ljava/lang/String;
+        iget-object v1, v0, Lokhttp3/Request;->headers:Lokhttp3/Headers;
+        const-string v2, "User-Agent"
+        invoke-virtual {v1, v2}, Lokhttp3/Headers;->get(Ljava/lang/String;)Ljava/lang/String;
         move-result-object v1
         if-eqz v1, :venus_android_agent
         const-string v2, "$QUEST_DESKTOP_AGENT"
         invoke-virtual {v1, v2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
         move-result v1
         if-eqz v1, :venus_android_agent
-        invoke-interface {p1, v0}, Lokhttp3/Interceptor${'$'}Chain;->a(Lokhttp3/Request;)Lokhttp3/Response;
+        invoke-interface {v3, v0}, $OKHTTP_CHAIN->proceed(Lokhttp3/Request;)Lokhttp3/Response;
         move-result-object v0
         return-object v0
         :venus_android_agent
@@ -1096,12 +1216,7 @@ val questCompleter = bytecodePatch(
         // Play and Activity time only counts when it comes from the desktop app.
         if (!questAgentGuarded) {
             questAgentGuarded = true
-            keepDesktopQuestAgent(Fingerprint(
-                definingClass = USER_AGENT_INTERCEPTOR,
-                name = "intercept",
-                returnType = "Lokhttp3/Response;",
-                parameters = listOf("Lokhttp3/Interceptor\$Chain;")
-            ).method)
+            keepDesktopQuestAgent(UserAgentInterceptor.method)
         }
     }
 }
@@ -1118,12 +1233,7 @@ val badgeCompleter = bytecodePatch(
         additionalSelections += "badges"
         if (!questAgentGuarded) {
             questAgentGuarded = true
-            keepDesktopQuestAgent(Fingerprint(
-                definingClass = USER_AGENT_INTERCEPTOR,
-                name = "intercept",
-                returnType = "Lokhttp3/Response;",
-                parameters = listOf("Lokhttp3/Interceptor\$Chain;")
-            ).method)
+            keepDesktopQuestAgent(UserAgentInterceptor.method)
         }
     }
 }
@@ -1209,12 +1319,12 @@ internal fun materialYouDirectColors(method: app.morphe.patcher.util.proxy.mutab
     return reads.size
 }
 
-/** The native views that read brand colors directly: class, method name, parameter types. */
+/** The native views that read brand colors directly: class, method name, parameter types. Each returns void. */
 internal val MATERIAL_YOU_DIRECT_READS = listOf(
     Triple("Lcom/discord/chat/presentation/message/view/CtaButtonView;", "configureButton-CMNjcK4",
-        listOf("Lcom/discord/core/DCDButton;", "Lcom/discord/chat/bridge/ctabutton/CtaButton;", "J", "Ljava/lang/String;", "Lkotlin/jvm/functions/Function3;")),
-    Triple("Lcom/discord/chat/presentation/message/view/ForumPostActionBarView;", "<init>",
-        listOf("Landroid/content/Context;", "Landroid/util/AttributeSet;", "I")),
+        listOf("Lcom/discord/core/DCDButton;", "Lcom/discord/chat/bridge/ctabutton/CtaButton;", "J", "Ljava/lang/String;",
+            "Lcom/discord/chat/presentation/message/MessageTapCallbacks;")),
+    Triple("Lcom/discord/chat/presentation/message/view/ForumPostActionBarView;", "<init>", listOf("Landroid/content/Context;")),
     Triple("Lcom/discord/chat/presentation/message/view/voicemessages/AudioPlayerView;", "configureAudioProgressView",
         listOf("Lcom/discord/chat/presentation/message/view/voicemessages/AudioPlayerViewState;")),
     Triple("Lcom/discord/chat/presentation/message/view/voicemessages/AudioPlayerWipeAnimatorManager;", "<init>",
@@ -1260,15 +1370,7 @@ val bulkDelete = bytecodePatch(
     extendWith("extensions/chat.mpe")
     execute {
         additionalSelections += "bulkDelete"
-        if (!messageGutterGuarded) {
-            messageGutterGuarded = true
-            scaleMessageGutterWidth(Fingerprint(
-                definingClass = HIGHLIGHT_DRAWER,
-                name = "drawHighlight",
-                returnType = "V",
-                parameters = listOf("Landroid/graphics/Canvas;", "Landroid/view/View;", "I", "I")
-            ).method)
-        }
+        guardMessageGutter()
     }
 }
 
@@ -1283,20 +1385,52 @@ internal val HANDSFREE_CALLS = mapOf(
 )
 
 /**
- * Every place Discord calls one of [HANDSFREE_CALLS]: class, method name, parameter types, and how many calls it makes.
- * DiscordAudioManager runs below Android 13 (SCO), DiscordAudioManager2 on Android 13 and newer (communication device).
+ * The places Discord calls one of [HANDSFREE_CALLS] with Venus names, and how many calls each makes. DiscordAudioManager
+ * runs below Android 13 (SCO), DiscordAudioManager2 on Android 13 and newer (communication device). DiscordAudioManager's own two callbacks are in [ScoDeviceCallback] and [ScoStateReceiver].
+ * Phoenix's audio router makes the same calls; Venus runs React Native, so it is left alone.
  */
 internal val HANDSFREE_SITES = listOf(
-    Quad4("Lcom/discord/audio/DiscordAudioManager;", "setCommunicationModeOn", listOf("Z"), 3),
-    Quad4("Lcom/discord/audio/DiscordAudioManager;", "setActiveAudioDevice", listOf("Lcom/discord/audio/SimpleDeviceType;"), 1),
-    Quad4("Lcom/discord/audio/DiscordAudioManager\$setupAudioDeviceCallback\$1;", "onAudioDevicesAdded", listOf("[Landroid/media/AudioDeviceInfo;"), 1),
-    Quad4("Lcom/discord/audio/DiscordAudioManager\$audioManagerBroadcastReceiver\$1;", "onReceive", listOf("Landroid/content/Context;", "Landroid/content/Intent;"), 1),
-    Quad4("Lcom/discord/audio/DiscordAudioManager2;", "setCommunicationModeOn", listOf("Z"), 2),
-    Quad4("Lcom/discord/audio/DiscordAudioManager2;", "setActiveAudioDevice", listOf("Landroid/media/AudioDeviceInfo;"), 1),
-    Quad4("Lcom/discord/audio/DiscordAudioManager2\$setupAudioDeviceCallback\$1;", "onAudioDevicesAdded", listOf("[Landroid/media/AudioDeviceInfo;"), 2)
+    HandsfreeSite("Lcom/discord/audio/DiscordAudioManager;", "setCommunicationModeOn", listOf("Z"), "V", 3),
+    HandsfreeSite("Lcom/discord/audio/DiscordAudioManager;", "setActiveAudioDevice", listOf("Lcom/discord/audio/SimpleDeviceType;"), "V", 1),
+    HandsfreeSite("Lcom/discord/audio/DiscordAudioManager2;", "setCommunicationModeOn", listOf("Z"), "V", 2),
+    HandsfreeSite("Lcom/discord/audio/DiscordAudioManager2;", "setActiveAudioDevice", listOf("Landroid/media/AudioDeviceInfo;"), "Z", 1),
+    HandsfreeSite("Lcom/discord/audio/DiscordAudioManager2\$setupAudioDeviceCallback\$1;", "onAudioDevicesAdded", listOf("[Landroid/media/AudioDeviceInfo;"), "V", 2)
 )
 
-internal data class Quad4(val owner: String, val name: String, val parameters: List<String>, val calls: Int)
+private const val START_SCO = "Landroid/media/AudioManager;->startBluetoothSco()V"
+
+/**
+ * DiscordAudioManager's device callback, which starts SCO when headphones connect, found by what it does: R8 merges
+ * it with other device callbacks into one class. Makes 1 hands-free call.
+ */
+internal fun isScoDeviceCallback(method: com.android.tools.smali.dexlib2.iface.Method, classDef: com.android.tools.smali.dexlib2.iface.ClassDef): Boolean =
+    method.name == "onAudioDevicesAdded" && method.parameterTypes.map { it.toString() } == listOf("[Landroid/media/AudioDeviceInfo;") &&
+        classDef.superclass == "Landroid/media/AudioDeviceCallback;" && START_SCO in references(method)
+
+private object ScoDeviceCallback : Fingerprint(
+    name = "onAudioDevicesAdded",
+    returnType = "V",
+    parameters = listOf("[Landroid/media/AudioDeviceInfo;"),
+    custom = { method, classDef -> isScoDeviceCallback(method, classDef) }
+)
+
+/**
+ * DiscordAudioManager's SCO state receiver, which retries SCO when it drops, found by what it does: R8 merges it with
+ * other receivers into one class. Makes 1 hands-free call.
+ */
+internal fun isScoStateReceiver(method: com.android.tools.smali.dexlib2.iface.Method, classDef: com.android.tools.smali.dexlib2.iface.ClassDef): Boolean =
+    method.name == "onReceive" && method.parameterTypes.map { it.toString() } == listOf("Landroid/content/Context;", "Landroid/content/Intent;") &&
+        classDef.superclass == "Landroid/content/BroadcastReceiver;" && START_SCO in references(method)
+
+private object ScoStateReceiver : Fingerprint(
+    name = "onReceive",
+    returnType = "V",
+    parameters = listOf("Landroid/content/Context;", "Landroid/content/Intent;"),
+    strings = listOf("android.media.extra.SCO_AUDIO_STATE"),
+    custom = { method, classDef -> isScoStateReceiver(method, classDef) }
+)
+
+internal data class HandsfreeSite(val owner: String, val name: String, val parameters: List<String>, val returnType: String, val calls: Int)
 
 /**
  * Turns each of Discord's [HANDSFREE_CALLS] in [method] into a static call to [HANDSFREE] with the same registers, the
@@ -1349,11 +1483,15 @@ val keepBluetoothAudioClear = bytecodePatch(
     execute {
         additionalSelections += "noHandsfree"
         for (site in HANDSFREE_SITES) {
-            val method = Fingerprint(definingClass = site.owner, name = site.name, parameters = site.parameters).method
+            val method = named(definingClass = site.owner, name = site.name, returnType = site.returnType, parameters = site.parameters).method
             val count = keepBluetoothA2dp(method)
             if (count != site.calls) throw PatchException("${site.owner}->${site.name}: $count hands-free calls, expected ${site.calls}")
         }
-        readHandsfreeContext(Fingerprint(
+        for (callback in listOf(ScoDeviceCallback, ScoStateReceiver)) {
+            val count = keepBluetoothA2dp(callback.method)
+            if (count != 1) throw PatchException("${callback.javaClass.simpleName}: $count hands-free calls, expected 1")
+        }
+        readHandsfreeContext(named(
             definingClass = "Lcom/discord/MainApplication;",
             name = "onCreate",
             returnType = "V",

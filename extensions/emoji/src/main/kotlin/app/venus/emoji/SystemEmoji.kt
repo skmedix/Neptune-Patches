@@ -182,13 +182,22 @@ object SystemEmoji {
     /**
      * React Native emojis (reaction lists, statuses, the emoji grid) are drawn as text. Registering the imported font as a
      * custom family in ReactFontManager lets them ask for it by name; its own font lookup checks custom families first.
-     * Reflection: the class is React Native's, and compiling against it would ship a second copy.
+     * Reflection: the class is React Native's, and compiling against it would ship a second copy. The "discord:" names are
+     * Venus names, renamed for the target build when Venus is patched in; the family goes straight into the custom
+     * typeface cache, which is all addCustomFont does.
      */
     private fun registerFamily(typeface: Typeface) {
         try {
-            val manager = Class.forName("com.facebook.react.common.assets.ReactFontManager")
-            val instance = manager.getMethod("getInstance").invoke(null)
-            manager.getMethod("addCustomFont", String::class.java, Typeface::class.java).invoke(instance, FAMILY, typeface)
+            val manager = Class.forName("discord:Lcom/facebook/react/common/assets/ReactFontManager;")
+            val instanceField = manager.getDeclaredField(
+                "discord:Lcom/facebook/react/common/assets/ReactFontManager;->_instance:Lcom/facebook/react/common/assets/ReactFontManager;")
+            instanceField.isAccessible = true
+            val cacheField = manager.getDeclaredField(
+                "discord:Lcom/facebook/react/common/assets/ReactFontManager;->customTypefaceCache:Ljava/util/LinkedHashMap;")
+            cacheField.isAccessible = true
+            @Suppress("UNCHECKED_CAST")
+            val cache = cacheField.get(instanceField.get(null)) as MutableMap<Any?, Any?>
+            cache.put(FAMILY, typeface)
         } catch (_: Throwable) { }
     }
 
