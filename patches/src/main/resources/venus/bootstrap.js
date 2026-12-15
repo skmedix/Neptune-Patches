@@ -10893,7 +10893,7 @@
         } catch (_) {}
     }
     // toSettingListItems(node, b) runs for every settings screen render and nearly always passes straight through: the
-    // two-argument call (Discord 351.11) skips the arguments object and apply when nothing is removed
+    // two-argument call skips the arguments object and apply when nothing is removed
     // (Hermes HBC98: 33.7 -> 13.7 us per 100 calls, 2.46x).
     settingListItems.call2 = (orig, self, node, b) => {
         if (!node || !Array.isArray(node.sections) || !settings.hideAnythingSpots || !enabled("hideAnything")) return orig.call(self, node, b);
@@ -19919,7 +19919,7 @@
         try { return orig.apply(self, args); }
         finally { if (swapped) try { if (own === undefined) delete store.getStatus; else store.getStatus = own; } catch (_) {} }
     }
-    // playInAppMessageSound(message) takes one argument (Discord 351.11) and runs for every in-app message sound: the
+    // playInAppMessageSound(message) takes one argument and runs for every in-app message sound: the
     // one-argument call skips the arguments object and apply (Hermes HBC98: 44.9 -> 24.4 us per 100 calls, 1.84x).
     function dndBannerSound(orig, self, args) { return enabled("dndBanners") && dndIsOn() ? undefined : orig.apply(self, args); }
     dndBannerSound.call1 = (orig, self, message) => enabled("dndBanners") && dndIsOn() ? undefined : orig.call(self, message);

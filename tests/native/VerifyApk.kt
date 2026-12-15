@@ -331,8 +331,8 @@ fun checkManifest(apk: File) {
             if (event == AndroidBinXmlParser.EVENT_START_ELEMENT) when (parser.name) {
                 "manifest" -> {
                     pkg = attr("package")
-                    check(attr("versionCode") == "351011" && attr("versionName") == "351.11 - Stable") {
-                        "Manifest is ${attr("versionName")} (${attr("versionCode")}), not Discord 351.11 - Stable"
+                    check(attr("versionCode") == "357017" && attr("versionName") == "357.17 - Stable") {
+                        "Manifest is ${attr("versionName")} (${attr("versionCode")}), not Discord 357.17 - Stable"
                     }
                 }
                 "provider" -> attr("authorities")?.split(";")?.filter { !it.startsWith("$pkg.") }?.let { stray += it }
@@ -342,6 +342,6 @@ fun checkManifest(apk: File) {
         }
         check(pkg != null && Regex("^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$").matches(pkg)) { "Bad package name $pkg" }
         check(stray.isEmpty()) { "Not renamed to $pkg: $stray" }
-        println("Manifest: $pkg, Discord 351.11 - Stable, providers and permissions under $pkg")
+        println("Manifest: $pkg, Discord 357.17 - Stable, providers and permissions under $pkg")
     }
 }
