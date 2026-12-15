@@ -192,7 +192,7 @@ object Diagnostics {
 
     private fun header(out: java.lang.StringBuilder, kind: String) {
         val now = System.currentTimeMillis()
-        out.append("Venus crash report\n==================\n")
+        out.append("Neptune crash report\n====================\n")
         line(out, "Kind", kind)
         line(out, "When", stamp(now) + " (" + zone() + ")")
         line(out, "Discord open for", duration(now - startedAt))
@@ -214,7 +214,7 @@ object Diagnostics {
     /** Everything about the phone, Discord and Venus that can matter: shared by crash reports and Venus's log export. */
     private fun details(out: java.lang.StringBuilder) {
         val c = app ?: return
-        section(out, "Discord and Venus")
+        section(out, "Discord and Neptune")
         line(out, "Neptune Patches", venusRevision(c))
         line(out, "Discord", discordVersion(c))
         line(out, "Package", c.packageName)
@@ -281,9 +281,9 @@ object Diagnostics {
             line(out, "Data saver", when (net.restrictBackgroundStatus) { 3 -> "on"; 2 -> "on, Discord allowed"; else -> "off" })
             line(out, "Time zone", zone())
         } catch (_: Throwable) { }
-        section(out, "Venus settings")
+        section(out, "Neptune settings")
         out.append(venusSettings(c))
-        section(out, "Venus debug log")
+        section(out, "Neptune debug log")
         out.append(logText(c))
     }
 
@@ -830,7 +830,7 @@ object Diagnostics {
             }
             button(s.optString("copy"), NEUTRAL, Runnable {
                 val clip = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                clip.setPrimaryClip(ClipData.newPlainText("Venus crash report", cap(report, MAX_CLIP)))
+                clip.setPrimaryClip(ClipData.newPlainText("Neptune crash report", cap(report, MAX_CLIP)))
                 if (Build.VERSION.SDK_INT < 33) Toast.makeText(activity, s.optString("copied"), Toast.LENGTH_SHORT).show()
             })
             button(s.optString("share"), NEUTRAL, Runnable { share(activity, report) })
@@ -864,7 +864,7 @@ object Diagnostics {
     private fun share(activity: Activity, report: String) {
         val send = Intent(Intent.ACTION_SEND)
         send.type = "text/plain"
-        send.putExtra(Intent.EXTRA_SUBJECT, "Venus crash report")
+        send.putExtra(Intent.EXTRA_SUBJECT, "Neptune crash report")
         send.putExtra(Intent.EXTRA_TEXT, cap(report, MAX_SHARED))
         activity.startActivity(Intent.createChooser(send, null))
     }

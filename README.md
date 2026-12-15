@@ -12,7 +12,7 @@ Extra features and privacy options for Discord on Android, patched in with **[Mo
 2. Tap **[Add to Morphe](https://morphe.software/add-source?github=skmedix/Neptune-Patches&name=Neptune%20Patches)**, or add `https://github.com/skmedix/Neptune-Patches` as a source.
 3. Pick the **original** Discord 357.17 APKM, not an already patched one.
 4. Keep the default selection (everything except **Custom branding**), then patch and install.
-5. Open **Discord Settings → Venus → Features** and turn on what you want. Everything starts off.
+5. Open **Discord Settings → Neptune → Features** and turn on what you want. Everything starts off.
 
 You can also import `patches-<version>.mpp` from [Releases](https://github.com/skmedix/Neptune-Patches/releases) under **Sources → + → Local**.
 
@@ -80,7 +80,7 @@ You can also import `patches-<version>.mpp` from [Releases](https://github.com/s
 | **Appearance** | Use your phone's font | Your phone's font everywhere |
 | | Use your phone's emojis | Your phone's emojis, or an imported emoji font |
 | | Remove anything | Hide almost any button or menu row in Discord |
-| | Venus button on profile bar | A shortcut to Venus settings |
+| | Neptune button on profile bar | A shortcut to Neptune settings |
 | | Unlock app icons | Any app icon without Nitro |
 | | Unlock Nitro themes | Gradient themes without Nitro, only on your phone |
 | | Full-screen chat in landscape | Chat fills the screen sideways |
@@ -94,11 +94,11 @@ You can also import `patches-<version>.mpp` from [Releases](https://github.com/s
 | | Voice channel options | Join volume, audio output, join chimes and a goodbye sound |
 | | Fake deafen | Look deafened while still hearing the call (by maayan080) |
 
-Venus settings also have **Language** (30 languages), **Backup and restore**, and **About** with debug logs and a crash screen.
+Neptune settings also have **Language** (30 languages), **Backup and restore**, and **About** with debug logs and a crash screen.
 
 ### Custom branding
 
-Select **Custom branding** in Morphe to install Venus next to Discord. Options: **App name**, **Package name** (`com.discord.venus` by default), **Icon color** and **Icon picture**. The copy is a separate app with its own sign-in and settings; keep the same package name so updates install over the top.
+Select **Custom branding** in Morphe to install Neptune next to Discord. Options: **App name**, **Package name** (`com.discord.venus` by default), **Icon color** and **Icon picture**. The copy is a separate app with its own sign-in and settings; keep the same package name so updates install over the top.
 
 ### Privacy options
 

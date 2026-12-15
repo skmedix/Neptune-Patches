@@ -95,7 +95,7 @@ private fun ResourcePatchContext.addBackgroundColor(color: String) {
 @Suppress("unused")
 val customBranding = resourcePatch(
     name = "Custom branding",
-    description = "Installs Venus as its own app next to the normal Discord app, with the name, color and icon you pick. " +
+    description = "Installs Neptune as its own app next to the normal Discord app, with the name, color and icon you pick. " +
         "It starts signed out and keeps its own settings. Notifications work in both.",
     default = false,
 ) {
@@ -114,7 +114,7 @@ val customBranding = resourcePatch(
     // a dropdown, which hid that you can type anything.
     val appName = stringOption(
         key = "appName",
-        default = "Venus",
+        default = "Neptune",
         title = "App name",
         description = "Type the name shown under the icon on your home screen and in your app list.",
         required = true,
@@ -125,7 +125,7 @@ val customBranding = resourcePatch(
         default = "com.discord.venus",
         title = "Package name",
         description = "Type any name made of lowercase words joined by dots, like com.discord.venus. A name other than " +
-            "com.discord installs Venus next to the normal Discord app. Type com.discord to replace Discord instead.",
+            "com.discord installs Neptune next to the normal Discord app. Type com.discord to replace Discord instead.",
         required = true,
     ) { it != null && it.trim().matches(PACKAGE_NAME) }
 

@@ -446,7 +446,7 @@
     },
     {
       "name": "Custom branding",
-      "description": "Installs Venus as its own app next to the normal Discord app, with the name, color and icon you pick. It starts signed out and keeps its own settings. Notifications work in both.",
+      "description": "Installs Neptune as its own app next to the normal Discord app, with the name, color and icon you pick. It starts signed out and keeps its own settings. Notifications work in both.",
       "default": false,
       "category": "Features",
       "dependencies": [],
@@ -481,13 +481,13 @@
           "description": "Type the name shown under the icon on your home screen and in your app list.",
           "required": true,
           "type": "kotlin.String",
-          "default": "Venus",
+          "default": "Neptune",
           "values": null
         },
         {
           "key": "packageName",
           "title": "Package name",
-          "description": "Type any name made of lowercase words joined by dots, like com.discord.venus. A name other than com.discord installs Venus next to the normal Discord app. Type com.discord to replace Discord instead.",
+          "description": "Type any name made of lowercase words joined by dots, like com.discord.venus. A name other than com.discord installs Neptune next to the normal Discord app. Type com.discord to replace Discord instead.",
           "required": true,
           "type": "kotlin.String",
           "default": "com.discord.venus",
@@ -936,7 +936,7 @@
     },
     {
       "name": "Edit without \"(edited)\"",
-      "description": "Edit a message without the \"(edited)\" tag. Only works while your message is the latest one in the chat: Venus sends the new text as a new message and deletes the old one. Older messages are edited the normal way.",
+      "description": "Edit a message without the \"(edited)\" tag. Only works while your message is the latest one in the chat: Neptune sends the new text as a new message and deletes the old one. Older messages are edited the normal way.",
       "default": true,
       "category": "Features",
       "dependencies": [
@@ -1623,6 +1623,80 @@
       "default": true,
       "category": "Features",
       "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "357.17 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 357017,
+                "ARMEABI_V7A": 357017,
+                "X86_64": 357017,
+                "X86": 357017
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Neptune button on profile bar",
+      "description": "A shortcut to Neptune settings, next to the notifications bell.",
+      "default": true,
+      "category": "Features",
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "357.17 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 357017,
+                "ARMEABI_V7A": 357017,
+                "X86_64": 357017,
+                "X86": 357017
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Neptune settings",
+      "description": "Adds Neptune to Discord's settings, where you turn each feature on or off, in your language. Needed by every feature.",
+      "default": true,
+      "category": "Features",
+      "dependencies": [
+        "BytecodePatch",
+        "RawResourcePatch",
+        "BytecodePatch",
+        "BytecodePatch",
+        "BytecodePatch",
+        "BytecodePatch",
         "BytecodePatch"
       ],
       "compatiblePackages": [
@@ -2542,80 +2616,6 @@
       "default": true,
       "category": "Features",
       "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "357.17 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 357017,
-                "ARMEABI_V7A": 357017,
-                "X86_64": 357017,
-                "X86": 357017
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Venus button on profile bar",
-      "description": "A shortcut to Venus settings, next to the notifications bell.",
-      "default": true,
-      "category": "Features",
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "357.17 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 357017,
-                "ARMEABI_V7A": 357017,
-                "X86_64": 357017,
-                "X86": 357017
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Venus settings",
-      "description": "Adds Venus to Discord's settings, where you turn each feature on or off, in your language. Needed by every feature.",
-      "default": true,
-      "category": "Features",
-      "dependencies": [
-        "BytecodePatch",
-        "RawResourcePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "BytecodePatch",
-        "BytecodePatch",
         "BytecodePatch"
       ],
       "compatiblePackages": [

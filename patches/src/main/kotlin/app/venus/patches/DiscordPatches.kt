@@ -37,7 +37,7 @@ internal fun PatchBuilder<*>.section(name: String) {
 /** The runtime version recorded next to the injected prelude, read from bootstrap.js itself. */
 private fun runtimeRevision(source: String): String =
     Regex("""const revision\s*=\s*"([^"]+)"""").find(source)?.groupValues?.get(1)
-        ?: throw PatchException("Venus runtime revision missing")
+        ?: throw PatchException("Neptune runtime revision missing")
 
 // Reset per run: Manager can reuse a loaded bundle for multiple selections.
 private var pickerSelected = false
@@ -69,7 +69,7 @@ private val runtimeAssets = rawResourcePatch {
     finalize {
         val bootstrap = object {}.javaClass.getResourceAsStream("/venus/bootstrap.js")
             ?.bufferedReader()?.use { it.readText() }
-            ?: throw PatchException("Venus runtime asset missing from bundle")
+            ?: throw PatchException("Neptune runtime asset missing from bundle")
         val asset = get("assets/venus/bootstrap.js", false)
         asset.parentFile.mkdirs()
         val selected = bootstrap.replace(
@@ -194,13 +194,13 @@ internal fun pinPackagedDiscordBundle(method: app.morphe.patcher.util.proxy.muta
 private val i18nAssets = rawResourcePatch {
     execute {
         val index = object {}.javaClass.getResourceAsStream("/venus/i18n/index.txt")?.bufferedReader()?.use { it.readText() }
-            ?: throw PatchException("Venus language list missing from bundle")
+            ?: throw PatchException("Neptune language list missing from bundle")
         val folder = get("assets/venus/i18n", false)
         folder.mkdirs()
         for (code in index.lines().map { it.trim() }.filter { it.isNotEmpty() }) {
             if (!Regex("^[A-Za-z-]{2,10}$").matches(code)) throw PatchException("Bad language code $code")
             val bytes = object {}.javaClass.getResourceAsStream("/venus/i18n/$code.json")?.use { it.readBytes() }
-                ?: throw PatchException("Venus language $code missing from bundle")
+                ?: throw PatchException("Neptune language $code missing from bundle")
             java.io.File(folder, "$code.json").writeBytes(bytes)
         }
     }
@@ -349,8 +349,8 @@ internal val foregroundServiceGuard = bytecodePatch {
 
 @Suppress("unused")
 val venusSettings = bytecodePatch(
-    name = "Venus settings",
-    description = "Adds Venus to Discord's settings, where you turn each feature on or off, in your language. Needed by every feature."
+    name = "Neptune settings",
+    description = "Adds Neptune to Discord's settings, where you turn each feature on or off, in your language. Needed by every feature."
 ) {
     compatibleWith(discord)
     section(PLUGINS)
@@ -409,7 +409,7 @@ val silentLeave = bundledPlugin("silentLeave", "Leave group DMs silently",
 
 @Suppress("unused")
 val silentEdit = bundledPlugin("silentEdit", "Edit without \"(edited)\"",
-    "Edit a message without the \"(edited)\" tag. Only works while your message is the latest one in the chat: Venus sends the new text as a new message and deletes the old one. Older messages are edited the normal way.")
+    "Edit a message without the \"(edited)\" tag. Only works while your message is the latest one in the chat: Neptune sends the new text as a new message and deletes the old one. Older messages are edited the normal way.")
 
 @Suppress("unused")
 val silentDelete = bundledPlugin("silentDelete", "Delete without a trace",
@@ -602,7 +602,7 @@ internal fun requireUnpatched(method: app.morphe.patcher.util.proxy.mutableTypes
             as? com.android.tools.smali.dexlib2.iface.reference.MethodReference)?.definingClass
     } ?: emptyList()
     if (strings.any { it.startsWith(marker) } || calls.any { it.startsWith("Lapp/venus/") })
-        throw PatchException("${method.definingClass}->${method.name} already has a Venus guard; each method may only get one")
+        throw PatchException("${method.definingClass}->${method.name} already has a Neptune guard; each method may only get one")
 }
 
 // Each feature is its own selectable patch, bundled offline in the Venus runtime.
@@ -975,8 +975,8 @@ val validUser = bundledPlugin("validUser", "Fix unknown mentions",
     "@unknown-user mentions are looked up and show the person's name. Based on ValidUser by fshin, o.oer and kmmiio99o.")
 
 @Suppress("unused")
-val youBarSettings = bundledPlugin("youBarSettings", "Venus button on profile bar",
-    "A shortcut to Venus settings, next to the notifications bell.")
+val youBarSettings = bundledPlugin("youBarSettings", "Neptune button on profile bar",
+    "A shortcut to Neptune settings, next to the notifications bell.")
 
 @Suppress("unused")
 val bringBackTenorGifs = bundledPlugin("tenorGifs", "Bring back Tenor GIFs",

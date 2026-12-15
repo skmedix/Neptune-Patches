@@ -1182,10 +1182,10 @@
         if (cached !== undefined) return cached;
         return featureTable[key] = key === "reviewWarning" ? "reviewDB" : key === "emojis" || key === "stickers" || key === "hyperlinks" ? "freeNitro" : /^noDelete[A-Z]/.test(key) ? "noDelete" : /^pi[A-Z]/.test(key) ? "platformIndicators" : key === "pastelAll" || key === "pastelContent" ? "pastelize" : key === "readAllMode" ? "readAll" : /^compressUploads[A-Z]/.test(key) ? "compressUploads" : /^quests[A-Z]/.test(key) ? "quests" : /^badges[A-Z]/.test(key) ? "badges" : /^gesture[A-Z]/.test(key) ? "gestures" : /^translate[A-Z]/.test(key) ? "translate" : /^removedAlerts[A-Z]/.test(key) ? "removedAlerts" : /^userNotif[A-Z]/.test(key) ? "userNotif" : /^accountSwitcher[A-Z]/.test(key) ? "accountSwitcher" : /^hiddenChannels[A-Z]/.test(key) ? "hiddenChannels" : /^customThemes[A-Z]/.test(key) ? "customThemes" : /^materialYou[A-Z]/.test(key) ? "materialYou" : /^iconPacks[A-Z]/.test(key) ? "iconPacks" : /^messageHighlight[A-Z]/.test(key) ? "messageHighlight" : /^serverInfo[A-Z]/.test(key) ? "serverInfo" : /^fixEmbeds[A-Z]/.test(key) ? "fixEmbeds" : /^tenorGifs[A-Z]/.test(key) ? "tenorGifs" : /^hideBlocked[A-Z]/.test(key) ? "hideBlocked" : /^bulkDelete[A-Z]/.test(key) ? "bulkDelete" : /^expandBar[A-Z]/.test(key) ? "expandBar" : key === "systemFontSource" ? "systemFont" : key === "systemEmojiSource" ? "systemEmoji" : /^cleanChannels[A-Z]/.test(key) ? "cleanChannels" : /^voiceOptions[A-Z]/.test(key) ? "voiceOptions" : /^anonFiles[A-Z]/.test(key) ? "anonFiles" : /^staffTag[A-Z]/.test(key) ? "staffTag" : /^fullImages[A-Z]/.test(key) ? "fullImages" : /^alwaysTrust[A-Z]/.test(key) ? "alwaysTrust" : /^quietReplies[A-Z]/.test(key) ? "quietReplies" : /^viewRaw[A-Z]/.test(key) ? "viewRaw" : /^hideAnything[A-Z]/.test(key) ? "hideAnything" : /^guildLurk[A-Z]/.test(key) ? "guildLurk" : /^customIdle[A-Z]/.test(key) ? "customIdle" : /^fastDeleteChannels[A-Z]/.test(key) ? "fastDeleteChannels" : /^platformSpoof[A-Z]/.test(key) ? "platformSpoof" : /^silentEdit[A-Z]/.test(key) ? "silentEdit" : /^localEdit[A-Z]/.test(key) ? "localEdit" : /^listenAlong[A-Z]/.test(key) ? "listenAlong" : /^backgroundMedia[A-Z]/.test(key) ? "backgroundMedia" : /^fakeDeafen[A-Z]/.test(key) ? "fakeDeafen" : key;
     };
-    // Section titles are read whenever Discord draws the list, so they follow the language too. "Venus" is a name.
+    // Section titles are read whenever Discord draws the list, so they follow the language too. "Neptune" is a name.
     function section(label, keys) {
         const entry = { settings: keys };
-        Object.defineProperty(entry, "label", { enumerable: true, configurable: true, get: () => label === "Venus" ? label : tr(label) });
+        Object.defineProperty(entry, "label", { enumerable: true, configurable: true, get: () => label === "Neptune" ? label : tr(label) });
         return entry;
     }
     // Rows Discord draws from a hook (useTitle, useDescription) redraw when the language changes. Called outside
@@ -1803,7 +1803,7 @@
         withOptions("appearance", "systemFont", "VENUS_SYSTEMFONT", "Use your phone's font", "Replaces Discord's font everywhere with your phone's or one you import. Android 9 or newer.", "Font", SystemFontSettings);
         withOptions("appearance", "systemEmoji", "VENUS_SYSTEMEMOJI", "Use your phone's emojis", "In chat, reactions and the emoji picker, or from an emoji font you import.", "Emojis", SystemEmojiSettings);
         withOptions("appearance", "hideAnything", "VENUS_HIDEANYTHING", "Remove anything", "Tap a button you never use to remove it, right where it is.", "Remove anything", HideAnythingSettings);
-        toggle("appearance", "youBarSettings", "Venus button on profile bar", "A shortcut to Venus next to the notifications bell.");
+        toggle("appearance", "youBarSettings", "Neptune button on profile bar", "A shortcut to Neptune next to the notifications bell.");
         toggle("appearance", "appIcons", "Unlock app icons", "Use any Discord app icon without Nitro.");
         toggle("appearance", "landscapeFull", "Full-screen chat in landscape", "Chat fills the screen sideways. Swipe from the left for servers and channels.");
         toggle("appearance", "nitroThemes", "Unlock Nitro themes", "Use Discord's gradient themes without Nitro, on this phone.");
@@ -2002,7 +2002,7 @@
     function debugLogFlush() {
         if (!files || typeof files.writeFile !== "function" || !debugLog.dirty || status.storage === "waiting" || status.storage === "loading") return Promise.resolve();
         debugLog.dirty = false;
-        const head = "Venus " + revision + " for Discord " + DISCORD_VERSION + ", recording since " + (debugLog.started ? new Date(debugLog.started).toString() : "-") +
+        const head = "Neptune " + revision + " for Discord " + DISCORD_VERSION + ", recording since " + (debugLog.started ? new Date(debugLog.started).toString() : "-") +
             (debugLog.dropped ? ", " + debugLog.dropped + " older lines left out" : "") +
             ", " + debugLog.counts.E + " errors and " + debugLog.counts.W + " warnings so far" + "\n" +
             "Levels: E error, W warning, I what happened, D detail. Times are this phone's clock.\n";
@@ -2016,7 +2016,7 @@
     }
     function dlogEnvironment() {
         const on = Object.keys(settings).filter(key => settings[key] === true);
-        dlog("I", "venus", "Venus " + revision + " for Discord " + DISCORD_VERSION + ", settings " + status.storage + ", language " + uiLanguage() + " (" + settings.language + ")");
+        dlog("I", "venus", "Neptune " + revision + " for Discord " + DISCORD_VERSION + ", settings " + status.storage + ", language " + uiLanguage() + " (" + settings.language + ")");
         dlog("I", "venus", "patched in: " + Object.keys(features).filter(key => features[key]).join(", "));
         dlog("I", "venus", "turned on: " + (on.length ? on.join(", ") : "nothing"));
         try {
@@ -2069,10 +2069,10 @@
             const wanted = [];
             for (let i = 0; i < targetModules.length; i++) if (targetModules[i] === 1) wanted.push(i);
             const waiting = wanted.filter(id => !debugLog.hooked.has(id));
-            dlog("I", "hooks", debugLog.hooked.size + " of the " + wanted.length + " Discord modules Venus changes have loaded" +
+            dlog("I", "hooks", debugLog.hooked.size + " of the " + wanted.length + " Discord modules Neptune changes have loaded" +
                 (waiting.length ? "; not loaded yet (normal for screens you haven't opened): " + waiting.join(",") : ""));
             if (debugLog.hookFailed.size) dlog("E", "hooks", "couldn't change " + Array.from(debugLog.hookFailed).map(entry => "module " + entry[0] + " (" + entry[1].slice(0, 300) + ")").join("; "));
-            if (debugLog.missing.size) dlog("I", "hooks", "Discord parts Venus looked for and didn't find (some are fallbacks Venus tries first, so not all are problems): " + Array.from(debugLog.missing).slice(0, 80).join(", "));
+            if (debugLog.missing.size) dlog("I", "hooks", "Discord parts Neptune looked for and didn't find (some are fallbacks Neptune tries first, so not all are problems): " + Array.from(debugLog.missing).slice(0, 80).join(", "));
             const c = debugLog.counts;
             dlog("I", "venus", "so far: " + c.E + " errors, " + c.W + " warnings, " + (c.I + c.D) + " other lines; " + dlogHeap() + "; settings " + status.storage +
                 "; app " + (debugLog.state || "?") + (debugLog.stateAt ? " for " + dlogDuration(Date.now() - debugLog.stateAt) : ""));
@@ -2405,7 +2405,7 @@
         if (!Row && !Switch) return null;
         return el(Group, {key:"troubleshooting", title:tr("Troubleshooting")},
             Switch ? el(Switch, {key:"debugLog", label:tr("Debug logging"),
-                subLabel:tr("Records what Discord and Venus do, so a problem can be tracked down. Discord runs a little slower while it's on."),
+                subLabel:tr("Records what Discord and Neptune do, so a problem can be tracked down. Discord runs a little slower while it's on."),
                 icon:rowIcon(7060, "ClipboardListIcon"), value:!!settings.debugLog, onValueChange:value => { animateLayout(); setSetting("debugLog", value); }}) : null,
             Switch ? el(Switch, {key:"crashScreen", label:tr("Crash screen"), subLabel:tr("After Discord crashes, shows what went wrong, with Copy, Share and Export."),
                 icon:rowIcon(7342, "CircleXIcon"), value:!!settings.crashScreen, onValueChange:value => setSetting("crashScreen", value)}) : null,
@@ -2484,8 +2484,8 @@
         if (!React || !RN) return null;
         const choices = [["auto", tr("Same as Discord"), tr("Follows Discord's Language setting.")]].concat(UI_LANGUAGES.map(([code, name, english]) => [code, name, english === name ? null : english]));
         const groups = [
-            radioGroup(ui, "language", "Show Venus settings in", "language", true, choices, true),
-            footnote("note", i18n.loading.has(uiLanguage()) ? "Loading the language…" : "Only Venus's own settings and messages change. Discord's language is set in Discord's Language settings.")];
+            radioGroup(ui, "language", "Show Neptune settings in", "language", true, choices, true),
+            footnote("note", i18n.loading.has(uiLanguage()) ? "Loading the language…" : "Only Neptune's own settings and messages change. Discord's language is set in Discord's Language settings.")];
         return settingsBody(ui, groups);
     }
     // Backup and restore (#68): every Venus setting in one small JSON file, so patching again or a new phone doesn't
@@ -2531,16 +2531,16 @@
     }
     // A backup, or a plain venus-patches.json settings file, read back. Throws a message you can show when it isn't one.
     function backupParse(text) {
-        if (typeof text !== "string" || !text.trim()) throw new Error(tr("That isn't a Venus backup."));
+        if (typeof text !== "string" || !text.trim()) throw new Error(tr("That isn't a Neptune backup."));
         if (text.length > BACKUP_MAX_BYTES) throw new Error(tr("That backup is too large."));
         let data;
-        try { data = JSON.parse(text.trim()); } catch (_) { throw new Error(tr("That isn't a Venus backup.")); }
-        if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error(tr("That isn't a Venus backup."));
+        try { data = JSON.parse(text.trim()); } catch (_) { throw new Error(tr("That isn't a Neptune backup.")); }
+        if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error(tr("That isn't a Neptune backup."));
         const wrapped = BACKUP_APPS.indexOf(data.app) >= 0 && data.settings && typeof data.settings === "object" && !Array.isArray(data.settings);
-        if (wrapped && typeof data.format === "number" && data.format > BACKUP_FORMAT) throw new Error(tr("This backup is from a newer Venus. Update Venus to restore it."));
+        if (wrapped && typeof data.format === "number" && data.format > BACKUP_FORMAT) throw new Error(tr("This backup is from a newer Neptune. Update Neptune to restore it."));
         const raw = migrateSettings(Object.assign({}, wrapped ? data.settings : data)), values = {}, defaults = defaultSettings();
         Object.keys(defaults).forEach(key => { const value = acceptedSetting(key, raw[key]); if (value !== undefined) values[key] = value; });
-        if (!Object.keys(values).length) throw new Error(tr("That isn't a Venus backup."));
+        if (!Object.keys(values).length) throw new Error(tr("That isn't a Neptune backup."));
         const people = Array.isArray(wrapped ? data.people : data.userNotifIds) ? (wrapped ? data.people : data.userNotifIds)
             .filter(id => typeof id === "string" && /^\d{17,20}$/.test(id)).slice(0, USER_NOTIF_MAX_IDS) : null;
         let themes = null;
@@ -2629,9 +2629,9 @@
         try { parsed = backupParse(text); }
         catch (error) { showProblem("Couldn't restore", String(error && error.message || error)); return; }
         const on = Object.keys(FEATURE_ICONS).filter(key => features[key] && parsed.values[key] === true).length;
-        const from = parsed.created ? (parsed.version ? tr("Made with Venus {version} on {date}.", {version:parsed.version, date:backupDate(parsed.created)}) :
+        const from = parsed.created ? (parsed.version ? tr("Made with Neptune {version} on {date}.", {version:parsed.version, date:backupDate(parsed.created)}) :
             tr("Made on {date}.", {date:backupDate(parsed.created)})) + " " : "";
-        confirmAction("Restore this backup?", from + pl(on, "{n} feature will be on.", "{n} features will be on.") + " " + tr("Your current Venus settings will be replaced."),
+        confirmAction("Restore this backup?", from + pl(on, "{n} feature will be on.", "{n} features will be on.") + " " + tr("Your current Neptune settings will be replaced."),
             "Restore", () => backupApply(parsed));
     }
     // A short alert that something didn't work, with the reason.
@@ -2704,12 +2704,12 @@
         const clip = reviewUI().clipboard || RN && RN.Clipboard;
         if (!clip || typeof clip.getString !== "function") return;
         Promise.resolve().then(() => clip.getString()).then(text => {
-            if (typeof text !== "string" || !text.trim()) showProblem("Couldn't restore", tr("Your clipboard is empty. Copy a Venus backup first."));
+            if (typeof text !== "string" || !text.trim()) showProblem("Couldn't restore", tr("Your clipboard is empty. Copy a Neptune backup first."));
             else backupConfirm(text);
-        }).catch(() => showProblem("Couldn't restore", tr("Your clipboard is empty. Copy a Venus backup first.")));
+        }).catch(() => showProblem("Couldn't restore", tr("Your clipboard is empty. Copy a Neptune backup first.")));
     }
     function backupReset() {
-        confirmAction("Reset to defaults?", "Every feature turns off and every option goes back to how Venus starts. Your themes, people and server edits stay.", "Reset",
+        confirmAction("Reset to defaults?", "Every feature turns off and every option goes back to how Neptune starts. Your themes, people and server edits stay.", "Reset",
             () => backupApply({values:Object.assign({}, defaultSettings(), {language:settings.language, hiddenFeatures:settings.hiddenFeatures}), people:null, themes:null}, true));
     }
     const BACKUP_DARK = {chip:{flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:10, paddingVertical:6, borderRadius:14, backgroundColor:"#4e50584d"}};
@@ -2741,20 +2741,20 @@
                 canFile ? backupRow("file", busy === "save" ? "Saving…" : "Save to a file", "Choose where to keep it, like Downloads or Drive.", 5803, "DownloadIcon", backupToFile) : null,
                 backupRow("copy", "Copy to clipboard", "Paste it into a note or a message to yourself.", 5801, "CopyIcon", backupToClipboard)),
             el(Group, {key:"restore", title:tr("Restore")},
-                canFile ? backupRow("open", busy === "restore" ? "Opening…" : "Restore from a file", "Pick a Venus backup you saved before.", 9761, "UploadIcon", backupFromFile) : null,
+                canFile ? backupRow("open", busy === "restore" ? "Opening…" : "Restore from a file", "Pick a Neptune backup you saved before.", 9761, "UploadIcon", backupFromFile) : null,
                 backupRow("paste", "Paste from clipboard", "Restore a backup you copied.", 7060, "ClipboardListIcon", backupFromClipboard)),
             backupIsDefault() ? null : el(Group, {key:"manage", title:tr("Manage")},
                 actionRow(ui, "reset", "Reset to defaults", "Turns every feature off and puts every option back.", backupReset, !!busy, true)),
-            footnote("note", "Restoring replaces your Venus settings. Your ReviewDB sign-in, saved accounts and kept deleted messages are never included.")];
+            footnote("note", "Restoring replaces your Neptune settings. Your ReviewDB sign-in, saved accounts and kept deleted messages are never included.")];
         return settingsBody(ui, groups);
     }
     function settingsSections(orig, self, args) {
         const config = args[0];
         if (!status.menu || !config || !Array.isArray(config.sections)) return orig.apply(self, args);
         const index = config.sections.findIndex(s => s && Array.isArray(s.settings) && s.settings.includes("ACCOUNT"));
-        if (index < 0 || config.sections.some(s => s && s.label === "Venus")) return orig.apply(self, args);
+        if (index < 0 || config.sections.some(s => s && s.label === "Neptune")) return orig.apply(self, args);
         const sections = config.sections.slice();
-        sections.splice(index + 1, 0, section("Venus", ["VENUS_PLUGINS", "VENUS_LANGUAGE", "VENUS_BACKUP", "VENUS_GENERAL"]));
+        sections.splice(index + 1, 0, section("Neptune", ["VENUS_PLUGINS", "VENUS_LANGUAGE", "VENUS_BACKUP", "VENUS_GENERAL"]));
         const next = Array.from(args); next[0] = Object.assign({}, config, { sections });
         return orig.apply(self, next);
     }
@@ -6795,7 +6795,7 @@
         if (step === 0) return el(RN.View, {style:danger.box},
             title(tr("Your account could be suspended or banned")),
             body(tr("Adding hours tells Discord you played games you never played. That breaks Discord's Terms of Service. People have reported accounts suspended for tools that do this, and hours added this way can't be taken back.")),
-            body(tr("Nobody outside Discord knows how likely that is. It could happen right away, weeks later or never. Leaving this off and letting Venus play games in the background is much safer.")),
+            body(tr("Nobody outside Discord knows how likely that is. It could happen right away, weeks later or never. Leaving this off and letting Neptune play games in the background is much safer.")),
             check(0, tr("I understand this breaks Discord's rules.")),
             check(1, tr("I understand my account could be suspended or banned.")),
             check(2, tr("I understand added hours can't be removed.")),
@@ -7668,7 +7668,7 @@
     function fontFileRemove(kind) {
         const k = FONT_FILE_KINDS[kind], owner = kind === "font" ? "systemFont" : "systemEmoji";
         confirmAction(kind === "font" ? "Remove the font?" : "Remove the emoji font?",
-            kind === "font" ? "Venus goes back to your phone's font." : "Venus goes back to your phone's emojis.", "Remove", () => {
+            kind === "font" ? "Neptune goes back to your phone's font." : "Neptune goes back to your phone's emojis.", "Remove", () => {
             fontFileCall(kind, "remove").then(() => {
                 fontFiles[kind] = null; animateLayout(); notify(owner);
                 if (settings[k.source] === "file") setSetting(k.source, "phone");
@@ -7804,9 +7804,9 @@
             kinds.forEach((kind, i) => {
                 steps.push([i ? 600 : 900, () => update({pulse:{who:"smile", id:kind}}), tr(kind === "emoji" ? "You open the emoji picker" : i ? "Then you open the sticker picker" : "You open the sticker picker")],
                     [400, () => { animateLayout(); update({picker:kind}); }],
-                    [1400, () => update({pulse:{who:"pick", id:"p" + kind}}), tr(kind === "emoji" ? "You pick a Nitro emoji from another server. Venus unlocks it so there's no lock" :
-                        "You pick a Nitro sticker. Venus unlocks it too")],
-                    [500, () => { animateLayout(); send(kind); }, tr(kind === "emoji" ? "Venus sends it as {link}, and everyone sees the emoji" : "It's sent as {link} too, and everyone sees the sticker", {link})],
+                    [1400, () => update({pulse:{who:"pick", id:"p" + kind}}), tr(kind === "emoji" ? "You pick a Nitro emoji from another server. Neptune unlocks it so there's no lock" :
+                        "You pick a Nitro sticker. Neptune unlocks it too")],
+                    [500, () => { animateLayout(); send(kind); }, tr(kind === "emoji" ? "Neptune sends it as {link}, and everyone sees the emoji" : "It's sent as {link} too, and everyone sees the sticker", {link})],
                     [1200, () => {}]);
             });
             return steps;
@@ -7888,7 +7888,7 @@
             [700, () => update({text:original.slice(0, 22)})], [250, () => update({text:original})],
             [1300, () => update({pulse:{who:"send", id:siteId}}), tr("You tap Send")],
             [350, () => { animateLayout(); update({text:"", sent:true}); },
-                live ? tr("Venus sends it through {service}", {service:service.name}) : tr("{site} is off, so the link is sent as written", {site:site.name})],
+                live ? tr("Neptune sends it through {service}", {service:service.name}) : tr("{site} is off, so the link is sent as written", {site:site.name})],
             live ? [900, () => { animateLayout(); update({embed:true}); }, tr("Everyone sees the post, with its picture or video")] : null,
             [1600, () => {}]], [siteId, service.id, !!live]);
         const view = watching ? state : {text:"", sent:true, embed:!!live};
@@ -8051,7 +8051,7 @@
             service.lang && lang !== "off" ? footnote("translateNote", service.lang === "pixiv" ? "pixiv shows titles and tags in English, Chinese or Korean." :
                 "The translation shows with the original under it, for everyone in the chat.") : null,
             el(Group, {key:"privacy", title:tr("Privacy")},
-                toggle("clean", tr("Remove tracking from links"), tr("Drops share IDs like ?igsh= and ?si= from the links Venus fixes."), rowIcon(10138, "ShieldIcon"), options.clean,
+                toggle("clean", tr("Remove tracking from links"), tr("Drops share IDs like ?igsh= and ?si= from the links Neptune fixes."), rowIcon(10138, "ShieldIcon"), options.clean,
                     value => fixSetOption(site.id, "clean", value))),
             changed ? el(Group, {key:"manage"}, actionRow(ui, "reset", "Reset to defaults", null, () => {
                 animateLayout(); fixResetOptions(site.id); fixSetChoice(site.id, site.services[0].id); }, !on, true)) : null]);
@@ -9149,8 +9149,8 @@
                 hint:settings.noDeleteLimit ? "When it's full, the oldest is removed first." : null}),
             hasKept || look ? el(Group,{key:"clear",title:tr("Manage")},
                 look ? actionRow(ui,"look","Reset the look","Red at 50% brightness, as Discord draws a highlight.",() => { setSetting("noDeleteColor","default"); setSetting("noDeleteBrightness",50); setHexOpen(false); },!on) : null,
-                hasKept ? actionRow(ui,"clear","Clear kept messages","Removes every deleted message and edit history Venus kept, from chat and from this phone. The message log stays.",
-                    () => confirmAction("Clear kept messages?","Every deleted message and edit history Venus kept is removed. This can't be undone.","Clear",forgetKept),false,true) : null) : null,
+                hasKept ? actionRow(ui,"clear","Clear kept messages","Removes every deleted message and edit history Neptune kept, from chat and from this phone. The message log stays.",
+                    () => confirmAction("Clear kept messages?","Every deleted message and edit history Neptune kept is removed. This can't be undone.","Clear",forgetKept),false,true) : null) : null,
             footnote("note","Tap Dismiss message under a deleted message, or Remove edit history above an edited one, to clear it without restarting.")];
         return settingsBody(ui,groups);
         function toggle(key,label,subLabel,icon) { return switchRow(Switch,key,label,subLabel,icon); }
@@ -10752,7 +10752,7 @@
         return key;
     }
     function hidePlaceTitle(place) {
-        return place === "message" ? tr("Message menu") : place === "menu" ? tr("Profile menu") : place === "settings" ? tr("Settings") : place === "options" ? tr("Venus options") : place === "chat" ? tr("Message bar") : place === "attach" ? tr("Attach menu") : place === "dm" ? tr("Direct messages") : place === "messages" ? tr("Messages tab") :
+        return place === "message" ? tr("Message menu") : place === "menu" ? tr("Profile menu") : place === "settings" ? tr("Settings") : place === "options" ? tr("Neptune options") : place === "chat" ? tr("Message bar") : place === "attach" ? tr("Attach menu") : place === "dm" ? tr("Direct messages") : place === "messages" ? tr("Messages tab") :
             place === "profile" ? tr("Other people's profiles") : place === "server" ? tr("Channel list") : place === "guild" ? tr("Server menu") : place === "details" ? tr("Channel details") : tr("Your profile");
     }
     function hideSpotsText(raw) {
@@ -10791,7 +10791,7 @@
     function askRemoveSpot(key) {
         haptic("IMPACT_LIGHT");
         const name = hideSpotTitle(key), title = tr("Remove this button?");
-        const body = tr("{name} disappears right away. You can bring it back any time in Venus, under Remove anything.", {name});
+        const body = tr("{name} disappears right away. You can bring it back any time in Neptune, under Remove anything.", {name});
         const confirm = () => { setSpotHidden(key, true); haptic("IMPACT_MEDIUM"); };
         const alerts = inspectedExport(6105, "default");
         if (alerts && typeof alerts.show === "function") {
@@ -12900,7 +12900,7 @@
             youBarParts = {Button, Icon, style:{width:size, height:size}};
         }
         const nameplate = !!(props && props.hasNameplate);
-        return el(youBarParts.Button, {hasNameplate:nameplate, hasBadge:false, accessibilityLabel:tr("Venus settings"), onPress:openSettings,
+        return el(youBarParts.Button, {hasNameplate:nameplate, hasBadge:false, accessibilityLabel:tr("Neptune settings"), onPress:openSettings,
             icon:el(youBarParts.Icon, {size:"custom", style:youBarParts.style, color:nameplate ? "white" : undefined})});
     }
     // Opens Venus settings, not Discord's. openUserSettings (6801) opens the settings navigator on the screen it's
@@ -13504,7 +13504,7 @@
         let data = null;
         try { data = typeof text === "string" && text.length <= BACKUP_MAX_BYTES ? JSON.parse(text) : null; } catch (_) { data = null; }
         if (!data || data.kind !== ACCOUNTS_KIND || typeof data.format !== "number" || data.format > ACCOUNTS_FORMAT || !Array.isArray(data.accounts))
-            return {error:tr("That isn't a Venus accounts export.")};
+            return {error:tr("That isn't a Neptune accounts export.")};
         const store = accountsReady(), tokens = accountTokens();
         if (!store || !tokens || typeof store.initialize !== "function") return {error:tr("Try again in a moment.")};
         const state = store.getState() || {}, saved = Array.isArray(state.users) ? state.users.slice() : [];
@@ -13643,7 +13643,7 @@
                 switchRow(Switch, "accountSwitcherYouBar", "Button on the profile bar", "Shows a Switch accounts button next to the notifications bell on the bottom bar.", rowIcon(11470, "UserCircleIcon"))),
             el(Group, {key:"shared", title:tr("Every account")},
                 switchRow(Switch, "accountSwitcherNotify", "Notifications from every account", "Get notifications for all your saved accounts, not just the one you're using. Each one shows which account it's for.", rowIcon(8656, "BellIcon")),
-                switchRow(Switch, "accountSwitcherShare", "Same theme on every account", "Your theme and Nitro theme follow you when you switch. Venus settings are always shared.", rowIcon(16946, "PaintPaletteIcon"))),
+                switchRow(Switch, "accountSwitcherShare", "Same theme on every account", "Your theme and Nitro theme follow you when you switch. Neptune settings are always shared.", rowIcon(16946, "PaintPaletteIcon"))),
             footnote("note", "Tap your avatar on the You tab, or hold the You tab, to switch from anywhere. Hold an account above to remove it.")];
         return settingsBody(ui, groups);
     }
@@ -14566,7 +14566,7 @@
         for (const name in params) if (params[name] != null && params[name] !== "") url += "&" + name + "=" + encodeURIComponent(params[name]);
         const now = Date.now(), hit = tenor.cache.get(url);
         if (hit && hit.until > now) return hit.promise;
-        if (typeof global.fetch !== "function") return Promise.reject(new Error("Venus: no fetch"));
+        if (typeof global.fetch !== "function") return Promise.reject(new Error("Neptune: no fetch"));
         const Abort = global.AbortController, controller = typeof Abort === "function" ? new Abort() : null;
         const timer = controller ? later(() => controller.abort(), 6000, false) : undefined;
         const done = () => { if (timer !== undefined && global.clearTimeout) global.clearTimeout(timer); };
@@ -15514,7 +15514,7 @@
                 [700, () => update({menu:true})],
                 [1800, () => update({pulse:{who:"translate", id:"tap"}}), tr("And tap Translate")],
                 [600, () => update({menu:false, held:false, busy:true})]);
-            else steps.push([1400, () => update({busy:true}), tr("Venus sees it's not in {language} and translates it on its own", {language:target})]);
+            else steps.push([1400, () => update({busy:true}), tr("Neptune sees it's not in {language} and translates it on its own", {language:target})]);
             steps.push([1600, () => update({busy:false, done:true}), tr("Now it reads in {language}", {language:target})]);
             if (settings.translateNote || settings.translateOriginal) steps.push([300, () => {},
                 tr(settings.translateOriginal ? "The note under it says what it was in, with the original quoted below" : "The small note under it says what language it was in")]);
@@ -19318,7 +19318,7 @@
                     Row ? el(Row, {key:"none", label:tr("No removals yet"), disabled:true}) : null),
             removed.history.length ? el(Group, {key:"manage", title:tr("Manage")},
                 actionRow(ui, "clear", "Clear recent alerts", "Empties the list above.", () => { removed.history.length = 0; save(); notify("removedAlerts"); }, false, true)) : null,
-            footnote("note", "Venus compares your friends and servers with what it saw last time. Anything you remove or leave on this phone never alerts you, and servers you're only previewing don't count.")];
+            footnote("note", "Neptune compares your friends and servers with what it saw last time. Anything you remove or leave on this phone never alerts you, and servers you're only previewing don't count.")];
         return settingsBody(ui, groups);
     }
     // Load full-quality images (#108, based on Uncompressed Discord Images by Knewest). The BetterDiscord plugin swaps each
@@ -19782,7 +19782,7 @@
         const start = {phase:0, bytes:COMPRESS_PREVIEW.big};
         const [state, setState] = React.useState(start);
         const story = useStory(active, () => {
-            const steps = [[0, () => setState(start), tr("You attach a video over the size limit")], [900, () => {}, tr("Venus makes it smaller to fit")]];
+            const steps = [[0, () => setState(start), tr("You attach a video over the size limit")], [900, () => {}, tr("Neptune makes it smaller to fit")]];
             for (let i = 1; i <= 6; i++) {
                 const bytes = COMPRESS_PREVIEW.big - (COMPRESS_PREVIEW.big - COMPRESS_PREVIEW.fit) * i / 6;
                 steps.push([170, () => setState({phase:1, bytes})]);
@@ -20630,7 +20630,7 @@
                 {title:tr("Latest message only"), IconComponent:venusIcon(8000, "WarningIcon")}),
             el(Group, {key:"opts", title:tr("When it can't be silent")},
                 switchRow(Switch, "silentEditNotice", "Tell me", "A short message says the edit was sent the normal way.", rowIcon(5805, "CircleInformationIcon"))),
-            footnote("note", "Venus sends your new text as a message and deletes the old one, so it has a new time and loses its reactions. Messages with files, stickers or polls are always edited the normal way.")];
+            footnote("note", "Neptune sends your new text as a message and deletes the old one, so it has a new time and loses its reactions. Messages with files, stickers or polls are always edited the normal way.")];
         return settingsBody(ui, groups);
     }
     function LocalEditSettings() {
@@ -23104,7 +23104,7 @@
         // leaving the module stock) instead of crashing the app at call time.
         function replacementFor(operation, orig) {
             if (typeof operation !== "function" || typeof orig !== "function")
-                throw new Error("Venus: unusable export binding for hook");
+                throw new Error("Neptune: unusable export binding for hook");
             return function () { return operation(orig, this === proxy ? exports : this, arguments); };
         }
         // Only read explicitly identified export keys, never enumerate or invoke unrelated getters.
@@ -23158,7 +23158,7 @@
             dlog("E", "hooks", "module " + id + ": " + dlogText(error));
             try { debugLog.hookFailed.set(id, String(error && error.message || error)); } catch (_) {}
             if (global.console && typeof global.console.warn === "function")
-                global.console.warn("[Venus] Hook unavailable", String(error));
+                global.console.warn("[Neptune] Hook unavailable", String(error));
         }
     }
     function decorateDefine(define) {

@@ -38,7 +38,7 @@ internal object Names {
 
     init {
         val text = Names::class.java.getResourceAsStream("/venus/discord.tiny")?.bufferedReader()?.use { it.readText() }
-            ?: throw PatchException("Venus name mapping missing from bundle")
+            ?: throw PatchException("Neptune name mapping missing from bundle")
         val lines = text.lines()
         if (lines.first() != "tiny\t2\t0\tvenus\tdiscord") throw PatchException("discord.tiny: expected a Tiny v2 venus → discord header")
         var owner: String? = null
