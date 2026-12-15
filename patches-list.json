@@ -1275,40 +1275,6 @@
       "options": []
     },
     {
-      "name": "HypeSquad house",
-      "description": "Join or leave a HypeSquad house (Bravery, Brilliance or Balance) from Venus settings. Discord limits how often you can change house.",
-      "default": true,
-      "category": "Features",
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": [
-        {
-          "packageName": "com.discord",
-          "name": "Discord",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#5865F2",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "357.17 - Stable",
-              "versionCodes": {
-                "ARM64_V8A": 357017,
-                "ARMEABI_V7A": 357017,
-                "X86_64": 357017,
-                "X86": 357017
-              },
-              "isExperimental": false,
-              "minSdk": 26,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Icon packs",
       "description": "Replace Discord's icons with community icon packs or a custom icon pack link. Works with Themes+ icon packs.",
       "default": true,

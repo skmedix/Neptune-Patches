@@ -65,7 +65,6 @@ You can also import `patches-<version>.mpp` from [Releases](https://github.com/s
 | | User activity notifications | Notices and a log when chosen people change status, type or message |
 | | Account switcher | Switch between up to 50 accounts, with notifications from all of them |
 | | Listen along | Listen along to a friend's Spotify (needs Premium; by maayan080) |
-| | HypeSquad house | Join or leave a HypeSquad house |
 | | Custom idle time | Choose when you go Idle, or never |
 | | Mutual group DMs | Group DMs you share with someone, on their profile |
 | | Platform spoof | Show as desktop, web or console. **Against Discord's rules, may risk your account** |

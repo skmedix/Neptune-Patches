@@ -99,7 +99,7 @@
         iconPacks:false, iconPacksTheme:true,
         messageHighlight:false, messageHighlightThickness:2, messageHighlightBrightness:50, messageHighlightPingColor:"default", serverInfo:false, serverInfoFriends:true, serverEdit:false,
         fixEmbeds:false, fixEmbedsSites:"", fixEmbedsOptions:"", tenorGifs:false, tenorGifsSource:"both", hideBlocked:false, hideBlockedBlocked:true, hideBlockedIgnored:true, hideBlockedReplies:false, hideBlockedCloseDms:false, bulkDelete:false, bulkDeleteConfirm:true, bulkDeleteIncludeCached:true, experiments:false, noHandsfree:false, voiceOptions:false, voiceOptionsVolume:false, voiceOptionsVolumeLevel:50, voiceOptionsOutput:"default", voiceOptionsJoinSound:true, voiceOptionsLeaveSound:true, voiceOptionsSoundVolume:100, voiceOptionsExit:false, voiceOptionsExitSound:"", cleanChannels:false, cleanChannelsEmoji:true, cleanChannelsSymbols:true, cleanChannelsFonts:true, cleanChannelsSpaces:false, anonFiles:false, staffTag:false, staffTagOwner:true, staffTagAdmin:true, staffTagManager:true, staffTagMod:true, staffTagCrown:true, removedAlerts:false, removedAlertsFriends:true, removedAlertsServers:true, removedAlertsClosed:true, removedAlertsPush:false, fullImages:false, fullImagesChat:true, fullImagesViewer:true, fullImagesGifs:false, fullImagesAvatars:true, alwaysTrust:false, alwaysTrustLinks:true, alwaysTrustFiles:true, noConfirmPin:false, clickableMentions:false, expandBar:false, expandBarSending:true, expandBarChats:true, silentLeave:false, silentEdit:false, silentEditNotice:true, silentDelete:false, localEdit:false, localEditMark:true, guildLurk:false, guildLurkIds:"", quietReplies:false, viewRaw:false, viewRawMessages:true, viewRawChannels:true, viewRawServers:true, viewRawPeople:true, viewRawRoles:true, viewRawHideContact:true, viewRawWrap:true, timeoutDuration:false, dndBanners:false, voiceDownload:false, cloneExpressions:false, listenAlong:false, listenAlongOffset:0, backgroundMedia:false, backgroundMediaAudio:true, backgroundMediaVideo:true, backgroundMediaSkip:10, landscapeFull:false, quietRepliesGuilds:true, quietRepliesGroups:true, quietRepliesMentioned:false, compressUploads:false, compressUploadsPhotos:true, compressUploadsVideos:true, compressUploadsAudio:true, hideAnything:false, hideAnythingSpots:"", fakeDeafen:false, fakeDeafenMuteMic:true, language:"auto", hiddenFeatures:"",
-        hypeSquad:false, customIdle:false, customIdleMinutes:10, pauseInvites:false, fastDeleteChannels:false, fastDeleteChannelsConfirm:true, fastDeleteChannelsMenu:true, mutualGroupDMs:false, platformSpoof:false, platformSpoofDevice:"desktop" };
+        customIdle:false, customIdleMinutes:10, pauseInvites:false, fastDeleteChannels:false, fastDeleteChannelsConfirm:true, fastDeleteChannelsMenu:true, mutualGroupDMs:false, platformSpoof:false, platformSpoofDevice:"desktop" };
     // The settings every feature starts from, for Reset to defaults on the Backup page.
     let DEFAULT_SETTINGS = null;
     function defaultSettings() {
@@ -117,7 +117,7 @@
             iconPacks: false, iconPacksTheme: true,
             messageHighlight: false, messageHighlightThickness: 2, messageHighlightBrightness: 50, messageHighlightPingColor: "default", serverInfo: false, serverInfoFriends: true, serverEdit: false,
             fixEmbeds: false, fixEmbedsSites: "", fixEmbedsOptions: "", tenorGifs: false, tenorGifsSource: "both", hideBlocked: false, hideBlockedBlocked: true, hideBlockedIgnored: true, hideBlockedReplies: false, hideBlockedCloseDms: false, bulkDelete: false, bulkDeleteConfirm: true, bulkDeleteIncludeCached: true, experiments: false, noHandsfree: false, voiceOptions: false, voiceOptionsVolume: false, voiceOptionsVolumeLevel: 50, voiceOptionsOutput: "default", voiceOptionsJoinSound: true, voiceOptionsLeaveSound: true, voiceOptionsSoundVolume: 100, voiceOptionsExit: false, voiceOptionsExitSound: "", cleanChannels: false, cleanChannelsEmoji: true, cleanChannelsSymbols: true, cleanChannelsFonts: true, cleanChannelsSpaces: false, anonFiles: false, staffTag: false, staffTagOwner: true, staffTagAdmin: true, staffTagManager: true, staffTagMod: true, staffTagCrown: true, removedAlerts: false, removedAlertsFriends: true, removedAlertsServers: true, removedAlertsClosed: true, removedAlertsPush: false, fullImages: false, fullImagesChat: true, fullImagesViewer: true, fullImagesGifs: false, fullImagesAvatars: true, alwaysTrust: false, alwaysTrustLinks: true, alwaysTrustFiles: true, noConfirmPin: false, clickableMentions: false, expandBar: false, expandBarSending: true, expandBarChats: true, silentLeave: false, silentEdit: false, silentEditNotice: true, silentDelete: false, localEdit: false, localEditMark: true, guildLurk: false, guildLurkIds: "", quietReplies: false, viewRaw: false, viewRawMessages: true, viewRawChannels: true, viewRawServers: true, viewRawPeople: true, viewRawRoles: true, viewRawHideContact: true, viewRawWrap: true, timeoutDuration: false, dndBanners: false, voiceDownload: false, cloneExpressions: false, listenAlong: false, listenAlongOffset: 0, backgroundMedia: false, backgroundMediaAudio: true, backgroundMediaVideo: true, backgroundMediaSkip: 10, landscapeFull: false, quietRepliesGuilds: true, quietRepliesGroups: true, quietRepliesMentioned: false, compressUploads: false, compressUploadsPhotos: true, compressUploadsVideos: true, compressUploadsAudio: true, hideAnything: false, hideAnythingSpots: "", fakeDeafen: false, fakeDeafenMuteMic: true, language: "auto", hiddenFeatures: "",
-            hypeSquad: false, customIdle: false, customIdleMinutes: 10, pauseInvites: false, fastDeleteChannels: false, fastDeleteChannelsConfirm: true, fastDeleteChannelsMenu: true, mutualGroupDMs: false, platformSpoof: false, platformSpoofDevice: "desktop"
+            customIdle: false, customIdleMinutes: 10, pauseInvites: false, fastDeleteChannels: false, fastDeleteChannelsConfirm: true, fastDeleteChannelsMenu: true, mutualGroupDMs: false, platformSpoof: false, platformSpoofDevice: "desktop"
         }));
     }
     // Backup and restore (#68): when you last saved a backup, and whether a restore is being applied right now.
@@ -1216,7 +1216,7 @@
         youBarSettings:[10514, "SettingsIcon"], quests:[14363, "QuestsIcon"],
         badges:[8857, "TrophyIcon"], userNotif:[8656, "BellIcon"], accountSwitcher:[7213, "GroupIcon"], appIcons:[7230, "AppsIcon"],
         compressUploads:[12494, "FileUpIcon"], customThemes:[17036, "EyeDropperIcon"], iconPacks:[10437, "ImageSparkleIcon"], messageHighlight:[18402, "PaintbrushThinIcon"], serverInfo:[5805, "CircleInformationIcon"], serverEdit:[9683, "PencilIcon"], fixEmbeds:[14798, "EmbedIcon"], tenorGifs:[10883, "GifIcon"], nitroThemes:[17524, "SparklesIcon"], materialYou:[16946, "PaintPaletteIcon"], hideBlocked:[18956, "ChatShieldIcon"], bulkDelete:[7583, "CircleCheckIcon"], experiments:[17281, "BeakerIcon"], cleanChannels:[11555, "MagicWandIcon"], noHandsfree:[13585, "HeadphonesIcon"], voiceOptions:[7225, "VoiceNormalIcon"], staffTag:[11444, "CrownIcon"], removedAlerts:[5795, "UserMinusIcon"], hideAnything:[10821, "XLargeIcon"], fullImages:[13588, "ImagesIcon"], alwaysTrust:[10138, "ShieldIcon"], noConfirmPin:[11557, "PinIcon"], clickableMentions:[7214, "AtIcon"], expandBar:[16624, "FullscreenEnterIcon"], quietReplies:[11565, "BellSlashIcon"], viewRaw:[10721, "FileIcon"], timeoutDuration:[5810, "ClockIcon"], dndBanners:[11804, "BellZIcon"], voiceDownload:[5803, "DownloadIcon"], cloneExpressions:[18564, "ImagePlusIcon"], listenAlong:[13585, "HeadphonesIcon"], backgroundMedia:[7856, "PlayIcon"], landscapeFull:[16624, "FullscreenEnterIcon"], silentLeave:[10373, "DoorExitIcon"], guildLurk:[7348, "EyeIcon"], silentEdit:[11762, "PencilSparkleIcon"], silentDelete:[5808, "TrashIcon"], localEdit:[9683, "PencilIcon"],
-        hypeSquad:[20052, "HomeIcon"], customIdle:[15143, "UserClockIcon"], pauseInvites:[8915, "PauseIcon"], fastDeleteChannels:[19986, "ChannelListIcon"], mutualGroupDMs:[7213, "GroupIcon"], platformSpoof:[5793, "UserPlatformIcon"]};
+        customIdle:[15143, "UserClockIcon"], pauseInvites:[8915, "PauseIcon"], fastDeleteChannels:[19986, "ChannelListIcon"], mutualGroupDMs:[7213, "GroupIcon"], platformSpoof:[5793, "UserPlatformIcon"]};
     const venusIcons = new Map();
     function venusIcon(id, name, fallback) {
         const slot = id + ":" + name;
@@ -1269,7 +1269,6 @@
         silentEdit:["Silent edit", "Edited", "(edited)", "Edit message", "No edit mark"],
         silentDelete:["Silent delete", "Anti log", "Message logger", "Delete without logs"],
         localEdit:["Local edit", "Edit locally", "Fake message", "Edit other people's messages"],
-        hypeSquad:["HypeSquad", "House", "Bravery", "Brilliance", "Balance", "Badge"],
         customIdle:["Custom idle", "Idle", "AFK", "Away", "Idle timeout", "Status"],
         pauseInvites:["Pause invites", "Invites", "Lock invites", "Raid", "Security"],
         fastDeleteChannels:["Delete channel", "Fast delete", "Remove channel", "Skip confirmation"],
@@ -1777,7 +1776,6 @@
         toggle("people", "copyBios", "Copy profile bios", "Hold a bio to select and copy it.");
         toggle("servers", "cloneExpressions", "Clone emojis and stickers", "Tap a custom emoji or sticker in chat to add it to one of your servers.");
         toggle("people", "timeoutDuration", "Show timeout duration", "A tag next to timed-out people says how long until they can talk again.");
-        withOptions("people", "hypeSquad", "VENUS_HYPESQUAD", "HypeSquad house", "Join or leave a HypeSquad house from here.", "HypeSquad", HypeSquadSettings);
         withOptions("people", "customIdle", "VENUS_CUSTOMIDLE", "Custom idle time", "Choose when Discord sets you to Idle, or never.", "Idle time", CustomIdleSettings);
         withOptions("people", "platformSpoof", "VENUS_PLATFORMSPOOF", "Platform spoof", "Show as desktop, web or console instead of mobile. Discord doesn't allow this.", "Platform spoof", PlatformSpoofSettings);
         toggle("people", "mutualGroupDMs", "Mutual group DMs", "Profiles show the group DMs you share with that person.");
@@ -20651,51 +20649,10 @@
             footnote("note", "Only you see these changes, and only on this phone. Nothing is sent to Discord.")];
         return settingsBody(ui, groups);
     }
-    // HypeSquad, Custom idle, Pause invites, Fast delete channels, Mutual group DMs and Platform spoof (issue #129 and the
-    // requests that came with it). HypeSquad and Pause invites are plain API calls; Custom idle swaps Discord's idle time
-    // for a live value; Fast delete skips the channel delete alert and adds a row to the channel menu; Mutual group DMs adds
-    // a line to profiles; Platform spoof changes the device the gateway sign-in (IDENTIFY) tells Discord about.
-    const HYPESQUAD_HOUSES = [[1, 64, "#9c84ef"], [2, 128, "#f47b67"], [3, 256, "#45ddc0"]];
-    function houseName(id) { return id === 1 ? tr("Bravery") : id === 2 ? tr("Brilliance") : tr("Balance"); }
-    const hype = {house:undefined, busy:false};
-    function hypeSquadCurrent() {
-        const user = currentUser(), flags = user && (user.publicFlags != null ? user.publicFlags : user.public_flags != null ? user.public_flags : user.flags);
-        if (typeof flags !== "number") return 0;
-        for (let i = 0; i < HYPESQUAD_HOUSES.length; i++) if (flags & HYPESQUAD_HOUSES[i][1]) return HYPESQUAD_HOUSES[i][0];
-        return 0;
-    }
-    function hypeSquadHouse() { return hype.house !== undefined ? hype.house : hypeSquadCurrent(); }
-    // house 1 to 3 joins, 0 leaves.
-    function hypeSquadJoin(house) {
-        if (hype.busy || !enabled("hypeSquad")) return;
-        hype.busy = true; notify("hypeSquad");
-        const request = house ? httpCall("post", {url:"/hypesquad/online", body:{house_id:house}}) : httpCall("del", {url:"/hypesquad/online"});
-        request.then(() => {
-            hype.busy = false; hype.house = house; notify("hypeSquad"); haptic("IMPACT_LIGHT");
-            reviewToast(reviewUI(), house ? "HypeSquad house changed" : "Left HypeSquad", venusIcon(7244, "CheckmarkLargeIcon"));
-        }, () => {
-            hype.busy = false; notify("hypeSquad");
-            reviewToast(reviewUI(), "Couldn't change your HypeSquad house", venusIcon(8000, "WarningIcon"));
-        });
-    }
-    function HypeSquadSettings() {
-        useSettings("hypeSquad");
-        const ui = reviewUI();
-        if (!React || !RN) return null;
-        const on = enabled("hypeSquad"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, current = hypeSquadHouse(), Check = venusIcon(7244, "CheckmarkLargeIcon");
-        const house = HYPESQUAD_HOUSES.find(entry => entry[0] === current);
-        const dot = color => el(RN.View, {style:{width:24, height:24, borderRadius:12, backgroundColor:color}});
-        const rows = Row ? HYPESQUAD_HOUSES.map(([id, , color]) => el(Row, {key:id, label:houseName(id), icon:dot(color), disabled:!on || hype.busy,
-            trailing:id === current ? el(Check, {size:"md"}) : undefined, onPress:() => { if (id !== current) { haptic("SELECTION"); hypeSquadJoin(id); } }})) : [];
-        const groups = [
-            on ? null : offCard("status", venusIcon(20052, "HomeIcon"), "hypeSquad"),
-            statusCard("now", house ? tr("You're in {house}.", {house:houseName(house[0])}) : "You're not in a HypeSquad house.", {IconComponent:venusIcon(20052, "HomeIcon")}),
-            el(Group, {key:"houses", title:tr("Pick a house")}, rows),
-            current ? el(Group, {key:"leave"}, actionRow(ui, "leave", "Leave HypeSquad", "You keep your account. Only the house badge goes.",
-                () => confirmAction("Leave HypeSquad?", "Your house badge is removed from your profile.", "Leave", () => hypeSquadJoin(0)), !on || hype.busy, true, rowIcon(7305, "XSmallIcon"))) : null,
-            footnote("note", "Discord limits how often you can change house, so a change may be refused for a while.")];
-        return settingsBody(ui, groups);
-    }
+    // Custom idle, Pause invites, Fast delete channels, Mutual group DMs and Platform spoof (issue #129 and the requests
+    // that came with it). Pause invites is a plain API call; Custom idle swaps Discord's idle time for a live value; Fast
+    // delete skips the channel delete alert and adds a row to the channel menu; Mutual group DMs adds a line to profiles;
+    // Platform spoof changes the device the gateway sign-in (IDENTIFY) tells Discord about.
     // Custom idle: IdleStore (6144) reads Discord's IDLE_DURATION (1071) once, but compares against it on every check. An
     // object whose valueOf answers with the current choice makes that comparison live, with no restart.
     function customIdleValue(value) { const n = Math.round(Number(value)); return Number.isFinite(n) ? Math.max(0, Math.min(720, n)) : CUSTOM_IDLE_DEFAULT; }
