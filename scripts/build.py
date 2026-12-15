@@ -79,7 +79,9 @@ def tools():
     with tarfile.open(TOOLS / "acorn.tgz") as archive:
         (TOOLS / "acorn.js").write_bytes(archive.extractfile("package/dist/acorn.js").read())
     with tarfile.open(TOOLS / "hermes-compiler.tgz") as archive:
-        (TOOLS / "hermesc").write_bytes(archive.extractfile("package/hermesc/linux64-bin/hermesc").read())
+        # The package ships one compiler per OS; the macOS one is a universal (arm64 + x86_64) binary.
+        host = "osx-bin" if sys.platform == "darwin" else "linux64-bin"
+        (TOOLS / "hermesc").write_bytes(archive.extractfile(f"package/hermesc/{host}/hermesc").read())
     (TOOLS / "hermesc").chmod(0o755)
     # Always extract the pinned compiler, not an arbitrary previously installed version.
     with zipfile.ZipFile(TOOLS / "kotlin24.zip") as compiler:
