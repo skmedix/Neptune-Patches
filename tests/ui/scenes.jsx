@@ -128,7 +128,7 @@ export function modules(store, me) {
     // UserProfileNote: the last card of a profile, under which Venus adds Reviews.
     [M.UserProfileNote]: { default: () => <D.TableRowGroup><D.TableRow label="Note" subLabel="Tap to add a note" icon={<D.TableRowIcon IconComponent={D.makeIcon("PaperPlusIcon")} />} arrow /></D.TableRowGroup> },
     // Discord's old Form parts and Card, which the Reviews card is built from.
-    [M.Form]: { FormRow, FormLabel: p => <D.Text variant="text-md/semibold" color="text-strong" style={p.style}>{p.text}</D.Text>,
+    [M.Form]: { FormRow, FormLabel: p => <D.Text variant="text-md/semibold" color="text-strong" numberOfLines={p.numberOfLines} style={p.style}>{p.text}</D.Text>,
       FormSubLabel: p => <D.Text variant="text-sm/medium" color="text-default" style={p.style}>{p.text}</D.Text> },
     [M.Card]: { Card: p => <RN.View style={{ gap: 8 }}>{p.title ? <D.Text variant="text-sm/semibold" color="text-muted">{p.title}</D.Text> : null}{p.children}</RN.View> },
     // A locked channel: Discord can't show it to you, but it sent its record (created, last message, last pin).
@@ -388,7 +388,10 @@ function FormRow(p) {
 const REVIEWS = q.get("reviews") === "0" ? [] : [
   { id: 1, type: 3, comment: "Spreading hate is not okay. Be respectful.", sender: { username: "ReviewDB", discordID: "0", badges: [] }, timestamp: now / 1000 },
   { id: 2, type: 0, comment: "Great teammate, always shows up for game night!", sender: { username: "sam_", discordID: allPeople[1].id, badges: [] }, timestamp: (now - 20 * DAY) / 1000 },
-  { id: 3, type: 0, comment: "Helped me set up my server. 10/10", sender: { username: "jordan", discordID: allPeople[2].id, badges: [] }, timestamp: (now - 90 * DAY) / 1000 } ];
+  { id: 3, type: 0, comment: "Helped me set up my server. 10/10", sender: { username: "jordan", discordID: allPeople[2].id, badges: [] }, timestamp: (now - 90 * DAY) / 1000 },
+  // ReviewDB names run up to 32 characters, and deleted accounts get long generated ones.
+  { id: 4, type: 0, comment: "Carried our raid night, again", sender: { username: "longest_name_on_the_whole_server", discordID: "4", badges: [] }, timestamp: (now - 400 * DAY) / 1000 },
+  { id: 5, type: 0, comment: "Friendly and quick to answer", sender: { username: "deleted_user_0a1b2c3d4e5f", discordID: "5", badges: [] }, timestamp: (now - 700 * DAY) / 1000 } ];
 const realFetch = window.fetch;
 window.fetch = (url, o) => /manti\.vendicated\.dev/.test(String(url)) ?
   Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(/admins/.test(url) ? [] : { success: true, reviews: REVIEWS }) }) : realFetch(url, o);

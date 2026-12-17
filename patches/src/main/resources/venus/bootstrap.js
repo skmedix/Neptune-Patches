@@ -10469,12 +10469,13 @@
         const review=props.review, ui=props.ui, styles=props.styles, sender=review.sender;
         const timestamp=review.type!==3 && Number.isFinite(review.timestamp) ? new Date(review.timestamp*1000).toLocaleDateString() : "";
         const badges=(Array.isArray(sender.badges) ? sender.badges.slice(0,8) : []).filter(badge => badge && reviewImage(badge.icon));
+        // A long name gives way first and ends in an ellipsis, so the badges and the date always stay on the card.
         const label=el(RN.View,{style:{flexDirection:"row",alignItems:"center"}},
-            el(ui.FormLabel,{text:String(sender.username || "Unknown"),style:styles.text}),
-            el(RN.View,{style:{flexDirection:"row",alignItems:"center"}},badges.map((badge,index) =>
+            el(ui.FormLabel,{text:String(sender.username || "Unknown"),numberOfLines:1,style:[styles.text,{flexShrink:1}]}),
+            el(RN.View,{style:{flexDirection:"row",alignItems:"center",flexShrink:0}},badges.map((badge,index) =>
                 el(RN.Pressable,{key:String(index),style:{marginLeft:4},onPress:() => reviewToast(ui,String(badge.name || ""))},
                     el(RN.Image,{source:{uri:badge.icon,width:16,height:16},style:{width:16,height:16}})))),
-            el(ui.FormLabel,{text:timestamp,style:[styles.muted,{marginLeft:5}]}));
+            el(ui.FormLabel,{text:timestamp,numberOfLines:1,style:[styles.muted,{marginLeft:5,flexShrink:0}]}));
         // ReviewDB's be-respectful note is a quiet line above the reviews, not a review of its own.
         if (review.type===3) return el(RN.Pressable,{onLongPress:() => reviewActions(review,props.owner,ui,props.refetch),
             style:{flexDirection:"row",alignItems:"center",gap:8,paddingHorizontal:8,paddingVertical:4}},
