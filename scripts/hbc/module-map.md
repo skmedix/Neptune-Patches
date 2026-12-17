@@ -199,6 +199,7 @@ them as `M.<name>`.
 | HashmarkIcon | 17821 | `design/components/Icon/native/redesign/generated/HashmarkIcon.tsx` | HashmarkIcon |  |
 | HeadphonesIcon | 13446 | `design/components/Icon/native/redesign/generated/HeadphonesIcon.tsx` | HeadphonesIcon | Keep Bluetooth audio clear in calls, Listen along |
 | HeadphonesSlashIcon | 9248 | `design/components/Icon/native/redesign/generated/HeadphonesSlashIcon.tsx` | HeadphonesSlashIcon | Fake deafen |
+| HexagonCampaignUtils | 5216 | `modules/hexagon_campaign/HexagonCampaignUtils.tsx` | isHexagonCampaignClientThemePreset | Unlock Nitro themes: campaign themes pick like the others |
 | HTTPUtils | 1287 | `../discord_common/js/packages/http-utils/HTTPUtils.tsx` | INVALID_FORM_BODY_ERROR_CODE, convertSkemaError, stringifyErrors, HTTP |  |
 | IconButton | 8041 | `design/components/Button/native/IconButton.native.tsx` | IconButton | Remove anything: Messages header search / new message |
 | ICYMIStore | 8912 | `modules/icymi/ICYMIStore.tsx` | ICYMIStore | Hidden channels keeps its real VIEW_CHANNEL answers |

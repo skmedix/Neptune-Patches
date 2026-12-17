@@ -237,6 +237,7 @@ MODULES = [
     ('CircleInformationIcon', 'design/components/Icon/native/redesign/generated/CircleInformationIcon.tsx', ['CircleInformationIcon'], ''),
     ('CircleXIcon', 'design/components/Icon/native/redesign/generated/CircleXIcon.tsx', ['CircleXIcon'], ''),
     ('ClientThemesBackgroundActionCreators', 'modules/client_themes/ClientThemesBackgroundActionCreators.tsx', ['updateBackgroundGradientPreset', 'resetPreviewClientTheme'], 'Unlock Nitro themes'),
+    ('HexagonCampaignUtils', 'modules/hexagon_campaign/HexagonCampaignUtils.tsx', ['isHexagonCampaignClientThemePreset'], 'Unlock Nitro themes: campaign themes pick like the others'),
     ('SaveClientTheme', 'actions/UserSettingsActionCreators.tsx', ['saveClientTheme'], 'Unlock Nitro themes: keep a picked gradient'),
     ('ClientThemesBackgroundStore', 'modules/client_themes/ClientThemesBackgroundStore.tsx', ['default'], 'Unlock Nitro themes'),
     ('Clipboard', None, ['Clipboard', 'Platform', 'addListener'], ''),

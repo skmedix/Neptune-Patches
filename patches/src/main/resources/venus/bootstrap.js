@@ -200,6 +200,7 @@
         HashmarkIcon: 17821,
         HeadphonesIcon: 13446,
         HeadphonesSlashIcon: 9248,
+        HexagonCampaignUtils: 5216,
         HTTPUtils: 1287,
         IconButton: 8041,
         ICYMIStore: 8912,
@@ -544,7 +545,7 @@
     if (features.userNotif) selectModules([M.Dispatcher, M.UserStore, M.ChannelStore, M.GuildStore, M.SelectedChannelStore, M.GuildMemberStore, M.RelationshipStore, M.PresenceStore, M.GuildSubscriptionsActionCreators, M.ForegroundServiceManager, M.GatewaySocketSingleton, M.PauseGatewaySocket]);
     if (features.accountSwitcher) selectModules([M.Dispatcher, M.UserStore, M.UserSettingsProtoActionCreators, M.TrackedHTTPUtils, M.Login, M.PushNotificationActionCreators, M.MultiAccountStore, M.MultiAccountConstants, M.isStaffFromRawUser, M.MultiAccountActionCreators, M.register, M.ManageAccountsModal, M.YouBarButtons]);
     if (features.appIcons) selectModules([M.UserStore, M.PremiumUtils, M.AppIconConstants, M.EmojiPermissions, M.UserSettingsAppIcons, M.AppIconRows, M.AppIconsCoachmark, M.AppIconPremiumManager]);
-    if (features.nitroThemes) selectModules([M.Dispatcher, M.UserStore, M.UserSettingsProtoActionCreators, M.PremiumUtils, M.ClientThemesBackgroundStore, M.EmojiPermissions, M.SettingsAppearanceThemePickerScreen, M.SaveClientTheme, M.ClientThemesBackgroundActionCreators]);
+    if (features.nitroThemes) selectModules([M.Dispatcher, M.UserStore, M.UserSettingsProtoActionCreators, M.PremiumUtils, M.ClientThemesBackgroundStore, M.EmojiPermissions, M.SettingsAppearanceThemePickerScreen, M.SaveClientTheme, M.ClientThemesBackgroundActionCreators, M.HexagonCampaignUtils]);
     if (features.customThemes) selectModules([M.SemanticColors, M.SemanticColorExperiments, M.RawColors, M.ThemeStore, M.ThemeContext, M.ThemeContextProvider, M.RootThemeContextProvider, M.ChatViewWrapper]);
     if (features.materialYou) selectModules([M.SemanticColors, M.SemanticColorExperiments, M.RawColors, M.ThemeStore, M.ThemeContext, M.ThemeContextProvider, M.RootThemeContextProvider]);
     if (features.iconPacks) selectModules([M.resolveAssetSource, M.AssetRegistry, M.RNImage, M.ThemeStore, M.BaseIconImage, M.ThemeContext, M.ThemeContextProvider, M.RootThemeContextProvider]);
@@ -11585,6 +11586,13 @@
             }
         } catch (_) {}
         return orig.apply(self, args);
+    }
+    // Gradients from a quest campaign (Hexagon) are also gated on enrolling in it: picking one sends an enroll request
+    // that fails without Nitro, then shows an error, and the background store hides one whose perk has expired for you.
+    // While the themes are unlocked for you, they are plain gradients like the others.
+    function nitroThemeCampaignPreset(orig, self, args) {
+        const me = currentUser();
+        return me && nitroThemeStrips(me) ? false : orig.apply(self, args);
     }
     // ClientThemesBackgroundStore saves its gradient only while unlocked, and unlocking (the recheck) emits no change, so
     // nothing saves it again: a cold start whose last save happened locked came up without the gradient. Once the
@@ -25072,6 +25080,7 @@
             case M.UserSettingsAppIcons: case M.AppIconRows: case M.AppIconsCoachmark: return features.appIcons ? hookComponent(exports, appIconsScreen) : exports;
             case M.ClientThemesBackgroundStore: return features.nitroThemes ? hookThemeBackgroundStore(exports) : exports;
             case M.SaveClientTheme: return features.nitroThemes ? hookExport(exports, "saveClientTheme", nitroThemeSave) : exports;
+            case M.HexagonCampaignUtils: return features.nitroThemes ? hookExport(exports, "isHexagonCampaignClientThemePreset", nitroThemeCampaignPreset) : exports;
             case M.UserSettingsProtoActionCreators: {
                 const creators = (features.nitroThemes || features.accountSwitcher) && exports && exports.PreloadedUserSettingsActionCreators;
                 if (creators && typeof creators.updateAsync === "function") hookExport(creators, "updateAsync", nitroThemeUpdateAsync);
