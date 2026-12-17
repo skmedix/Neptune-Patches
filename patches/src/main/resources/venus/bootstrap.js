@@ -347,6 +347,7 @@
         RootNavigationRef: 5365,
         RootThemeContextProvider: 14474,
         RowGenerator: 8348,
+        SaveClientTheme: 5578,
         SavedMessagesActions: 11517,
         SavedMessagesStore: 11514,
         ScheduledMessageEditContentModal: 10007,
@@ -542,7 +543,7 @@
     if (features.userNotif) selectModules([M.Dispatcher, M.UserStore, M.ChannelStore, M.GuildStore, M.SelectedChannelStore, M.GuildMemberStore, M.RelationshipStore, M.PresenceStore, M.GuildSubscriptionsActionCreators, M.ForegroundServiceManager, M.GatewaySocketSingleton, M.PauseGatewaySocket]);
     if (features.accountSwitcher) selectModules([M.Dispatcher, M.UserStore, M.UserSettingsProtoActionCreators, M.TrackedHTTPUtils, M.Login, M.PushNotificationActionCreators, M.MultiAccountStore, M.MultiAccountConstants, M.isStaffFromRawUser, M.MultiAccountActionCreators, M.register, M.ManageAccountsModal, M.YouBarButtons]);
     if (features.appIcons) selectModules([M.UserStore, M.PremiumUtils, M.AppIconConstants, M.EmojiPermissions, M.UserSettingsAppIcons, M.AppIconRows, M.AppIconsCoachmark, M.AppIconPremiumManager]);
-    if (features.nitroThemes) selectModules([M.Dispatcher, M.UserStore, M.UserSettingsProtoActionCreators, M.PremiumUtils, M.ClientThemesBackgroundStore, M.EmojiPermissions, M.SettingsAppearanceThemePickerScreen]);
+    if (features.nitroThemes) selectModules([M.Dispatcher, M.UserStore, M.UserSettingsProtoActionCreators, M.PremiumUtils, M.ClientThemesBackgroundStore, M.EmojiPermissions, M.SettingsAppearanceThemePickerScreen, M.SaveClientTheme, M.ClientThemesBackgroundActionCreators]);
     if (features.customThemes) selectModules([M.SemanticColors, M.SemanticColorExperiments, M.RawColors, M.ThemeStore, M.ThemeContext, M.ThemeContextProvider, M.RootThemeContextProvider, M.ChatViewWrapper]);
     if (features.materialYou) selectModules([M.SemanticColors, M.SemanticColorExperiments, M.RawColors, M.ThemeStore, M.ThemeContext, M.ThemeContextProvider, M.RootThemeContextProvider]);
     if (features.iconPacks) selectModules([M.resolveAssetSource, M.AssetRegistry, M.RNImage, M.ThemeStore, M.BaseIconImage, M.ThemeContext, M.ThemeContextProvider, M.RootThemeContextProvider]);
@@ -11542,11 +11543,35 @@
         };
         return orig.apply(self, next);
     }
+    // saveClientTheme only goes through updateAsync while appearance syncs across clients (shouldSync("appearance")), so
+    // with that off a picked gradient never reached nitroThemeUpdateAsync and was lost on the next cold start. The pick is
+    // kept here as well. Its theme is a name ("dark"), not the proto's number, so the kept theme stays as it was.
+    function nitroThemeSave(orig, self, args) {
+        const me = currentUser(), pick = args[0];
+        try {
+            if (me && nitroThemeStrips(me) && pick && typeof pick === "object" && "backgroundGradientPresetId" in pick) {
+                const preset = typeof pick.backgroundGradientPresetId === "number" ? pick.backgroundGradientPresetId : null, saved = nitroThemeEntry(me.id);
+                nitroThemeSet(me.id, preset == null && !nitroThemeSharing() ? null : {preset, theme:saved ? saved.theme : null});
+            }
+        } catch (_) {}
+        return orig.apply(self, args);
+    }
+    // ClientThemesBackgroundStore saves its gradient only while unlocked, and unlocking (the recheck) emits no change, so
+    // nothing saves it again: a cold start whose last save happened locked came up without the gradient. Once the
+    // settings are read and the store is unlocked, a kept gradient it's missing goes back through Discord's own action,
+    // which also saves it.
+    function nitroThemeRestoreGradient(me) {
+        const entry = enabled("nitroThemes") && nitroThemeStrips(me) ? nitroThemeEntry(me.id) : null;
+        if (!entry || entry.preset == null) return;
+        const store = inspectedExport(M.ClientThemesBackgroundStore, "default"), update = inspectedExport(M.ClientThemesBackgroundActionCreators, "updateBackgroundGradientPreset");
+        if (store && store.gradientPreset == null && typeof update === "function") update(entry.preset);
+    }
     // Shows the kept look again without asking Discord: a local partial settings update that the interceptor fills in.
     // Used when the settings file finishes loading after Discord already applied the server's copy.
     function nitroThemeReapply() {
         const me = currentUser();
         if (!nitroTheme.attached || !me || !nitroThemeKeeps(me) || !nitroThemeEntry(me.id)) return;
+        try { nitroThemeRestoreGradient(me); } catch (_) {}
         try {
             const creators = inspectedExport(M.UserSettingsProtoActionCreators, "PreloadedUserSettingsActionCreators");
             const current = creators && typeof creators.getCurrentValue === "function" ? creators.getCurrentValue() : null;
@@ -25010,6 +25035,7 @@
             case M.AppIconPremiumManager: return features.appIcons ? hookAppIconPremiumManager(exports) : exports;
             case M.UserSettingsAppIcons: case M.AppIconRows: case M.AppIconsCoachmark: return features.appIcons ? hookComponent(exports, appIconsScreen) : exports;
             case M.ClientThemesBackgroundStore: return features.nitroThemes ? hookThemeBackgroundStore(exports) : exports;
+            case M.SaveClientTheme: return features.nitroThemes ? hookExport(exports, "saveClientTheme", nitroThemeSave) : exports;
             case M.UserSettingsProtoActionCreators: {
                 const creators = (features.nitroThemes || features.accountSwitcher) && exports && exports.PreloadedUserSettingsActionCreators;
                 if (creators && typeof creators.updateAsync === "function") hookExport(creators, "updateAsync", nitroThemeUpdateAsync);

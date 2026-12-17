@@ -346,6 +346,7 @@ them as `M.<name>`.
 | RootNavigationRef | 5365 | `modules/main_tabs_v2/RootNavigationRef.native.tsx` | getRootNavigationRef |  |
 | RootThemeContextProvider | 14474 | `design/components/ThemeContextProvider/native/RootThemeContextProvider.native.tsx` | RootThemeContextProvider, DisableCustomTheme | Custom themes re-keys its memoized context |
 | RowGenerator | 8348 | `modules/messages/native/renderer/RowGenerator.tsx` | default |  |
+| SaveClientTheme | 5578 | `actions/UserSettingsActionCreators.tsx` | saveClientTheme | Unlock Nitro themes: keep a picked gradient |
 | SavedMessagesActions | 11517 | `modules/saved_messages/SavedMessagesActions.tsx` | upsertSavedMessage, deleteSavedMessage, fetchAndUpdateSavedMessages, fetchBookmarks | Local bookmarks |
 | SavedMessagesStore | 11514 | `modules/saved_messages/SavedMessagesStore.tsx` | default, getComparator | Local bookmarks |
 | ScheduledMessageEditContentModal | 10007 | `modules/scheduled_messages/native/ScheduledMessageEditContentModal.tsx` | default | Send long messages keeps the real limit |
