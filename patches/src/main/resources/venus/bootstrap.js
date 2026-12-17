@@ -23592,7 +23592,7 @@
     // at the top-right of the text area flips the shared value, then re-runs the animation once from JS so the bar moves
     // right away instead of at the next keystroke. Nothing else about the bar is touched: sending, drafts and the native
     // text field work as before, and if a worklet isn't where Venus expects, the bar is simply left alone.
-    const expandBar = {expanded:false, multiline:false, pill:false, content:0, shared:null, worklets:null, live:null, subscribed:false,
+    const expandBar = {expanded:false, multiline:false, pill:false, content:0, oneLine:0, shared:null, worklets:null, live:null, subscribed:false,
         reserve:0, context:0, box:null, chatNodes:new Map(), stickyNodes:new Map(), fitted:new Map(), fitTimer:undefined};
     // A first guess at the room kept free above the open bar (the status bar and the channel header), used until the bar has
     // been measured in this chat. Threads and forum posts draw a second bar under the channel name, so they guess higher.
@@ -23800,14 +23800,17 @@
         if (next) expandBarRefitSoon();
         notify("expandBar");
     }
-    // The button shows once the text has grown past one line (like the bar does), and while it is expanded.
+    // The button shows once the text has grown past one line (like the bar does), and while it is expanded. One line is the
+    // smallest height the field has reported: with a bigger font, or no textFieldMinHeight, it is taller than the fixed
+    // guess, which put the button on one-line messages, over the send button (#201).
     function expandBarContent(event) {
         const height = event && event.nativeEvent && event.nativeEvent.height;
-        if (typeof height !== "number") return;
+        if (typeof height !== "number" || !(height > 0)) return;
         const before = expandBar.content;
         expandBar.content = height;
+        if (!(expandBar.oneLine > 0) || height < expandBar.oneLine) expandBar.oneLine = height;
         const live = expandBar.live, min = live && live.textFieldMinHeight && typeof live.textFieldMinHeight.get === "function" ? live.textFieldMinHeight.get() : 0;
-        const multiline = height > (min > 0 ? min + 6 : 56);
+        const multiline = height > Math.max(min > 0 ? min + 6 : 56, expandBar.oneLine + 8);
         if (multiline !== expandBar.multiline || expandBar.expanded && height !== before) { expandBar.multiline = multiline; notify("expandBar"); }
     }
     const EXPAND_BAR_GUTTER = 40;
