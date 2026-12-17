@@ -119,8 +119,11 @@ Selected by default in Morphe; nothing to turn on. Patch again to change them.
 
 ## For developers
 
+Needs Java 17 or newer, Node.js and Python 3; Gradle downloads every other tool, pinned by checksum.
+
 ```bash
-python3 scripts/build.py    # builds and tests patches/build/libs/*.mpp
+./gradlew build             # builds and tests patches/build/libs/*.mpp
+./gradlew patchApk          # patches the newest apks/*.apkm with every patch (-Papk=<path> for another)
 ```
 
 ## License
