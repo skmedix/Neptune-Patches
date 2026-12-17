@@ -58,7 +58,11 @@ function build() {
     // On Android, an image uri that's a bare name (no scheme, no extension) is a drawable from the APK, e.g. Nitro links'
     // sample "modules_guilds_bar_native_images_wumpus_wave". Serve those from the icons tests/ui/setup.sh extracted.
     if (/^\/[a-z0-9_]+$/.test(want)) file = path.join(UI, "icons", want.slice(1) + ".png");
-    fs.readFile(file, (e, data) => { if (e) { res.writeHead(404); res.end(); return; } res.writeHead(200, { "Content-Type": types[path.extname(file)] || "application/octet-stream" }); res.end(data); });
+    // Only synchronous fs calls here and for screenshots: on WSL's /mnt/c, libuv's io_uring reads and writes at the file
+    // position never move it, so anything past the first 512 KiB chunk repeats or overwrites the start of the file.
+    let data;
+    try { data = fs.readFileSync(file); } catch (_) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { "Content-Type": types[path.extname(file)] || "application/octet-stream" }); res.end(data);
   }).listen(0);
   fs.mkdirSync(path.join(UI, "shots"), { recursive: true });
   const browser = await chromium.launch({ args: ["--no-sandbox"] });
@@ -82,7 +86,7 @@ function build() {
     await page.setViewportSize({ width, height: Math.min(Math.max(height, 200), 8000) });
     await page.waitForTimeout(100);
     const out = path.join(UI, "shots", name + ".png");
-    await page.screenshot({ path: out, fullPage: true });
+    fs.writeFileSync(out, await page.screenshot({ fullPage: true }));
     // MONET=1 also saves the native color tables Material You sent, next to the screenshot.
     if (process.env.MONET) fs.writeFileSync(out.replace(/\.png$/, ".monet.json"), JSON.stringify(await page.evaluate(() => window.__monet || [])));
     console.log(path.relative(ROOT, out) + (logs.length ? "\n  " + [...new Set(logs)].slice(0, 8).join("\n  ") : ""));
