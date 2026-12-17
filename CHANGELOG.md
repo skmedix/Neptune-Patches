@@ -1,3 +1,10 @@
+## 1.22.3 (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* **Discord - Unlock Nitro themes:** Fixed campaign themes like Vice City failing to apply with an error without Nitro
+* **Discord - Unlock app icons:** Fixed expired limited-time and campaign app icons missing, or failing with an error when picked
+
 ## 1.22.2 (2026-12-17)
 
 ### 🐛 Bug Fixes
