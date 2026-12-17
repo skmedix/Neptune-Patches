@@ -200,6 +200,8 @@
         HashmarkIcon: 17821,
         HeadphonesIcon: 13446,
         HeadphonesSlashIcon: 9248,
+        HexagonCampaignConstants: 5213,
+        HexagonCampaignPerkAvailability: 5218,
         HexagonCampaignUtils: 5216,
         HTTPUtils: 1287,
         IconButton: 8041,
@@ -544,8 +546,8 @@
     if (features.translate) selectModules([M.Dispatcher, M.UserStore, M.MessageStore, M.RowGenerator, M.LongPressMessageActionSheet, M.ChatViewWrapper]);
     if (features.userNotif) selectModules([M.Dispatcher, M.UserStore, M.ChannelStore, M.GuildStore, M.SelectedChannelStore, M.GuildMemberStore, M.RelationshipStore, M.PresenceStore, M.GuildSubscriptionsActionCreators, M.ForegroundServiceManager, M.GatewaySocketSingleton, M.PauseGatewaySocket]);
     if (features.accountSwitcher) selectModules([M.Dispatcher, M.UserStore, M.UserSettingsProtoActionCreators, M.TrackedHTTPUtils, M.Login, M.PushNotificationActionCreators, M.MultiAccountStore, M.MultiAccountConstants, M.isStaffFromRawUser, M.MultiAccountActionCreators, M.register, M.ManageAccountsModal, M.YouBarButtons]);
-    if (features.appIcons) selectModules([M.UserStore, M.PremiumUtils, M.AppIconConstants, M.EmojiPermissions, M.UserSettingsAppIcons, M.AppIconRows, M.AppIconsCoachmark, M.AppIconPremiumManager]);
-    if (features.nitroThemes) selectModules([M.Dispatcher, M.UserStore, M.UserSettingsProtoActionCreators, M.PremiumUtils, M.ClientThemesBackgroundStore, M.EmojiPermissions, M.SettingsAppearanceThemePickerScreen, M.SaveClientTheme, M.ClientThemesBackgroundActionCreators, M.HexagonCampaignUtils]);
+    if (features.appIcons) selectModules([M.UserStore, M.PremiumUtils, M.AppIconConstants, M.EmojiPermissions, M.UserSettingsAppIcons, M.AppIconRows, M.AppIconsCoachmark, M.AppIconPremiumManager, M.HexagonCampaignUtils, M.HexagonCampaignPerkAvailability, M.HexagonCampaignConstants]);
+    if (features.nitroThemes) selectModules([M.Dispatcher, M.UserStore, M.UserSettingsProtoActionCreators, M.PremiumUtils, M.ClientThemesBackgroundStore, M.EmojiPermissions, M.SettingsAppearanceThemePickerScreen, M.SaveClientTheme, M.ClientThemesBackgroundActionCreators, M.HexagonCampaignUtils, M.HexagonCampaignPerkAvailability, M.HexagonCampaignConstants]);
     if (features.customThemes) selectModules([M.SemanticColors, M.SemanticColorExperiments, M.RawColors, M.ThemeStore, M.ThemeContext, M.ThemeContextProvider, M.RootThemeContextProvider, M.ChatViewWrapper]);
     if (features.materialYou) selectModules([M.SemanticColors, M.SemanticColorExperiments, M.RawColors, M.ThemeStore, M.ThemeContext, M.ThemeContextProvider, M.RootThemeContextProvider]);
     if (features.iconPacks) selectModules([M.resolveAssetSource, M.AssetRegistry, M.RNImage, M.ThemeStore, M.BaseIconImage, M.ThemeContext, M.ThemeContextProvider, M.RootThemeContextProvider]);
@@ -11320,18 +11322,26 @@
     // icons with Nitro" upsell button and "Nitro" section heading on the App Icon screen (17581 / 17582).
     const appIconCache = new WeakMap();
     function appIconObject(icon) {
-        if (!enabled("appIcons") || !icon || typeof icon !== "object" || !icon.isPremium) return icon;
+        if (!enabled("appIcons") || !icon || typeof icon !== "object" || !icon.isPremium && !icon.isHidden) return icon;
         let cached = appIconCache.get(icon);
-        if (!cached) appIconCache.set(icon, cached = Object.assign({}, icon, {isPremium:false}));
+        if (!cached) appIconCache.set(icon, cached = Object.assign({}, icon, {isPremium:false, isHidden:false}));
         return cached;
     }
+    // Discord drops a limited-time icon from every list once its expiresAt has passed, comparing with Date.now() inside the
+    // module, so while the icons are unlocked the lists are built as if no time had passed and every icon stays pickable.
+    function appIconsAnyTime(orig, self, args) {
+        if (!enabled("appIcons")) return orig.apply(self, args);
+        const now = Date.now;
+        Date.now = () => 0;
+        try { return orig.apply(self, args); } finally { Date.now = now; }
+    }
     function appIconsList(orig, self, args) {
-        const list = orig.apply(self, args);
+        const list = appIconsAnyTime(orig, self, args);
         return enabled("appIcons") && Array.isArray(list) ? list.map(appIconObject) : list;
     }
     function hookAppIconConstants(exports) {
         if (!exports) return exports;
-        exports = hookExport(exports, "getIconById", (orig, self, args) => appIconObject(orig.apply(self, args)));
+        exports = hookExport(exports, "getIconById", (orig, self, args) => appIconObject(appIconsAnyTime(orig, self, args)));
         exports = hookExport(exports, "getIcons", appIconsList);
         exports = hookExport(exports, "getOfficialAlternateIcons", appIconsList);
         return hookExport(exports, "getLimitedAlternateIcons", appIconsList);
@@ -11593,6 +11603,15 @@
     function nitroThemeCampaignPreset(orig, self, args) {
         const me = currentUser();
         return me && nitroThemeStrips(me) ? false : orig.apply(self, args);
+    }
+    // The campaign's app icon goes the same way: picking it enrolls first, and it's left out of the list while the campaign
+    // hides it from you. With app icons unlocked it's listed and picked like any other icon.
+    function appIconCampaignIcon(orig, self, args) { return enabled("appIcons") ? false : orig.apply(self, args); }
+    function campaignPerkAvailability(orig, self, args) {
+        const C = inspectedExport(M.HexagonCampaignConstants, "HexagonCampaignPerk") || {}, selectable = inspectedExport(M.HexagonCampaignConstants, "HexagonCampaignPerkAvailability");
+        const perk = args[0], me = currentUser();
+        const open = perk != null && (perk === C.APP_ICON && enabled("appIcons") || perk === C.CLIENT_THEME && me && nitroThemeStrips(me));
+        return open && selectable && selectable.SELECTABLE != null ? selectable.SELECTABLE : orig.apply(self, args);
     }
     // ClientThemesBackgroundStore saves its gradient only while unlocked, and unlocking (the recheck) emits no change, so
     // nothing saves it again: a cold start whose last save happened locked came up without the gradient. Once the
@@ -25080,7 +25099,11 @@
             case M.UserSettingsAppIcons: case M.AppIconRows: case M.AppIconsCoachmark: return features.appIcons ? hookComponent(exports, appIconsScreen) : exports;
             case M.ClientThemesBackgroundStore: return features.nitroThemes ? hookThemeBackgroundStore(exports) : exports;
             case M.SaveClientTheme: return features.nitroThemes ? hookExport(exports, "saveClientTheme", nitroThemeSave) : exports;
-            case M.HexagonCampaignUtils: return features.nitroThemes ? hookExport(exports, "isHexagonCampaignClientThemePreset", nitroThemeCampaignPreset) : exports;
+            case M.HexagonCampaignUtils:
+                if (features.nitroThemes) exports = hookExport(exports, "isHexagonCampaignClientThemePreset", nitroThemeCampaignPreset);
+                return features.appIcons ? hookExport(exports, "isHexagonCampaignAppIcon", appIconCampaignIcon) : exports;
+            case M.HexagonCampaignPerkAvailability:
+                return features.nitroThemes || features.appIcons ? hookExport(exports, "getHexagonCampaignPerkAvailabilityForCurrentUser", campaignPerkAvailability) : exports;
             case M.UserSettingsProtoActionCreators: {
                 const creators = (features.nitroThemes || features.accountSwitcher) && exports && exports.PreloadedUserSettingsActionCreators;
                 if (creators && typeof creators.updateAsync === "function") hookExport(creators, "updateAsync", nitroThemeUpdateAsync);
