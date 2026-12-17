@@ -1,14 +1,12 @@
-## 1.22.1-dev.2 (2026-12-17)
-
-### 🐛 Bug Fixes
-
-* **Discord - User and server reviews:** Fixed long names pushing the review date off the side of the card
-
-## 1.22.1-dev.1 (2026-12-17)
+## 1.22.1 (2026-12-17)
 
 ### 🚀 Updated App Support
 
 * **Discord:** Add support for `358.15 - Stable`
+
+### 🐛 Bug Fixes
+
+* **Discord - User and server reviews:** Fixed long names pushing the review date off the side of the card
 
 ### 🔧 Improvements
 
