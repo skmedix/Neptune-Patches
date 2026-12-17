@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-17T20:47:28",
+  "created_at": "2026-12-17T21:03:15",
   "description": "### \ud83d\udc1b Bug Fixes\n\n* **Discord - Fast delete channels:** Fixed holding a channel crashing Discord ([#172](https://github.com/VenusIsJaded/Venus-Patches/issues/172))\n* **Discord - Compress big files:** Fixed videos that already fit being compressed again and announced as made smaller ([#174](https://github.com/VenusIsJaded/Venus-Patches/issues/174))\n* **Discord - Icon packs:** Fixed an icon that fails to download, or loads with no connection, crashing Discord ([#194](https://github.com/VenusIsJaded/Venus-Patches/issues/194), [#203](https://github.com/VenusIsJaded/Venus-Patches/issues/203))\n* **Discord - Unlock Nitro themes:** Fixed a picked gradient theme turning off after Discord fully restarts ([#181](https://github.com/VenusIsJaded/Venus-Patches/issues/181))\n* **Discord - Show device indicators:** Fixed avatars keeping a phone-shaped notch around the plain dot when the phone badge is hidden ([#182](https://github.com/VenusIsJaded/Venus-Patches/issues/182))\n* **Discord - Expand the message bar:** Fixed the expand button showing on one-line messages, right over the send button ([#201](https://github.com/VenusIsJaded/Venus-Patches/issues/201))\n* **Discord - Keep media playing:** Fixed audio files being titled Voice message in the media notification ([#145](https://github.com/VenusIsJaded/Venus-Patches/issues/145))\n* **Discord - Keep deleted messages:** Fixed kept messages losing their embeds' titles, text, fields and icons after a restart ([#145](https://github.com/VenusIsJaded/Venus-Patches/issues/145))\n* **Discord - Local bookmarks:** Fixed bookmarked messages showing their embeds without titles, text, fields and icons\n",
-  "download_url": "https://github.com/skmedix/Neptune-Patches/releases/download/v1.22.2-dev.1/patches-1.22.2-dev.1.mpp",
-  "page_url": "https://github.com/skmedix/Neptune-Patches/releases/tag/v1.22.2-dev.1",
+  "download_url": "https://github.com/skmedix/Neptune-Patches/releases/download/v1.22.2/patches-1.22.2.mpp",
+  "page_url": "https://github.com/skmedix/Neptune-Patches/releases/tag/v1.22.2",
   "signature_download_url": "",
-  "version": "1.22.2-dev.1"
+  "version": "1.22.2"
 }
