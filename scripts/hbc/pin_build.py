@@ -223,6 +223,7 @@ MODULES = [
     ('ChatInputSendButton', 'modules/chat_input/native/accessories/ChatInputSendButton.tsx', ['default'], 'Remove anything: canSendVoiceMessage'),
     ('ChatMarkUnreadIcon', 'design/components/Icon/native/redesign/generated/ChatMarkUnreadIcon.tsx', ['ChatMarkUnreadIcon'], 'Remove anything: Mark Unread'),
     ('ChatPickerPressable', None, ['Pressable', 'android_disableSound'], ''),
+    ('ChatCheckIcon', 'design/components/Icon/native/redesign/generated/ChatCheckIcon.tsx', ['ChatCheckIcon'], ''),
     ('ChatPlusIcon', 'design/components/Icon/native/redesign/generated/ChatPlusIcon.tsx', ['ChatPlusIcon'], ''),
     ('ChatShieldIcon', 'design/components/Icon/native/redesign/generated/ChatShieldIcon.tsx', ['ChatShieldIcon'], 'Hide blocked or ignored messages'),
     ('ChatSmileIcon', 'design/components/Icon/native/redesign/generated/ChatSmileIcon.tsx', ['ChatSmileIcon'], ''),
@@ -428,6 +429,7 @@ MODULES = [
     ('PencilSparkleIcon', 'design/components/Icon/native/redesign/generated/PencilSparkleIcon.tsx', ['PencilSparkleIcon'], 'Local edit'),
     ('PendingReplyActionCreators', 'modules/replies/PendingReplyActionCreators.tsx', ['createPendingReply', 'createShallowPendingReply'], 'Reply without pinging'),
     ('PermissionStore', 'stores/PermissionStore.tsx', ['default'], ''),
+    ('PhoneHangUpIcon', 'design/components/Icon/native/redesign/generated/PhoneHangUpIcon.tsx', ['PhoneHangUpIcon'], ''),
     ('PhoneCallIcon', 'design/components/Icon/native/redesign/generated/PhoneCallIcon.tsx', ['PhoneCallIcon'], ''),
     ('PhoneIcon', 'design/components/Icon/native/redesign/generated/PhoneIcon.tsx', ['PhoneIcon'], 'Voice channel options'),
     ('PinIcon', 'design/components/Icon/native/redesign/generated/PinIcon.tsx', ['PinIcon'], 'Icon packs preview'),
@@ -623,6 +625,7 @@ MODULES = [
     ('useSharedMessageEmojiStyles', 'modules/messages/native/emoji/useSharedMessageEmojiStyles.tsx', ['useSharedMessageEmojiStyles'], "Use your phone's emojis: emoji sheet"),
     ('useStackNavigation', 'design/components/Navigator/native/useNavigation.native.tsx', ['useNavigation', 'useNativeStackNavigation', 'useStackNavigation'], ''),
     ('useWindowSizeClassifier', 'modules/screen/native/useWindowSizeClassifier.tsx', ['default', 'getWindowSizeClassifier', 'WindowSizeClassifier'], 'Full-screen chat in landscape'),
+    ('VideoDenyIcon', 'design/components/Icon/native/redesign/generated/VideoDenyIcon.tsx', ['VideoDenyIcon'], ''),
     ('VideoIcon', 'design/components/Icon/native/redesign/generated/VideoIcon.tsx', ['VideoIcon'], ''),
     ('VideoUploadUtils', 'modules/media_uploads/native/VideoUploadUtils.tsx', ['calculateOptimalBitrate', 'calculateTargetDimensions', 'canSkipVideoTranscode'], 'Compress big files: video bitrate and size'),
     ('VoiceChannelMembers', 'modules/voice_panel/native/shared/FormComponents.tsx', ['VoicePanelFormSection', 'MemberRowItem'], ''),
@@ -779,6 +782,8 @@ def pin(path, write):
     ids, problems = module_ids(B, previous)
     used = set(USED.findall(js))
     unknown = sorted(used - {m[0] for m in MODULES})
+    raw = sorted(set(re.findall(r'[\[(,]\s*(\d{2,5}),\s*"([A-Z]\w*Icon)"', js)))
+    if raw: problems.append("bootstrap.js names an icon's module by number: " + ", ".join(f"{n} ({i})" for n, i in raw) + "; use M.<name>")
     if unknown: problems.append(f"bootstrap.js uses names MODULES doesn't have: {', '.join(unknown)}")
     for preview in PREVIEW:
         with open(preview, encoding='utf-8') as f: used |= set(USED.findall(f.read()))

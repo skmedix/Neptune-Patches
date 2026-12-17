@@ -74,6 +74,7 @@
         ChannelNameUtils: 5806,
         ChannelStore: 5037,
         ChatBeginningRow: 13382,
+        ChatCheckIcon: 16817,
         ChatIcon: 6741,
         ChatInput: 12871,
         ChatInputActionButtonApps: 13121,
@@ -291,6 +292,7 @@
         PendingReplyActionCreators: 11984,
         PermissionStore: 5120,
         PhoneCallIcon: 9041,
+        PhoneHangUpIcon: 9043,
         PhoneIcon: 12503,
         PinIcon: 10805,
         PlayIcon: 7904,
@@ -485,6 +487,7 @@
         useSharedMessageEmojiStyles: 11068,
         useStackNavigation: 1505,
         useWindowSizeClassifier: 5368,
+        VideoDenyIcon: 14645,
         VideoIcon: 10869,
         VideoUploadUtils: 6552,
         VoiceChannelMembers: 9242,
@@ -11625,7 +11628,7 @@
         ["profile.connections", "profile", M.PuzzlePieceIcon, "PuzzlePieceIcon"], ["profile.note", "profile", M.PaperIcon, "PaperIcon"],
         ["server.search", "server", M.MagnifyingGlassIcon, "MagnifyingGlassIcon"], ["server.invite", "server", M.UserPlusIcon, "UserPlusIcon"], ["server.events", "server", M.CalendarIcon, "CalendarIcon"],
         ["guild.community", "guild", M.GlobeEarthIcon, "GlobeEarthIcon"], ["guild.boost", "guild", M.BoostGemIcon, "BoostGemIcon"], ["guild.invite", "guild", M.UserPlusIcon, "UserPlusIcon"],
-        ["guild.notifications", "guild", M.BellIcon, "BellIcon"], ["guild.markRead", "guild", 15933, "ChatCheckIcon"], ["guild.channelsRoles", "guild", M.ListBulletsIcon, "ListBulletsIcon"],
+        ["guild.notifications", "guild", M.BellIcon, "BellIcon"], ["guild.markRead", "guild", M.ChatCheckIcon, "ChatCheckIcon"], ["guild.channelsRoles", "guild", M.ListBulletsIcon, "ListBulletsIcon"],
         ["guild.serverProfile", "guild", M.PencilIcon, "PencilIcon"], ["guild.showAll", "guild", M.EyeIcon, "EyeIcon"], ["guild.hideMuted", "guild", M.EyeSlashIcon, "EyeSlashIcon"],
         ["guild.dms", "guild", M.EnvelopeIcon, "EnvelopeIcon"], ["guild.requests", "guild", M.ChatIcon, "ChatIcon"], ["guild.report", "guild", M.FlagIcon, "FlagIcon"],
         ["guild.leave", "guild", M.DoorExitIcon, "DoorExitIcon"], ["guild.emoji", "guild", M.ReactionIcon, "ReactionIcon"],
@@ -12091,8 +12094,8 @@
     function dmIconSpots() {
         if (hideDmIcons && hideDmIcons.size >= 7) return hideDmIcons;
         const map = new Map();
-        [[M.PhoneCallIcon, "PhoneCallIcon", "dm.call"], [9623, "PhoneHangUpIcon", "dm.call"], [M.VoiceNormalIcon, "VoiceNormalIcon", "dm.call"], [M.VideoIcon, "VideoIcon", "dm.video"],
-            [13804, "VideoDenyIcon", "dm.video"], [M.MagnifyingGlassIcon, "MagnifyingGlassIcon", "dm.search"], [M.SettingsIcon, "SettingsIcon", "dm.options"]].forEach(([id, name, key]) => { const Icon = inspectedExport(id, name); if (Icon) map.set(Icon, key); });
+        [[M.PhoneCallIcon, "PhoneCallIcon", "dm.call"], [M.PhoneHangUpIcon, "PhoneHangUpIcon", "dm.call"], [M.VoiceNormalIcon, "VoiceNormalIcon", "dm.call"], [M.VideoIcon, "VideoIcon", "dm.video"],
+            [M.VideoDenyIcon, "VideoDenyIcon", "dm.video"], [M.MagnifyingGlassIcon, "MagnifyingGlassIcon", "dm.search"], [M.SettingsIcon, "SettingsIcon", "dm.options"]].forEach(([id, name, key]) => { const Icon = inspectedExport(id, name); if (Icon) map.set(Icon, key); });
         return hideDmIcons = map;
     }
     function iconSpot(node, depth, icons) {

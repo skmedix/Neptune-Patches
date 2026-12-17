@@ -12,7 +12,7 @@
 //   scene=readAllHold  Read all held: the one-time choices sheet
 //   scene=reviews      Alex's profile with Venus's Reviews card under the note (reviews=0: none yet; signed in: set={"reviewAuth":{"token":"x","account":"123456789012345678"}})
 //   scene=hiddenChannel  a locked channel (staff-only) tapped: Venus's details dialog in Discord's alert
-//   scene=settings     Discord's main Settings screen, with the Venus section where Venus puts it
+//   scene=settings     Discord's main Settings screen, with the Venus section where Venus puts it and Discord's Phoenix row
 //   scene=youBar       the profile bar at the bottom: Discord's bell, then Venus's Switch accounts and settings buttons
 //   scene=translateBar a chat in Spanish with the Translate pill at the top (translateMode manual)
 //   scene=bulkDelete   Bulk delete messages: Select Messages tapped in your message's hold menu, so the chat shows the
@@ -535,7 +535,7 @@ const DISCORD_SECTIONS = [["Account Settings", [["PREMIUM", "Get Nitro", "NitroW
     ["PREMIUM_GUILD_BOOSTING", "Server Boost", "BoostGemIcon"], ["PREMIUM_GIFTING", "Gift Inventory", "GiftIcon"]]],
   ["App Settings", [["VOICE", "Voice", "MicrophoneIcon"], ["APPEARANCE", "Appearance", "PaintPaletteIcon"], ["ACCESSIBILITY", "Accessibility", "AccessibilityIcon"],
     ["LANGUAGE", "Language", "LanguageIcon"], ["CHAT", "Chat", "ImageTextIcon"], ["WEB_BROWSER", "Web Browser", "GlobeEarthIcon"],
-    ["NOTIFICATIONS", "Notifications", "BellIcon"], ["ADVANCED", "Advanced", "SettingsIcon"]]],
+    ["NOTIFICATIONS", "Notifications", "BellIcon"], ["ADVANCED", "Advanced", "SettingsIcon"], ["PHOENIX", "Phoenix", "FireIcon"]]],
   ["Support", [["SUPPORT", "Support", "CircleQuestionIcon"], ["UPLOAD_DEBUG_LOGS", "Upload debug logs to Discord Support", "CircleInformationIcon"],
     ["ACKNOWLEDGEMENTS", "Acknowledgements", "CircleInformationIcon"]]],
   ["What's New", [["CHANGE_LOG", "What's New", "CircleInformationIcon"]]],

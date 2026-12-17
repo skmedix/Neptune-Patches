@@ -73,6 +73,7 @@ them as `M.<name>`.
 | ChannelNameUtils | 5806 | `modules/channel/useChannelName.tsx` | default, computeDefaultGroupDmNameFromUserIds, computeDefaultGroupDmName |  |
 | ChannelStore | 5037 | `stores/ChannelStore.tsx` | Basic, Full, default |  |
 | ChatBeginningRow | 13382 | `components_native/chat/ChatBeginningRow.tsx` | default | Remove anything: bot DM Mute / Deauthorize / Report Spam |
+| ChatCheckIcon | 16817 | `design/components/Icon/native/redesign/generated/ChatCheckIcon.tsx` | ChatCheckIcon |  |
 | ChatIcon | 6741 | `design/components/Icon/native/redesign/generated/ChatIcon.tsx` | ChatIcon |  |
 | ChatInput | 12871 | `modules/chat_input/native/ChatInput.tsx` | displayName, default | Expand the message bar: the button sits on the bar |
 | ChatInputActionButtonApps | 13121 | `modules/chat_input/native/action_buttons/ChatInputActionButtonApps.tsx` | default | Remove anything: Apps button |
@@ -290,6 +291,7 @@ them as `M.<name>`.
 | PendingReplyActionCreators | 11984 | `modules/replies/PendingReplyActionCreators.tsx` | createPendingReply, createShallowPendingReply | Reply without pinging |
 | PermissionStore | 5120 | `stores/PermissionStore.tsx` | default |  |
 | PhoneCallIcon | 9041 | `design/components/Icon/native/redesign/generated/PhoneCallIcon.tsx` | PhoneCallIcon |  |
+| PhoneHangUpIcon | 9043 | `design/components/Icon/native/redesign/generated/PhoneHangUpIcon.tsx` | PhoneHangUpIcon |  |
 | PhoneIcon | 12503 | `design/components/Icon/native/redesign/generated/PhoneIcon.tsx` | PhoneIcon | Voice channel options |
 | PinIcon | 10805 | `design/components/Icon/native/redesign/generated/PinIcon.tsx` | PinIcon | Icon packs preview |
 | PlayIcon | 7904 | `design/components/Icon/native/redesign/generated/PlayIcon.tsx` | PlayIcon | preview Watch button |
@@ -484,6 +486,7 @@ them as `M.<name>`.
 | useSharedMessageEmojiStyles | 11068 | `modules/messages/native/emoji/useSharedMessageEmojiStyles.tsx` | useSharedMessageEmojiStyles | Use your phone's emojis: emoji sheet |
 | useStackNavigation | 1505 | `design/components/Navigator/native/useNavigation.native.tsx` | useNavigation, useNativeStackNavigation, useStackNavigation |  |
 | useWindowSizeClassifier | 5368 | `modules/screen/native/useWindowSizeClassifier.tsx` | default, getWindowSizeClassifier, WindowSizeClassifier | Full-screen chat in landscape |
+| VideoDenyIcon | 14645 | `design/components/Icon/native/redesign/generated/VideoDenyIcon.tsx` | VideoDenyIcon |  |
 | VideoIcon | 10869 | `design/components/Icon/native/redesign/generated/VideoIcon.tsx` | VideoIcon |  |
 | VideoUploadUtils | 6552 | `modules/media_uploads/native/VideoUploadUtils.tsx` | calculateOptimalBitrate, calculateTargetDimensions, canSkipVideoTranscode | Compress big files: video bitrate and size |
 | VoiceChannelMembers | 9242 | `modules/voice_panel/native/shared/FormComponents.tsx` | VoicePanelFormSection, MemberRowItem |  |
