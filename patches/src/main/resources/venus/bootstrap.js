@@ -21113,12 +21113,14 @@
     }
     // Video: made by Discord's transcoder with Venus's numbers (compressBitrate). Encoders miss their bitrate, so the result is
     // checked: over the limit, it is made again lower; under 60% of the aim (with room left in the source), again higher, and
-    // that second try is only kept when it still fits. At most two encodes.
+    // that second try is only kept when it still fits. At most two encodes. A video that already fits is left to Discord, which
+    // still re-encodes one above its quality tier (canSkipVideoTranscode): that's not ours to report or redo.
     function compressRestore(upload, from) { Object.keys(from).forEach(key => { try { upload[key] = from[key]; } catch (_) {} }); }
     function compressVideo(orig, upload, args, job, limit) {
         const aim = limit * COMPRESS_FILL.video;
         const go = () => compressSizeOf(compressUri(upload)).then(first => {
-            if (first > limit) compressToast(tr("Making it smaller to fit\u2026"));
+            if (!(first > limit)) return orig.apply(upload, args);
+            compressToast(tr("Making it smaller to fit\u2026"));
             const encode = shrink => {
                 compressVideoState.shrink = shrink; compressVideoState.capped = false;
                 return Promise.resolve(orig.apply(upload, args)).then(result => {
