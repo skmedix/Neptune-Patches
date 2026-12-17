@@ -1,3 +1,17 @@
+## 1.22.2-dev.1 (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* **Discord - Fast delete channels:** Fixed holding a channel crashing Discord ([#172](https://github.com/VenusIsJaded/Venus-Patches/issues/172))
+* **Discord - Compress big files:** Fixed videos that already fit being compressed again and announced as made smaller ([#174](https://github.com/VenusIsJaded/Venus-Patches/issues/174))
+* **Discord - Icon packs:** Fixed an icon that fails to download, or loads with no connection, crashing Discord ([#194](https://github.com/VenusIsJaded/Venus-Patches/issues/194), [#203](https://github.com/VenusIsJaded/Venus-Patches/issues/203))
+* **Discord - Unlock Nitro themes:** Fixed a picked gradient theme turning off after Discord fully restarts ([#181](https://github.com/VenusIsJaded/Venus-Patches/issues/181))
+* **Discord - Show device indicators:** Fixed avatars keeping a phone-shaped notch around the plain dot when the phone badge is hidden ([#182](https://github.com/VenusIsJaded/Venus-Patches/issues/182))
+* **Discord - Expand the message bar:** Fixed the expand button showing on one-line messages, right over the send button ([#201](https://github.com/VenusIsJaded/Venus-Patches/issues/201))
+* **Discord - Keep media playing:** Fixed audio files being titled Voice message in the media notification ([#145](https://github.com/VenusIsJaded/Venus-Patches/issues/145))
+* **Discord - Keep deleted messages:** Fixed kept messages losing their embeds' titles, text, fields and icons after a restart ([#145](https://github.com/VenusIsJaded/Venus-Patches/issues/145))
+* **Discord - Local bookmarks:** Fixed bookmarked messages showing their embeds without titles, text, fields and icons
+
 ## 1.22.1 (2026-12-17)
 
 ### 🚀 Updated App Support
