@@ -640,7 +640,7 @@ def check_benches():
     folder = ROOT / "tests/bench"
     stray = sorted(p.name for p in folder.iterdir() if p.is_file() and p.name not in BENCH_TOOLS)
     if stray:
-        raise SystemExit(f"tests/bench: {stray} aren't general tools; one optimization's bench goes in tests/bench/scratch/ (AGENTS.md)")
+        raise SystemExit(f"tests/bench: {stray} aren't general tools; one optimization's bench goes in tests/bench/scratch/")
     scratch = sorted(str(p.relative_to(ROOT)) for p in (folder / "scratch").rglob("*") if p.is_file()) if (folder / "scratch").is_dir() else []
     if not scratch:
         return
@@ -1013,7 +1013,7 @@ def check_metadata(metadata):
         raise SystemExit("patches-bundle.json: unexpected download_url")
     # The fallback release notes must split into Morphe's sections, like CHANGELOG.md does.
     if not re.search(r"^### \S", metadata["description"], re.M) or not re.search(r"^\* \*\*Discord", metadata["description"], re.M):
-        raise SystemExit("patches-bundle.json: description must be the release's CHANGELOG.md sections (see AGENTS.md)")
+        raise SystemExit("patches-bundle.json: description must be the release's CHANGELOG.md sections")
 
 
 def release_metadata():
