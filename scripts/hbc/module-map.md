@@ -35,6 +35,7 @@ them as `M.<name>`.
 | Auth | 18082 | `modules/auth/native/components/Auth.tsx` | default, TrackRegistrationContext | Auth & TrackRegistrationContext (Account switcher) |
 | AuthenticationActionCreators | 5858 | `actions/AuthenticationActionCreators.tsx` | default | Account switcher |
 | AuthenticationStore | 502 | `stores/AuthenticationStore.tsx` | default | Badge Completer |
+| Avatar | 16009 | `design/void/Avatar/native/Avatar.tsx` | AvatarSizes, getStatusSize | Show device indicators: plain avatar cutout |
 | AvatarUtils | 1416 | `utils/AvatarUtils.tsx` | default |  |
 | BackspaceIcon | 11102 | `design/components/Icon/native/redesign/generated/BackspaceIcon.tsx` | BackspaceIcon |  |
 | BadgeDirectoryActionCreators | 8837 | `modules/badges/BadgeDirectoryActionCreators.tsx` | fetchBadgeDirectory | Badge Completer |

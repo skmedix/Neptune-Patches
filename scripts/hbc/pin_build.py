@@ -535,6 +535,7 @@ MODULES = [
     ('StandardEmojiContent', 'modules/messages/native/emoji/StandardEmojiContent.tsx', ['default'], "Use your phone's emojis: emoji sheet"),
     ('StarIcon', 'design/components/Icon/native/redesign/generated/StarIcon.tsx', ['StarIcon'], ''),
     ('Status', 'design/void/Status/native/Status.tsx', ['default', 'StatusWithTyping'], ''),
+    ('Avatar', 'design/void/Avatar/native/Avatar.tsx', ['AvatarSizes', 'getStatusSize'], 'Show device indicators: plain avatar cutout'),
     ('StickerDetailActionSheet', 'modules/stickers/native/StickerDetailActionSheet.tsx', ['default'], 'Clone emojis and stickers'),
     ('StickerIcon', 'design/components/Icon/native/redesign/generated/StickerIcon.tsx', ['StickerIcon'], ''),
     ('StickersActionCreators', 'modules/stickers/StickersActionCreators.tsx', ['createGuildSticker'], 'Clone emojis and stickers'),

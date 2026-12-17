@@ -36,6 +36,7 @@
         Auth: 18082,
         AuthenticationActionCreators: 5858,
         AuthenticationStore: 502,
+        Avatar: 16009,
         AvatarUtils: 1416,
         BackspaceIcon: 11102,
         BadgeDirectoryActionCreators: 8837,
@@ -529,7 +530,7 @@
     if (features.jumpToTop) selectModules([M.JumpToPresentButton, M.JumpToPresentPill, M.JumpToPresentArrowAsset, M.ChatInputHeightContext, M.MessageActionCreators, M.MessageStore]);
     if (features.hiddenChannels) selectModules([M.DiscordConstants, M.SharedConstants, M.NavigationUtils, M.ChannelStore, M.SelectedChannelStore, M.GuildChannelsStore, M.useGuildChannelsList, M.PermissionStore, M.ChannelNameUtils, M.MessageActionCreators, M.Dispatcher, M.UserStore, M.ChannelInfo, M.LockIcon, M.ReadStateStore, M.GuildReadStateStore, M.markGuildsAsRead, M.PrivateChannelCallUtils, M.GuildMediaStateStore, M.useHappeningNowData, M.ICYMIStore]);
     if (features.pastelize) selectModules([M.RowGenerator, M.MurmurHashV3, M.GuildMemberStore, M.UserRow]);
-    if (features.platformIndicators) selectModules([M.PresenceStore, M.SessionsStore, M.UserStore, M.ChannelStore, M.UserProfileHeaderName, M.UserRow, M.PrivateChannelHeader, M.MessagesItemChannelContent, M.VoiceChannelMembers, M.Status, M.UserProfileActivityVoiceChannelUsers]);
+    if (features.platformIndicators) selectModules([M.PresenceStore, M.SessionsStore, M.UserStore, M.ChannelStore, M.UserProfileHeaderName, M.UserRow, M.PrivateChannelHeader, M.MessagesItemChannelContent, M.VoiceChannelMembers, M.Status, M.UserProfileActivityVoiceChannelUsers, M.Avatar]);
     if (features.reviewDB) selectModules([M.UserProfileNote, M.GuildActionSheetJoinRequestRow, M.ContextMenuPopout, M.OAuth2AuthorizeModal, M.TableRowGroup, M.TableSwitchRow, M.UserStore, M.Dispatcher]);
     if (features.readAll) targetModules[M.useGuildsBarProps] = 1;
     if (features.quests) selectModules([M.Dispatcher, M.QuestStore, M.ForegroundServiceManager, M.GatewaySocketSingleton, M.PauseGatewaySocket]);
@@ -25133,9 +25134,9 @@
                         return Object.assign({}, p, {__venusPlatforms:true, renderItem});
                     }, 0);
                 }) : exports;
-            // Plain status dot on avatars: avatar Status (design/void/Status,
-            // 16000) draws a phone badge when isMobileOnline; show the plain dot instead.
-            case M.Status: {
+            // Plain status dot on avatars: Status draws a phone badge when isMobileOnline, and Avatar cuts its mask to that
+            // badge's shape (#182); both get the plain dot instead.
+            case M.Status: case M.Avatar: {
                 if (!features.platformIndicators) return exports;
                 const plain = (orig, self, args) => {
                     const props = args[0];
@@ -25144,7 +25145,8 @@
                 };
                 plain.call1 = (orig, self, props) => !enabled("platformIndicators") || !settings.piHideMobile || !props || !props.isMobileOnline ?
                     orig.call(self, props) : orig.call(self, Object.assign({}, props, {isMobileOnline:false}));
-                return hookExport(hookExport(exports, "default", plain), "StatusWithTyping", plain);
+                exports = hookExport(exports, "default", plain);
+                return owns(exports, "StatusWithTyping") ? hookExport(exports, "StatusWithTyping", plain) : exports;
             }
             case M.useGuildsBarProps: return features.readAll ? hookExport(exports, "default", readAllBarProps) : exports;
             case M.getGuildsBarGuildMenuItems:
