@@ -1,0 +1,5 @@
+[versions]
+morphe-cli = "2.7.1-dev.6"
+
+[libraries]
+morphe-cli = { module = "app.morphe:morphe-desktop", version.ref = "morphe-cli" }

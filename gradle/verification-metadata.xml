@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<verification-metadata xmlns="https://schema.gradle.org/dependency-verification"
+                       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                       xsi:schemaLocation="https://schema.gradle.org/dependency-verification https://schema.gradle.org/dependency-verification/dependency-verification-1.3.xsd">
+   <configuration>
+      <verify-metadata>true</verify-metadata>
+      <verify-signatures>false</verify-signatures>
+   </configuration>
+   <components>
+      <component group="app.morphe" name="morphe-desktop" version="2.7.1-dev.6">
+         <artifact name="morphe-desktop-2.7.1-dev.6.jar">
+            <sha256 value="9790b07a158ff1474049d0c7d4dbffec55cd59587833c191df32c4a92b313880" origin="GitHub release digest"/>
+         </artifact>
+      </component>
+   </components>
+</verification-metadata>
