@@ -10,7 +10,7 @@ import tokensAll from "../../work/ui/tokens.json";
 export const W = window.innerWidth || 412;
 export const themeName = new URLSearchParams(location.search).get("theme") || "dark";
 export const T = tokensAll[themeName] || tokensAll.dark;
-// Discord's real color tables (work/discord_colors.json), handed to Venus as modules 577/578/579 so a theme it compiles
+// Discord's real color tables (work/discord_colors.json), handed to Venus as its color table modules so a theme it compiles
 // (Custom themes, Material You colors) shows on every stand-in. Read live: a theme rewrites them in place.
 export const tables = { raw: null, sem: null };
 const SLOT = { dark: "dark", light: "light", midnight: "midnight", darker: "darker" }[themeName] || "dark";

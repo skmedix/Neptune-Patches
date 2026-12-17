@@ -22,11 +22,13 @@ function build() {
     fs.copyFileSync(path.join(ROOT, "patches/src/main/resources/venus/i18n", f), path.join(UI, "i18n", f));
   // installed= reads published themes from work/themes (python3 tests/themes_fetch.py).
   try { fs.rmSync(path.join(UI, "themes"), { force: true, recursive: true }); fs.symlinkSync(path.join(ROOT, "work/themes"), path.join(UI, "themes")); } catch (_) {}
-  fs.writeFileSync(path.join(UI, "bootstrap.gen.js"), fs.readFileSync(path.join(ROOT, "patches/src/main/resources/venus/bootstrap.js"), "utf8")
-    .replace("/*__FEATURES__*/", "window.__FEATURES"));
+  const bootstrap = fs.readFileSync(path.join(ROOT, "patches/src/main/resources/venus/bootstrap.js"), "utf8");
+  fs.writeFileSync(path.join(UI, "bootstrap.gen.js"), bootstrap.replace("/*__FEATURES__*/", "window.__FEATURES"));
+  // The stand-ins name Discord's modules as bootstrap.js does, from its table for the pinned build.
+  const moduleIds = Object.fromEntries([.../^ *const M = \{\n([\s\S]*?)\n *\};$/m.exec(bootstrap)[1].matchAll(/([\w$]+): (\d+),/g)].map(m => [m[1], +m[2]]));
   // Two-layer icons (XIconPrimary + XIconSecondary) are drawn as one.
   const layered = fs.readdirSync(path.join(UI, "icons")).map(f => /images_(.+)primary\.png$/.exec(f)).filter(Boolean).map(m => m[1]);
-  fs.writeFileSync(path.join(UI, "main.jsx"), `window.__venusLayered = new Set(${JSON.stringify(layered)});\n` +
+  fs.writeFileSync(path.join(UI, "main.jsx"), `window.__venusLayered = new Set(${JSON.stringify(layered)});\nwindow.__venusModules = new Proxy(${JSON.stringify(moduleIds)}, { get: (t, k) => { if (typeof k === "string" && !(k in t)) throw new Error("No Metro module named " + k); return t[k]; } });\n` +
     `import(${JSON.stringify(path.join(__dirname, "entry.jsx"))}).then(() => import("./bootstrap.gen.js")).then(() => window.__venusStart());\n`);
   execFileSync(path.join(UI, "node_modules/.bin/esbuild"), ["main.jsx", "--bundle", "--outfile=out.js", "--loader:.js=jsx", "--define:global=window",
     "--define:process.env.NODE_ENV=\"development\"", "--log-level=error", "--format=iife"], { cwd: UI, stdio: "inherit", env: Object.assign({}, process.env, { NODE_PATH: path.join(UI, "node_modules") }) });

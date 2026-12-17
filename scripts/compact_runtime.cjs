@@ -10,11 +10,42 @@ const [terserPath, acornPath, sourcePath] = process.argv.slice(2).map(p => path.
 const acorn = require(acornPath);
 const context = {};
 vm.runInNewContext(fs.readFileSync(terserPath, 'utf8'), context);
-const source = fs.readFileSync(sourcePath, 'utf8').replace('/*__FEATURES__*/', '__VENUS_FEATURES__');
+const source = resolveModuleNames(fs.readFileSync(sourcePath, 'utf8').replace('/*__FEATURES__*/', '__VENUS_FEATURES__'));
 context.Terser.minify(source, {compress:false, mangle:false,
     format:{comments:false, ascii_only:true}}).then(result => compactLazyChunks(lazyCoreRuntime(lazySettingsUi(jsonLiterals(result.code))))).then(code => {
     process.stdout.write(code.replace('__VENUS_FEATURES__', '/*__FEATURES__*/'));
 });
+// bootstrap.js names Metro modules M.<name>, from the table scripts/hbc/pin_build.py writes for the pinned build. Each
+// becomes its number and the table goes, so what ships has plain IDs: switch cases stay constant and nothing is looked up.
+function resolveModuleNames(source) {
+    const table = /^( *)\/\/ Metro modules by name[^\n]*\n(?:\1\/\/[^\n]*\n)*\1const M = \{\n([\s\S]*?)\n\1\};\n/m.exec(source);
+    if (!table) return source; // a bootstrap.js from before the table, compacted to compare against
+    const ids = new Map([...table[2].matchAll(/^\s*([\w$]+): (\d+),$/gm)].map(m => [m[1], m[2]]));
+    source = source.slice(0, table.index) + source.slice(table.index + table[0].length);
+    const edits = [];
+    const id = name => {
+        if (!ids.has(name)) throw new Error('M.' + name + ' is not in the Metro module table');
+        return ids.get(name);
+    };
+    const named = n => n && n.type === 'MemberExpression' && !n.computed && n.object.type === 'Identifier' && n.object.name === 'M';
+    (function walk(node, parent, key) {
+        if (!node || typeof node.type !== 'string') return;
+        if (parent && parent.type === 'Property' && key === 'key' && parent.computed && named(node)) {
+            edits.push([parent.start, source.indexOf(']', node.end) + 1, id(node.property.name)]);
+            return;
+        }
+        if (named(node)) { edits.push([node.start, node.end, id(node.property.name)]); return; }
+        if (node.type === 'Identifier' && node.name === 'M' && !(key === 'property' && !parent.computed) && !(key === 'key' && !parent.computed))
+            throw new Error('M is used as something other than M.<name> at ' + node.start);
+        for (const k of Object.keys(node)) {
+            const v = node[k];
+            if (Array.isArray(v)) v.forEach(c => walk(c, node, k));
+            else if (v && typeof v.type === 'string') walk(v, node, k);
+        }
+    })(acorn.parse(source, {ecmaVersion: 'latest'}), null, null);
+    for (const [start, end, text] of edits.sort((a, b) => b[0] - a[0])) source = source.slice(0, start) + text + source.slice(end);
+    return source;
+}
 // Every Discord launch pays for the injected runtime's text before any of it runs: the prelude rebuilds it from
 // ~300k reused bundle strings (HbcPrelude), and eval scans it. Almost all of it is the two lazily evaluated chunks
 // ($core and the settings UI), each one (0,eval)'d function expression that receives everything it needs as

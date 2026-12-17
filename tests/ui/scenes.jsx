@@ -31,7 +31,7 @@
 //   scene=removeDetails  a DM's details: search / bell / settings in the header, the Members ... Files tabs and New Group above the
 //                      members, drawn in its padded wrapper the way Discord draws it
 //   scene=chatAdditions  a server chat with what Venus adds to messages: Show timeout duration's tag on Sam (timed out for 2h 14m)
-//                      and Download voice messages' button under a voice message, drawn from the real row hook (RowGenerator 8348)
+//                      and Download voice messages' button under a voice message, drawn from the real row hook (RowGenerator)
 //   scene=cloneEmoji   Discord's sheet for a custom emoji tapped in chat, with Clone emojis and stickers' Add to a server button;
 //                      add tap=Add to a server for the server picker it opens (Work Devs is full, so it shows No free slots)
 //   scene=longEdit     Send long messages: saving an edit past Discord's limit (the alert that explains why it wasn't sent)
@@ -47,6 +47,8 @@
 import * as React from "react";
 import * as RN from "react-native-web";
 import * as D from "./discord.jsx";
+
+const M = window.__venusModules; // bootstrap.js's Metro modules by name (shot.cjs)
 
 const q = new URLSearchParams(location.search);
 const DAY = 86400000, now = Date.now();
@@ -81,12 +83,12 @@ export const SCENE_SETTINGS = {
 };
 
 // The stand-in modules: Discord's stores the sheet reads, its sheets, and the two guild-bar modules Venus hooks.
-export const hooked = [11066, 8348, 1389, 5571, 18518, 5059, 1416, 18524, 15734, 1071, 5037, 5120, 1099, 18631, 11606, 6116, 11974, 12014, 15349, 6011, 9871,
-  16408, 18181, 14622, 15855, 9559, 13115, 13121, 13125, 13139, 13138,
-  15639, 15417, 14721, 15848, 9212, 13541, 13542, 14731, 7642, 15820, 18180, 18285, 13172, 15338, 15344, 15268, 15352, 10609, 18269, 10966, 7650,
-  19512, 19500, 9214, 12051];
+export const hooked = [M.MessageEmojiActionSheet, M.RowGenerator, M.UserStore, M.PresenceStore, M.getGuildsBarGuildMenuItems, M.GuildStore, M.AvatarUtils, M.useGuildsBarProps, M.UserProfileNote, M.DiscordConstants, M.ChannelStore, M.PermissionStore, M.NavigationUtils, M.YouBarButtons, M.ChatViewWrapper, M.MessageStore, M.LongPressMessageActionSheet, M.EmojiRow, M.GuildActionSheetJoinRequestRow, M.MessageActionCreators, M.ChatInputHeightContext,
+  M.AppContainer, M.MessagesHeader, M.PrivateChannelButtons, M.UserProfileContactButtons, M.YouBannerDecorations, M.ChatInputSendAndGiftButton, M.ChatInputActionButtonApps, M.ChatInputActionButtonGiftOrThread, M.VoiceMessageButton, M.ChatInputSendButton,
+  M.UserProfileOverflowMenu, M.ContextMenuItem, M.UserProfileHeaderName, M.UserProfileMutuals, M.SegmentedControlState, M.Tabs, M.TabItem, M.UserProfileAboutMeCard, M.UserProfileRolesCard, M.UserProfileConnections, M.useMessagesSpecs, M.RedesignGuildHeader, M.GuildSearchAndInvite, M.GuildActionSheetHeader, M.GuildActionSheetTabItems, M.GuildActionSheetActions, M.GuildActionSheetEmojiSection, M.ChannelLongPressActionSheet, M.ThreadLongPressActionSheet, M.LongPressForumPostActionSheet, M.SimpleActionSheet,
+  M.ChannelDetailsNavigationBar, M.useSearchSegmentedControlState, M.SegmentedControlItem, M.useMemberListAction];
 let host = null; // the Scene, once drawn: shows and hides sheets
-// Discord's own text for the message keys Remove anything matches labels by (en-GB, from the APK), served as intl (1113) in
+// Discord's own text for the message keys Remove anything matches labels by (en-GB, from the APK), served as Intl in
 // the remove* scenes, so labels are found the way they are in Discord.
 const EN_TEXT = {"3hF1W4": "New Group", "fsBWmS": "Edit Message", "5IEsGx": "Reply", "I3ltXO": "Forward", "rBIGBL": "Create Thread", "39d0Wj": "View Thread", "JrGD7E": "Copy Text", "RpE9k7": "Mark Unread", "CvQ18w": "Pin Message", "Bse+F/": "Unpin Message", "tpxJto": "Bookmark Message", "SvXS1Z": "Remove Bookmark", "mJ3P0N": "Create Reminder", "vrbqs1": "Edit Reminder", "P8tvKG": "Mention", "Xrt5Po": "Copy Message Link", "zBoHlf": "Copy Message ID", "S/xNKV": "Save Image", "JVuuz3": "Save Video", "vbAEaA": "Save File", "8xHmxo": "Copy Image Link", "92CPQ+": "Copy Media Link", "MFGE51": "Publish", "wUIMqa": "Remove Embeds", "4sxKOb": "Remove Embed", "ZbtGBm": "Remove All Reactions", "n5EBAJ": "Report to Discord", "+78Pfm": "Report", "xwMqD7": "Delete Message", "/AXYnE": "Copy User ID", "2QmKZ2": "Server Tag", "3fe7U5": "Connections", "4lTDZq": "Mutual Servers", "5h0QOP": "Search", "7815ae": "Add Friend", "7UgSGP": "Allow Message Requests", "7lZ31J": "Wishlist", "8pOYUE": "Change Friend Nickname", "8wXU9B": "Unignore", "Aen9eh": "Report Server", "BGYkaH": "Add Friend Nickname", "DisZzB": "View Per-server Profile", "Dv8gFT": "Leave Hub", "FB2ZZV": "Show All Channels", "GISTta": "View Main Profile", "HcoRu0": "Notifications", "J2TBi3": "Leave Server", "K7iRig": "Community Server", "KXNTgb": "Allow Direct Messages", "LPJmL/": "Roles", "LXw470": "Main", "PHjkRE": "Apps", "PKQB/H": "Edit Per-server Profile", "PdRCRg": "More Options", "Q60n1E": "Server Emoji", "QvQeLv": "Copy User Info", "Sd8Ixw": "Invite to Server", "TbHyMG": "Report This User for Abuse", "Uj0md3": "Boost", "UwOLJO": "Hide Muted Channels", "VINpSK": "Invite", "WqhZss": "Copy Link", "XyHpKH": "Unblock", "a6XYD9": "Member Since", "bHa9kN": "Ring", "chq59f": "Activity", "e6RscS": "Mark as Read", "h9mGOP": "Channels & Roles", "jhJzez": "Report App", "l4Emac": "Block", "l6w3Vj": "Badges", "mQKv+v": "Note (only visible to you)", "n5zMI+": "Remove from Group", "tlopTM": "Events", "xNdRDO": "Shop This Look", "y5MwJy": "Copy Username", "ygslb0": "Stop Ringing", "ytCpKs": "Ignore", "zROXEV": "Message"};
 const T_ = k => EN_TEXT[k] || k;
@@ -97,144 +99,144 @@ export function modules(store, me) {
     id === PROFILE_USER.id ? Object.assign({}, PROFILE_USER, { avatar: null, discriminator: "0", bot: false, publicFlags: 64, premiumType: 0, banner: null }) :
     allPeople.find(p => p.id === id) || null;
   return {
-    1389: { default: store({ getCurrentUser: () => me, getUser: user }) },
-    5130: { default: store({ getFriendIDs: () => people.map(p => p.id), getRelationships: () => ({}) }) },
-    5571: { default: store({ getStatus: id => (allPeople.find(p => p.id === id) || {}).status || "offline" }) },
-    5059: { default: store({ getGuild: id => guilds.find(g => g.id === id) || null, getGuilds: () => Object.fromEntries(guilds.map(g => [g.id, g])) }) },
-    5570: { default: store({ getMemberCount: () => 1284, getOnlineCount: () => 312 }) },
-    5100: { default: store({ getMember: (g, id) => { if (id === PROFILE_USER.id) return { userId: id, guildId: g, nick: "Cyn", roles: ROLE_RECORDS.map(r => r.id), joinedAt: new Date(now - 90 * DAY), premiumSince: null, pending: false, communicationDisabledUntil: null }; const p = allPeople.find(x => x.id === id); return p && id !== allPeople[2].id ? Object.assign({ nick: p.nick }, id === allPeople[1].id ? { communicationDisabledUntil: TIMEOUT_UNTIL } : null) : null; },
+    [M.UserStore]: { default: store({ getCurrentUser: () => me, getUser: user }) },
+    [M.RelationshipStore]: { default: store({ getFriendIDs: () => people.map(p => p.id), getRelationships: () => ({}) }) },
+    [M.PresenceStore]: { default: store({ getStatus: id => (allPeople.find(p => p.id === id) || {}).status || "offline" }) },
+    [M.GuildStore]: { default: store({ getGuild: id => guilds.find(g => g.id === id) || null, getGuilds: () => Object.fromEntries(guilds.map(g => [g.id, g])) }) },
+    [M.GuildMemberCountStore]: { default: store({ getMemberCount: () => 1284, getOnlineCount: () => 312 }) },
+    [M.GuildMemberStore]: { default: store({ getMember: (g, id) => { if (id === PROFILE_USER.id) return { userId: id, guildId: g, nick: "Cyn", roles: ROLE_RECORDS.map(r => r.id), joinedAt: new Date(now - 90 * DAY), premiumSince: null, pending: false, communicationDisabledUntil: null }; const p = allPeople.find(x => x.id === id); return p && id !== allPeople[2].id ? Object.assign({ nick: p.nick }, id === allPeople[1].id ? { communicationDisabledUntil: TIMEOUT_UNTIL } : null) : null; },
       getSelfMemberJoinedAt: () => new Date(now - 400 * DAY) }) },
-    5094: { default: store({ getNumRoles: () => 10, getRole: (g, id) => ROLE_RECORDS.find(r => r.id === id) || null }) },
-    5118: { default: store({ getChannels: () => ({ SELECTABLE: chan(12), VOCAL: chan(3) }) }) },
-    5820: { default: store({ getGuildScheduledEventsForGuild: () => [{}] }) },
-    6067: { default: store({ getGuildEmojis: () => new Array(24).fill({}) }) },
-    6108: { default: store({ getStickersByGuildId: () => new Array(3).fill({}) }) },
-    6582: { default: { requestMembersById() {} } },
-    7799: { getUser: () => Promise.resolve() }, 5761: { default: o => console.log("TOAST open profile " + o.userId) },
+    [M.GuildRoleStore]: { default: store({ getNumRoles: () => 10, getRole: (g, id) => ROLE_RECORDS.find(r => r.id === id) || null }) },
+    [M.GuildChannelsStore]: { default: store({ getChannels: () => ({ SELECTABLE: chan(12), VOCAL: chan(3) }) }) },
+    [M.GuildScheduledEventStore]: { default: store({ getGuildScheduledEventsForGuild: () => [{}] }) },
+    [M.RawGuildEmojiStore]: { default: store({ getGuildEmojis: () => new Array(24).fill({}) }) },
+    [M.GuildStickersStore]: { default: store({ getStickersByGuildId: () => new Array(3).fill({}) }) },
+    [M.GuildActionCreators]: { default: { requestMembersById() {} } },
+    [M.UserActionCreators]: { getUser: () => Promise.resolve() }, [M.showUserProfileActionSheet]: { default: o => console.log("TOAST open profile " + o.userId) },
     // Like 350.8: getGuildIconSource builds its own CDN link and never calls getGuildIconURL, so both need hooking.
-    1416: { default: { getUserAvatarURL: () => null, getGuildIconURL: g => g && g.icon ? "https://cdn.discordapp.com/icons/" + g.id + "/" + g.icon + ".png" : null,
+    [M.AvatarUtils]: { default: { getUserAvatarURL: () => null, getGuildIconURL: g => g && g.icon ? "https://cdn.discordapp.com/icons/" + g.id + "/" + g.icon + ".png" : null,
       getGuildIconSource: g => g && g.icon ? { uri: "https://cdn.discordapp.com/icons/" + g.id + "/" + g.icon + ".png?size=" + (g.size || 96) } : null } },
-    7653: { ActionSheet }, 7597: { BottomSheetTitleHeader: SheetHeader }, 7654: { ActionSheetCloseButton: SheetClose },
-    5619: { default: { hideActionSheet: key => host && host.hide(key) }, showActionSheet: o => host && host.show(o.key, o.content) },
-    7650: { showSimpleActionSheet: o => { if (q.get("scene") === "viewRaw" && o.key === "RoleItem") o.options[o.options.length - 1].onPress(); else host && host.show(o.key, <SimpleSheet {...o} />); } },
-    6941: { BottomSheetScrollView: p => <RN.View>{p.children}</RN.View> }, 7094: { LegacyScrollView: RN.ScrollView },
-    18514: { FastListRenderSections: SECTIONS },
+    [M.ActionSheet]: { ActionSheet }, [M.BottomSheetTitleHeader]: { BottomSheetTitleHeader: SheetHeader }, [M.ActionSheetCloseButton]: { ActionSheetCloseButton: SheetClose },
+    [M.ActionSheetActionCreators]: { default: { hideActionSheet: key => host && host.hide(key) }, showActionSheet: o => host && host.show(o.key, o.content) },
+    [M.SimpleActionSheet]: { showSimpleActionSheet: o => { if (q.get("scene") === "viewRaw" && o.key === "RoleItem") o.options[o.options.length - 1].onPress(); else host && host.show(o.key, <SimpleSheet {...o} />); } },
+    [M.GorhomBottomSheet]: { BottomSheetScrollView: p => <RN.View>{p.children}</RN.View> }, [M.GestureComponents]: { LegacyScrollView: RN.ScrollView },
+    [M.FastListRenderSections]: { FastListRenderSections: SECTIONS },
     // getGuildsBarGuildMenuItems: Discord's own rows in the server icon's hold menu.
-    18518: { default: () => [{ IconComponent: D.makeIcon("EnvelopeIcon"), label: "Invite", action() {} },
+    [M.getGuildsBarGuildMenuItems]: { default: () => [{ IconComponent: D.makeIcon("EnvelopeIcon"), label: "Invite", action() {} },
       { IconComponent: D.makeIcon("BellIcon"), label: "Mute Server", action() {} }, { IconComponent: D.makeIcon("SettingsIcon"), label: "Settings", action() {} }] },
     // useGuildsBarProps: the server list's sections (DMs, a separator, then servers), drawn one by one.
     // UserProfileNote: the last card of a profile, under which Venus adds Reviews.
-    15734: { default: () => <D.TableRowGroup><D.TableRow label="Note" subLabel="Tap to add a note" icon={<D.TableRowIcon IconComponent={D.makeIcon("PaperPlusIcon")} />} arrow /></D.TableRowGroup> },
+    [M.UserProfileNote]: { default: () => <D.TableRowGroup><D.TableRow label="Note" subLabel="Tap to add a note" icon={<D.TableRowIcon IconComponent={D.makeIcon("PaperPlusIcon")} />} arrow /></D.TableRowGroup> },
     // Discord's old Form parts and Card, which the Reviews card is built from.
-    8185: { FormRow, FormLabel: p => <D.Text variant="text-md/semibold" color="text-strong" style={p.style}>{p.text}</D.Text>,
+    [M.Form]: { FormRow, FormLabel: p => <D.Text variant="text-md/semibold" color="text-strong" style={p.style}>{p.text}</D.Text>,
       FormSubLabel: p => <D.Text variant="text-sm/medium" color="text-default" style={p.style}>{p.text}</D.Text> },
-    6804: { Card: p => <RN.View style={{ gap: 8 }}>{p.title ? <D.Text variant="text-sm/semibold" color="text-muted">{p.title}</D.Text> : null}{p.children}</RN.View> },
+    [M.Card]: { Card: p => <RN.View style={{ gap: 8 }}>{p.title ? <D.Text variant="text-sm/semibold" color="text-muted">{p.title}</D.Text> : null}{p.children}</RN.View> },
     // A locked channel: Discord can't show it to you, but it sent its record (created, last message, last pin).
-    1071: { Permissions: { VIEW_CHANNEL: 1024, CREATE_GUILD_EXPRESSIONS: 8796093022208, MANAGE_GUILD_EXPRESSIONS: 1073741824 } },
-    5037: { default: store({ getChannel: id => CHANNELS[id] || null, getBasicChannel: id => CHANNELS[id] || null }) },
-    5120: { default: { can: (bit, channel) => !(channel && channel.id === LOCKED), canBasicChannel: (bit, channel) => !(channel && channel.id === LOCKED) } },
-    1099: { transitionTo: route => console.log("TOAST navigated " + route), replaceWith() {}, transitionToGuild() {} },
+    [M.DiscordConstants]: { Permissions: { VIEW_CHANNEL: 1024, CREATE_GUILD_EXPRESSIONS: 8796093022208, MANAGE_GUILD_EXPRESSIONS: 1073741824 } },
+    [M.ChannelStore]: { default: store({ getChannel: id => CHANNELS[id] || null, getBasicChannel: id => CHANNELS[id] || null }) },
+    [M.PermissionStore]: { default: { can: (bit, channel) => !(channel && channel.id === LOCKED), canBasicChannel: (bit, channel) => !(channel && channel.id === LOCKED) } },
+    [M.NavigationUtils]: { transitionTo: route => console.log("TOAST navigated " + route), replaceWith() {}, transitionToGuild() {} },
     // Discord's alert (AlertActionCreators.show): title, body, Venus's details as children, and two buttons.
-    5618: { default: { show: o => host && host.show("alert", <Alert {...o} />) } },
+    [M.AlertActionCreators]: { default: { show: o => host && host.show("alert", <Alert {...o} />) } },
     // The profile bar's round buttons (YouBarButton) and the bell Venus adds its buttons after.
-    18628: { default: YouBarButton }, 17117: { YOU_BAR_BUTTON_ICON_SIZE: 20 },
-    18631: { default: () => <YouBarButton badge={15} icon={React.createElement(D.makeIcon("BellIcon"), { size: "custom", style: { width: 20, height: 20 } })} accessibilityLabel="Notifications" /> },
+    [M.YouBarButton]: { default: YouBarButton }, [M.YouBarConstants]: { YOU_BAR_BUTTON_ICON_SIZE: 20 },
+    [M.YouBarButtons]: { default: () => <YouBarButton badge={15} icon={React.createElement(D.makeIcon("BellIcon"), { size: "custom", style: { width: 20, height: 20 } })} accessibilityLabel="Notifications" /> },
     // A chat: ChatViewWrapper with Discord's messages, and the message store the Translate pill reads.
-    11606: { default: p => <RN.View style={{ flex: 1, position: "relative" }}>{p.children}</RN.View> },
-    6116: { default: store({ getMessages: () => ({ _array: SPANISH }), getMessage: (c, id) => SPANISH.find(m => m.id === id) || null }) },
+    [M.ChatViewWrapper]: { default: p => <RN.View style={{ flex: 1, position: "relative" }}>{p.children}</RN.View> },
+    [M.MessageStore]: { default: store({ getMessages: () => ({ _array: SPANISH }), getMessage: (c, id) => SPANISH.find(m => m.id === id) || null }) },
     // useChatBottomManagerUIStore: the message bar's measured height, which the selection bar fills.
-    9871: { useBestActiveChatInputContainerHeight: () => COMPOSER, useChatInputContainerHeight: () => COMPOSER, useSmallSuggestionBarHeight: () => 0 },
+    [M.ChatInputHeightContext]: { useBestActiveChatInputContainerHeight: () => COMPOSER, useChatInputContainerHeight: () => COMPOSER, useSmallSuggestionBarHeight: () => 0 },
     // LongPressMessageActionSheet: a message's hold menu, Discord's rows that Venus adds Translate after.
     // RowGenerator: generate(row) gives the message as the native chat gets it (createMessageContent's fields).
-    8348: { default: class RowGenerator { generate(row) { const m = row.message; return { message: { id: m.id, channelId: m.channel_id, guildId: GUILD,
+    [M.RowGenerator]: { default: class RowGenerator { generate(row) { const m = row.message; return { message: { id: m.id, channelId: m.channel_id, guildId: GUILD,
       authorId: m.author.id, username: m.author.username, content: m.content } }; } } },
     // MessageEmojiActionSheet: the sheet a custom emoji in chat opens, and the stores Clone emojis and stickers reads.
-    11066: { default: EmojiSheet },
-    6066: { default: store({ getCustomEmojiById: id => id === WAVE.id ? WAVE : null, getGuildEmoji: id => new Array(EMOJI_USED[id] || 0).fill({ animated: false }) }) },
-    6107: { default: store({ getStickersByGuildId: () => [], getStickerById: () => null }) },
-    8448: { getMaxEmojiSlots: () => 50, getTotalStickerCountForTier: t => [5, 15, 30, 60][t] || 5 },
-    11974: { default: MessageMenu }, 12014: { default: EmojiRow },
+    [M.MessageEmojiActionSheet]: { default: EmojiSheet },
+    [M.EmojiStore]: { default: store({ getCustomEmojiById: id => id === WAVE.id ? WAVE : null, getGuildEmoji: id => new Array(EMOJI_USED[id] || 0).fill({ animated: false }) }) },
+    [M.StickersStore]: { default: store({ getStickersByGuildId: () => [], getStickerById: () => null }) },
+    [M.GuildBoostingUtils]: { getMaxEmojiSlots: () => 50, getTotalStickerCountForTier: t => [5, 15, 30, 60][t] || 5 },
+    [M.LongPressMessageActionSheet]: { default: MessageMenu }, [M.EmojiRow]: { default: EmojiRow },
     // GuildActionSheetJoinRequestRow: the server sheet's last row, which Venus turns into its Reviews row.
-    15349: { default: () => null },
+    [M.GuildActionSheetJoinRequestRow]: { default: () => null },
     // MessageActionCreators: sendMessage resolves the first part and rejects the second, the way Discord's does when a send
     // fails (rate limit, AutoMod, no connection); editMessage just says it was called.
-    6011: { default: { sendMessage: (() => { let n = 0; return () => ++n === 2 ? Promise.reject(new Error("429")) : Promise.resolve({ ok: true }); })(),
+    [M.MessageActionCreators]: { default: { sendMessage: (() => { let n = 0; return () => ++n === 2 ? Promise.reject(new Error("429")) : Promise.resolve({ ok: true }); })(),
       editMessage: () => { console.log("TOAST edit reached Discord"); return Promise.resolve(); } } },
-    18524: { default: () => ({ listDataProps: { itemSize: s => s === SECTIONS.SEPARATOR ? 12 : 56, renderItem: guildBarItem } }) },
+    [M.useGuildsBarProps]: { default: () => ({ listDataProps: { itemSize: s => s === SECTIONS.SEPARATOR ? 12 : 56, renderItem: guildBarItem } }) },
     // Remove anything: Discord's buttons, drawn from the same icons Venus matches them by (global.__r, like inspectedExport).
-    16408: { default: p => <RN.View style={{ flex: 1 }}>{p.children}</RN.View> },
-    8041: { IconButton: p => p.label ? <RN.Pressable accessibilityLabel={p.label} onPress={p.onPress} style={[TILE, p.grow ? { flexGrow: 1 } : null]}>{p.icon}
+    [M.AppContainer]: { default: p => <RN.View style={{ flex: 1 }}>{p.children}</RN.View> },
+    [M.IconButton]: { IconButton: p => p.label ? <RN.Pressable accessibilityLabel={p.label} onPress={p.onPress} style={[TILE, p.grow ? { flexGrow: 1 } : null]}>{p.icon}
       <D.Text variant="text-sm/semibold" color="text-strong">{p.label}</D.Text></RN.Pressable> :
       <RN.Pressable accessibilityLabel={p.accessibilityLabel} onPress={p.onPress} style={ROUND}>{p.icon}</RN.Pressable> },
-    ...(removeScene ? { 1113: { t: Object.fromEntries(Object.keys(EN_TEXT).map(k => [k, k])), intl: { string: k => EN_TEXT[k] || "" } } } : {}),
-    5379: { default: store({ getMessageRequestsCount: () => 9 }) }, 5380: { default: store({ getSpamChannelsCount: () => 0 }) },
-    9991: { ContextMenu: StubContextMenu }, 15417: { ContextMenuItem: StubMenuItem },
-    15639: { default: () => React.createElement(global.__r(9991).ContextMenu, { items: MENU_ITEMS, children: p => <RN.Pressable {...p} accessibilityLabel="More" style={MORE}>
-      {icon(7851, "MoreHorizontalIcon", "sm")}</RN.Pressable> }) },
-    14721: { default: PrimaryInfo },
-    15848: { default: () => <RN.View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}><RN.View style={{ width: 18, height: 18, borderRadius: 6, backgroundColor: "#eb459e" }} />
+    ...(removeScene ? { [M.Intl]: { t: Object.fromEntries(Object.keys(EN_TEXT).map(k => [k, k])), intl: { string: k => EN_TEXT[k] || "" } } } : {}),
+    [M.MessageRequestStore]: { default: store({ getMessageRequestsCount: () => 9 }) }, [M.SpamMessageRequestStore]: { default: store({ getSpamChannelsCount: () => 0 }) },
+    [M.ContextMenu]: { ContextMenu: StubContextMenu }, [M.ContextMenuItem]: { ContextMenuItem: StubMenuItem },
+    [M.UserProfileOverflowMenu]: { default: () => React.createElement(global.__r(M.ContextMenu).ContextMenu, { items: MENU_ITEMS, children: p => <RN.Pressable {...p} accessibilityLabel="More" style={MORE}>
+      {icon(M.MoreHorizontalIcon, "MoreHorizontalIcon", "sm")}</RN.Pressable> }) },
+    [M.UserProfileHeaderName]: { default: PrimaryInfo },
+    [M.UserProfileMutuals]: { default: () => <RN.View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}><RN.View style={{ width: 18, height: 18, borderRadius: 6, backgroundColor: "#eb459e" }} />
       <D.Text variant="text-sm/semibold" color="text-default">1 Mutual Server</D.Text></RN.View> },
-    9212: { useSegmentedControlState: o => ({ items: o.items }) },
-    13541: { Tabs: p => <RN.View style={{ flexDirection: "row", paddingHorizontal: 16, borderBottomWidth: 1, borderColor: D.tok("BORDER_SUBTLE") }}>
-      {p.state.items.map((item, i) => React.createElement(global.__r(13542).TabItem, { key: item.id, index: i, state: p.state, label: item.label, grow: true }))}</RN.View> },
-    13542: { TabItem: p => <RN.View style={{ flexGrow: 1, alignItems: "center", paddingVertical: 12, borderBottomWidth: 2, borderColor: p.index === 0 ? D.tok("TEXT_STRONG") : "transparent" }}>
+    [M.SegmentedControlState]: { useSegmentedControlState: o => ({ items: o.items }) },
+    [M.Tabs]: { Tabs: p => <RN.View style={{ flexDirection: "row", paddingHorizontal: 16, borderBottomWidth: 1, borderColor: D.tok("BORDER_SUBTLE") }}>
+      {p.state.items.map((item, i) => React.createElement(global.__r(M.TabItem).TabItem, { key: item.id, index: i, state: p.state, label: item.label, grow: true }))}</RN.View> },
+    [M.TabItem]: { TabItem: p => <RN.View style={{ flexGrow: 1, alignItems: "center", paddingVertical: 12, borderBottomWidth: 2, borderColor: p.index === 0 ? D.tok("TEXT_STRONG") : "transparent" }}>
       <D.Text variant="text-md/semibold" color={p.index === 0 ? "text-strong" : "text-muted"}>{p.label}</D.Text></RN.View> },
-    14731: { default: AboutMe },
+    [M.UserProfileAboutMeCard]: { default: AboutMe },
     // Discord's roles card: a list given guildMemberRoleIds, drawing one RoleItem per role (long press: its Copy ID menu).
-    7642: { default: () => <Section title={T_("LPJmL/")}><RoleList guildMemberRoleIds={ROLE_RECORDS.map(r => r.id)} guildId={guild.id} /></Section> },
-    10609: { default: ChannelMenu }, 18269: { default: ChannelMenu }, 10966: { default: ChannelMenu },
-    15820: { UserProfileAccountConnectionsCard: () => <Section title={T_("3fe7U5")}><RN.View style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14,
-      borderRadius: 12, backgroundColor: D.tok("BACKGROUND_MOD_SUBTLE") }}>{icon(7862, "GameControllerIcon", "md")}<D.Text variant="text-md/semibold" color="text-strong">CynfulSolver</D.Text></RN.View></Section> },
-    18180: { default: () => ({ headerSize: MSG_HEADER, listTop: MSG_HEADER }) },
-    18285: { useRedesignGuildHeaderHeight: () => GUILD_HEADER }, 5729: { SMALL_BUTTON_HEIGHT: 40 }, 5747: { SEARCH_BAR_MARGIN_BOTTOM: 12 },
-    13172: { default: function ConnectedGuildSearchAndInviteInner(p) { return <GuildSearchAndInvite guildId={p.guildId} canInvite />; } },
-    15338: { default: GuildSheetHeader }, 15344: { default: GuildTabItems }, 15268: { GuildUnreadAction, GuildActionSheetSecondaryActions }, 15352: { default: GuildEmoji },
-    13120: { MediaKeyboardButtonIcon: D.makeIcon("PlusLargeIcon") },
+    [M.UserProfileRolesCard]: { default: () => <Section title={T_("LPJmL/")}><RoleList guildMemberRoleIds={ROLE_RECORDS.map(r => r.id)} guildId={guild.id} /></Section> },
+    [M.ChannelLongPressActionSheet]: { default: ChannelMenu }, [M.ThreadLongPressActionSheet]: { default: ChannelMenu }, [M.LongPressForumPostActionSheet]: { default: ChannelMenu },
+    [M.UserProfileConnections]: { UserProfileAccountConnectionsCard: () => <Section title={T_("3fe7U5")}><RN.View style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14,
+      borderRadius: 12, backgroundColor: D.tok("BACKGROUND_MOD_SUBTLE") }}>{icon(M.GameControllerIcon, "GameControllerIcon", "md")}<D.Text variant="text-md/semibold" color="text-strong">CynfulSolver</D.Text></RN.View></Section> },
+    [M.useMessagesSpecs]: { default: () => ({ headerSize: MSG_HEADER, listTop: MSG_HEADER }) },
+    [M.RedesignGuildHeader]: { useRedesignGuildHeaderHeight: () => GUILD_HEADER }, [M.ButtonConstants]: { SMALL_BUTTON_HEIGHT: 40 }, [M.RedesignChannelListConstants]: { SEARCH_BAR_MARGIN_BOTTOM: 12 },
+    [M.GuildSearchAndInvite]: { default: function ConnectedGuildSearchAndInviteInner(p) { return <GuildSearchAndInvite guildId={p.guildId} canInvite />; } },
+    [M.GuildActionSheetHeader]: { default: GuildSheetHeader }, [M.GuildActionSheetTabItems]: { default: GuildTabItems }, [M.GuildActionSheetActions]: { GuildUnreadAction, GuildActionSheetSecondaryActions }, [M.GuildActionSheetEmojiSection]: { default: GuildEmoji },
+    [M.MediaKeyboardButtonIcon]: { MediaKeyboardButtonIcon: D.makeIcon("PlusLargeIcon") },
     // A channel's details: the navigation bar draws NavigationHeader through renderItem, the tabs come from
     // useSearchSegmentedControlState and SegmentedControlItem, and New Group from useMemberListAction.
-    19512: { default: () => <DetailsTransition items={[{ key: "main" }]} renderItem={() => <NavigationHeader />} /> },
-    19500: { useSearchSegmentedControlState: o => ({ items: o.items, visibleTabs: o.visibleTabs }) },
-    9214: { SegmentedControlItem: p => <RN.View style={{ paddingHorizontal: 10, paddingVertical: 8 }}>
+    [M.ChannelDetailsNavigationBar]: { default: () => <DetailsTransition items={[{ key: "main" }]} renderItem={() => <NavigationHeader />} /> },
+    [M.useSearchSegmentedControlState]: { useSearchSegmentedControlState: o => ({ items: o.items, visibleTabs: o.visibleTabs }) },
+    [M.SegmentedControlItem]: { SegmentedControlItem: p => <RN.View style={{ paddingHorizontal: 10, paddingVertical: 8 }}>
       <D.Text variant="text-md/semibold" color={p.index === 0 ? "text-brand" : "text-muted"}>{p.state.items[p.index].label}</D.Text></RN.View> },
-    12051: { default: () => ({ listActionHeight: () => 112, listActionRenderer: () => <RN.View style={{ paddingTop: 24 }}>
+    [M.useMemberListAction]: { default: () => ({ listActionHeight: () => 112, listActionRenderer: () => <RN.View style={{ paddingTop: 24 }}>
       <RN.Pressable onPress={() => {}} style={{ flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: 16, backgroundColor: D.tok("BACKGROUND_MOD_SUBTLE") }}>
-        {icon(12071, "ChatPlusIcon", "md")}<RN.View style={{ flex: 1 }}><D.Text variant="text-md/semibold" color="text-strong">{T_("3hF1W4")}</D.Text>
+        {icon(M.ChatPlusIcon, "ChatPlusIcon", "md")}<RN.View style={{ flex: 1 }}><D.Text variant="text-md/semibold" color="text-strong">{T_("3hF1W4")}</D.Text>
         <D.Text variant="text-sm/medium" color="text-muted">Create a new group with aestheicadreanne</D.Text></RN.View>
-        {icon(5097, "ChevronSmallRightIcon", "sm")}</RN.Pressable></RN.View> }) },
-    18182: { default: () => <RN.Pressable style={[ROUND, { flexDirection: "row", width: undefined, paddingHorizontal: 12, gap: 6 }]}>{icon(7396, "EnvelopeIcon", "sm")}
+        {icon(M.ChevronSmallRightIcon, "ChevronSmallRightIcon", "sm")}</RN.Pressable></RN.View> }) },
+    [M.MessageRequestsButton]: { default: () => <RN.Pressable style={[ROUND, { flexDirection: "row", width: undefined, paddingHorizontal: 12, gap: 6 }]}>{icon(M.EnvelopeIcon, "EnvelopeIcon", "sm")}
       <D.Text variant="text-sm/bold" color="text-strong">9</D.Text></RN.Pressable> },
-    18181: { default: () => <RN.View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, gap: 8 }}>
+    [M.MessagesHeader]: { default: () => <RN.View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, gap: 8 }}>
       <D.Text variant="heading-xl/bold" color="text-strong">Messages</D.Text>
       <RN.View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        {React.createElement(global.__r(8041).IconButton, { icon: icon(7367, "MagnifyingGlassIcon", "sm"), accessibilityLabel: "Search" })}
-        {React.createElement(global.__r(18182).default)}
+        {React.createElement(global.__r(M.IconButton).IconButton, { icon: icon(M.MagnifyingGlassIcon, "MagnifyingGlassIcon", "sm"), accessibilityLabel: "Search" })}
+        {React.createElement(global.__r(M.MessageRequestsButton).default)}
         <RN.View style={{ flex: 1 }}><D.Button text="Add Friends" variant="secondary" size="sm" /></RN.View>
-        {React.createElement(global.__r(8041).IconButton, { icon: icon(10001, "PlusLargeIcon", "sm"), accessibilityLabel: "New message" })}
+        {React.createElement(global.__r(M.IconButton).IconButton, { icon: icon(M.PlusLargeIcon, "PlusLargeIcon", "sm"), accessibilityLabel: "New message" })}
       </RN.View></RN.View> },
-    14622: { default: () => <RN.View style={{ flexDirection: "row", gap: 6 }}>
-      <RN.Pressable onPress={() => {}} style={ROUND}>{icon(9041, "PhoneCallIcon", "sm")}</RN.Pressable>
-      <RN.Pressable onPress={() => {}} style={ROUND}>{icon(10869, "VideoIcon", "sm")}</RN.Pressable>
-      <RN.Pressable onPress={() => {}} style={ROUND}>{icon(7367, "MagnifyingGlassIcon", "sm")}</RN.Pressable></RN.View> },
+    [M.PrivateChannelButtons]: { default: () => <RN.View style={{ flexDirection: "row", gap: 6 }}>
+      <RN.Pressable onPress={() => {}} style={ROUND}>{icon(M.PhoneCallIcon, "PhoneCallIcon", "sm")}</RN.Pressable>
+      <RN.Pressable onPress={() => {}} style={ROUND}>{icon(M.VideoIcon, "VideoIcon", "sm")}</RN.Pressable>
+      <RN.Pressable onPress={() => {}} style={ROUND}>{icon(M.MagnifyingGlassIcon, "MagnifyingGlassIcon", "sm")}</RN.Pressable></RN.View> },
     // UserProfileContactButtons: Message and Call for a friend (the removeMode scene); Add Friend, then Message and Call as
     // icon buttons, for someone who isn't one yet (the removeProfile scene).
-    15855: { default: () => removeScene ? <RN.View style={{ flexDirection: "row", gap: 8 }}>
+    [M.UserProfileContactButtons]: { default: () => removeScene ? <RN.View style={{ flexDirection: "row", gap: 8 }}>
       <RN.View style={{ flex: 1 }}><FriendRequestButton user={PROFILE_USER} location="profile" hasCustomProfileTheme={false} ButtonComponent={ProfileButton} /></RN.View>
-      {React.createElement(global.__r(8041).IconButton, { icon: icon(6741, "ChatIcon", "sm"), accessibilityLabel: "Message" })}
-      {React.createElement(global.__r(8041).IconButton, { icon: icon(9041, "PhoneCallIcon", "sm"), accessibilityLabel: "Call" })}</RN.View> :
+      {React.createElement(global.__r(M.IconButton).IconButton, { icon: icon(M.ChatIcon, "ChatIcon", "sm"), accessibilityLabel: "Message" })}
+      {React.createElement(global.__r(M.IconButton).IconButton, { icon: icon(M.PhoneCallIcon, "PhoneCallIcon", "sm"), accessibilityLabel: "Call" })}</RN.View> :
       <RN.View style={{ flexDirection: "row", gap: 8 }}>
-      <RN.View style={{ flex: 1 }}><ProfileButton icon={icon(6741, "ChatIcon", "sm")} text="Message" /></RN.View>
-      <RN.View style={{ flex: 1 }}><ProfileButton icon={icon(9041, "PhoneCallIcon", "sm")} text="Call" /></RN.View></RN.View> },
-    9559: { default: () => <RN.View style={{ flexDirection: "row", alignSelf: "center", gap: 8, padding: 8, borderRadius: 28, backgroundColor: D.tok("BACKGROUND_SURFACE_HIGH") }}>
-      {[["quests", 14540, "QuestsIcon"], ["shop", 13028, "ShopIcon"], ["nitro", 8690, "NitroWheelIcon"], ["settings", 10676, "SettingsIcon"]].map(([key, id, name]) =>
+      <RN.View style={{ flex: 1 }}><ProfileButton icon={icon(M.ChatIcon, "ChatIcon", "sm")} text="Message" /></RN.View>
+      <RN.View style={{ flex: 1 }}><ProfileButton icon={icon(M.PhoneCallIcon, "PhoneCallIcon", "sm")} text="Call" /></RN.View></RN.View> },
+    [M.YouBannerDecorations]: { default: () => <RN.View style={{ flexDirection: "row", alignSelf: "center", gap: 8, padding: 8, borderRadius: 28, backgroundColor: D.tok("BACKGROUND_SURFACE_HIGH") }}>
+      {[["quests", M.QuestsIcon, "QuestsIcon"], ["shop", M.ShopIcon, "ShopIcon"], ["nitro", M.NitroWheelIcon, "NitroWheelIcon"], ["settings", M.SettingsIcon, "SettingsIcon"]].map(([key, id, name]) =>
         <RN.View key={key} style={[ROUND, { backgroundColor: D.tok("BACKGROUND_MOD_SUBTLE") }]}>{icon(id, name, "sm")}</RN.View>)}</RN.View> },
-    13115: { default: () => <RN.View style={{ flexDirection: "row", gap: 6 }}>
-      <ActionButton IconComponent={global.__r(13120).MediaKeyboardButtonIcon} />
-      {React.createElement(global.__r(13121).default)}{React.createElement(global.__r(13125).default, { shouldShowGiftButton: true })}</RN.View> },
-    13121: { default: () => <ActionButton IconComponent={global.__r(6776).AppsIcon} /> },
-    13125: { default: () => <ActionButton IconComponent={global.__r(12505).GiftIcon} /> },
-    13139: { default: () => <ActionButton IconComponent={global.__r(12553).MicrophoneIcon} /> },
-    13138: { default: p => p.canSendVoiceMessage ? React.createElement(global.__r(13139).default) :
-      <ActionButton IconComponent={global.__r(5917).SendMessageIcon} brand /> },
+    [M.ChatInputSendAndGiftButton]: { default: () => <RN.View style={{ flexDirection: "row", gap: 6 }}>
+      <ActionButton IconComponent={global.__r(M.MediaKeyboardButtonIcon).MediaKeyboardButtonIcon} />
+      {React.createElement(global.__r(M.ChatInputActionButtonApps).default)}{React.createElement(global.__r(M.ChatInputActionButtonGiftOrThread).default, { shouldShowGiftButton: true })}</RN.View> },
+    [M.ChatInputActionButtonApps]: { default: () => <ActionButton IconComponent={global.__r(M.AppsIcon).AppsIcon} /> },
+    [M.ChatInputActionButtonGiftOrThread]: { default: () => <ActionButton IconComponent={global.__r(M.GiftIcon).GiftIcon} /> },
+    [M.VoiceMessageButton]: { default: () => <ActionButton IconComponent={global.__r(M.MicrophoneIcon).MicrophoneIcon} /> },
+    [M.ChatInputSendButton]: { default: p => p.canSendVoiceMessage ? React.createElement(global.__r(M.VoiceMessageButton).default) :
+      <ActionButton IconComponent={global.__r(M.SendMessageIcon).SendMessageIcon} brand /> },
   };
 }
 // The channel's ID is its creation date, like every Discord ID.
@@ -260,7 +262,7 @@ function Alert(p) {
     </RN.View>
   </RN.View>;
 }
-// YouBarButton (18628): Discord's IconButton, "tertiary" (a bare icon), or "secondary-overlay" over a nameplate.
+// YouBarButton: Discord's IconButton, "tertiary" (a bare icon), or "secondary-overlay" over a nameplate.
 function YouBarButton(p) {
   return <RN.Pressable accessibilityLabel={p.accessibilityLabel} onPress={p.onPress} style={{ height: 40, minWidth: 40, paddingHorizontal: p.badge ? 10 : 0, borderRadius: 20,
     flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", backgroundColor: p.hasNameplate || p.badge ? D.tok("BACKGROUND_MOD_SUBTLE") : "transparent" }}>
@@ -269,7 +271,7 @@ function YouBarButton(p) {
 }
 // The profile bar under the server and channel lists: avatar, name and status, then the bell and what Venus adds.
 function YouBar({ defined }) {
-  const Bell = defined[18631].exports.default;
+  const Bell = defined[M.YouBarButtons].exports.default;
   return <RN.View style={{ width: D.W, minHeight: "100vh", backgroundColor: D.tok("BACKGROUND_BASE_LOWEST"), justifyContent: "flex-end" }}>
     <RN.View style={{ marginLeft: 8, marginRight: 12, marginBottom: 12, flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 84, paddingRight: 8, height: 64,
       borderRadius: 20, borderWidth: 1, borderColor: D.tok("BORDER_SUBTLE"), backgroundColor: D.tok("BACKGROUND_BASE_LOWER") }}>
@@ -286,7 +288,7 @@ const SPANISH = [{ id: "1", channel_id: CHAT, content: "¡Hola a todos! ¿Quién
   { id: "3", channel_id: CHAT, content: "Wait, wrong link", author: { id: "123456789012345678", username: "venus" }, state: "SENT", type: 0 },
   { id: "4", channel_id: CHAT, content: "Let me clean these up", author: { id: "123456789012345678", username: "venus" }, state: "SENT", type: 0 }];
 function Chat({ defined }) {
-  const Wrapper = defined[11606].exports.default;
+  const Wrapper = defined[M.ChatViewWrapper].exports.default;
   return <RN.View style={{ width: D.W, height: 520, backgroundColor: D.tok("BACKGROUND_BASE_LOWER") }}>
     <RN.View style={{ height: 52, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: D.tok("BORDER_SUBTLE") }}>
       {React.createElement(D.makeIcon("HashmarkIcon"), { size: "sm", color: D.tok("CHANNEL_ICON") })}<D.Text variant="text-md/bold" color="text-strong">general</D.Text></RN.View>
@@ -306,7 +308,7 @@ function Chat({ defined }) {
     </Wrapper>
   </RN.View>;
 }
-// What Venus adds to chat rows: each stand-in message goes through the real runtime's row hook (8348), and the row is drawn
+// What Venus adds to chat rows: each stand-in message goes through the real runtime's row hook (RowGenerator), and the row is drawn
 // from what comes back, the way the native chat draws Message: the tag pill (tagText and colors) after the name, and the
 // call-to-action button (ctaButton) under the content.
 const ADDITIONS = [
@@ -352,7 +354,7 @@ function ChatAdditions({ defined }) {
   // stand-in does the same by generating its rows again for a moment after it opens.
   const [, redraw] = React.useState(0);
   React.useEffect(() => { let n = 0; const t = setInterval(() => { redraw(v => v + 1); if (++n >= 10) clearInterval(t); }, 200); return () => clearInterval(t); }, []);
-  const Generator = defined[8348].exports.default, gen = new Generator();
+  const Generator = defined[M.RowGenerator].exports.default, gen = new Generator();
   const rows = ADDITIONS.map(m => ({ source: m, message: gen.generate({ rowType: 1, message: m }).message }));
   return <RN.View style={{ width: D.W, minHeight: "100vh", backgroundColor: D.tok("BACKGROUND_BASE_LOWER") }}>
     <RN.View style={{ height: 52, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: D.tok("BORDER_SUBTLE") }}>
@@ -392,7 +394,7 @@ window.fetch = (url, o) => /manti\.vendicated\.dev/.test(String(url)) ?
   Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(/admins/.test(url) ? [] : { success: true, reviews: REVIEWS }) }) : realFetch(url, o);
 // A profile: banner, avatar, name, then its cards ending with the note (and what Venus adds after it).
 function Profile({ defined }) {
-  const Note = defined[15734].exports.default;
+  const Note = defined[M.UserProfileNote].exports.default;
   return <RN.View style={{ width: D.W, minHeight: "100vh", backgroundColor: D.tok("BACKGROUND_BASE_LOWER") }}>
     <RN.View style={{ height: 110, backgroundColor: "#3ba55c" }} />
     <RN.View style={{ paddingHorizontal: 16, marginTop: -44, gap: 4 }}>
@@ -423,7 +425,7 @@ function EmojiRow() {
 }
 function MessageMenu(p) {
   const Row = r => <D.TableRow key={r[0]} label={T_(r[0])} arrow={!!r[2]} variant={r[3]} icon={<D.TableRowIcon IconComponent={D.makeIcon(r[1])} variant={r[3]} />} onPress={() => {}} />;
-  const Emoji = global.__r(12014).default;
+  const Emoji = global.__r(M.EmojiRow).default;
   return <ActionSheet header={<Emoji message={p.message} />}>
     <RN.View style={{ paddingHorizontal: 16, paddingBottom: 24, gap: 16 }}>
       {MESSAGE_GROUPS.map((g, i) => <D.TableRowGroup key={i}>{g.map(Row)}</D.TableRowGroup>)}
@@ -432,7 +434,7 @@ function MessageMenu(p) {
 }
 // Discord's server sheet: the server, its buttons, a few rows, then the join request row.
 function GuildSheet({ defined }) {
-  const Join = defined[15349].exports.default;
+  const Join = defined[M.GuildActionSheetJoinRequestRow].exports.default;
   return <ActionSheet>
     <RN.View style={{ paddingHorizontal: 16, paddingBottom: 24, gap: 16 }}>
       <RN.View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: D.tok("BACKGROUND_SURFACE_HIGH"), alignItems: "center", justifyContent: "center" }}>
@@ -483,7 +485,7 @@ function guildBarItem(section, index) {
   if (section === SECTIONS.SEPARATOR) return <RN.View key="sep" style={{ alignSelf: "center", width: 32, height: 2, borderRadius: 1, marginVertical: 5, backgroundColor: D.tok("BACKGROUND_MOD_STRONG") }} />;
   if (section === SECTIONS.MESSAGES) return <RN.View key="dm" style={iconBox(D.tok("BACKGROUND_BRAND"), 16)}>{React.createElement(D.makeIcon("ChatIcon"), { size: "md", color: "#fff" })}</RN.View>;
   // Through GuildStore and AvatarUtils.getGuildIconSource, like Discord's GuildsBarGuild, so Edit servers locally shows here too.
-  const store = global.__r(5059).default, g = store.getGuild(guilds[index].id) || guilds[index], source = g.icon ? global.__r(1416).default.getGuildIconSource({ id: g.id, icon: g.icon, size: 96 }) : null;
+  const store = global.__r(M.GuildStore).default, g = store.getGuild(guilds[index].id) || guilds[index], source = g.icon ? global.__r(M.AvatarUtils).default.getGuildIconSource({ id: g.id, icon: g.icon, size: 96 }) : null;
   return <RN.View key={g.id} style={[iconBox(D.tok("BACKGROUND_SURFACE_HIGH"), 16), { position: "relative", overflow: "visible" }]}>
     {g.icon ? <RN.Image source={source || {}} style={{ width: 48, height: 48, borderRadius: 16 }} /> :
       <D.Text variant="text-md/semibold" color="text-strong">{g.name.split(" ").filter(Boolean).map(w => w[0]).join("").slice(0, 3)}</D.Text>}
@@ -492,7 +494,7 @@ function guildBarItem(section, index) {
 }
 const iconBox = (bg, r) => ({ alignSelf: "center", width: 48, height: 48, borderRadius: r, backgroundColor: bg, alignItems: "center", justifyContent: "center", marginVertical: 4 });
 function GuildBar({ defined }) {
-  const props = defined[18524].exports.default(), data = props.listDataProps;
+  const props = defined[M.useGuildsBarProps].exports.default(), data = props.listDataProps;
   const items = [[SECTIONS.MESSAGES, 0], [SECTIONS.SEPARATOR, 0], [SECTIONS.GUILD, 0], [SECTIONS.GUILD, 1], [SECTIONS.GUILD, 2]];
   return <RN.View style={{ width: 72, paddingTop: 8, backgroundColor: D.tok("BACKGROUND_BASE_LOWEST") }}>
     {items.map(([s, i], n) => <RN.View key={n} style={{ height: data.itemSize(s), justifyContent: "center" }}>{data.renderItem(s, i)}</RN.View>)}
@@ -501,14 +503,14 @@ function GuildBar({ defined }) {
 // The channel list next to it, so the bar sits in context.
 function Channels() {
   return <RN.View style={{ flex: 1, backgroundColor: D.tok("BACKGROUND_BASE_LOWER"), borderTopLeftRadius: 16, padding: 16, gap: 10 }}>
-    <D.Text variant="heading-md/bold" color="text-strong">{(global.__r(5059).default.getGuild(guild.id) || guild).name}</D.Text>
+    <D.Text variant="heading-md/bold" color="text-strong">{(global.__r(M.GuildStore).default.getGuild(guild.id) || guild).name}</D.Text>
     {["general", "clips", "memes", "lfg"].map(c => <RN.View key={c} style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
       {React.createElement(D.makeIcon("HashmarkIcon"), { size: "sm", color: D.tok("CHANNEL_ICON") })}<D.Text variant="text-md/medium" color="text-muted">{c}</D.Text></RN.View>)}
   </RN.View>;
 }
 // Discord's hold menu for a server: a floating card of rows next to the icon.
 function GuildMenu({ defined }) {
-  const items = defined[18518].exports.default(GUILD === guild.id ? GUILD : guild.id);
+  const items = defined[M.getGuildsBarGuildMenuItems].exports.default(GUILD === guild.id ? GUILD : guild.id);
   return <RN.View style={{ position: "absolute", left: 76, top: 120, width: 240, borderRadius: 16, overflow: "hidden", backgroundColor: D.tok("BACKGROUND_SURFACE_HIGHEST"),
     shadowColor: "#000", shadowOpacity: 0.35, shadowRadius: 16 }}>
     {items.map((it, i) => <RN.Pressable key={i} onPress={it.action} accessibilityLabel={it.label}
@@ -518,9 +520,9 @@ function GuildMenu({ defined }) {
   </RN.View>;
 }
 
-// Discord's Settings screen: its own sections around Account, run through createList (11778), which Venus hooks to add
+// Discord's Settings screen: its own sections around Account, run through createList, which Venus hooks to add
 // its section. Discord's rows are labels only; Venus's rows are the real registry nodes.
-// Discord 350.8's own sections and rows (SettingsOverviewScreen 17675), with each row's icon from its setting def.
+// Discord 350.8's own sections and rows (SettingsOverviewScreen), with each row's icon from its setting def.
 const DISCORD_SECTIONS = [["Account Settings", [["PREMIUM", "Get Nitro", "NitroWheelIcon"], ["ACCOUNT", "Account", "UserCircleIcon"],
   ["CONTENT_AND_SOCIAL", "Content & Social", "FriendsIcon"], ["DATA_AND_PRIVACY", "Data & Privacy", "ShieldLockIcon"],
   ["SPONSORED_CONTENT_PREFERENCES", "Sponsored Content", "QuestsIcon"], ["FAMILY_CENTER", "Family Center", "GroupIcon"],
@@ -537,14 +539,14 @@ const DISCORD_SECTIONS = [["Account Settings", [["PREMIUM", "Get Nitro", "NitroW
   [null, [["LOGOUT", "Log Out", "DoorExitIcon"]]]];
 function SettingsScreen({ defined, registry }) {
   const plain = Object.fromEntries(DISCORD_SECTIONS.flatMap(([, rows]) => rows.map(([id, label, icon]) => [id, { type: "route", title: label, IconComponent: D.makeIcon(icon) }])));
-  const config = defined[11778].exports.createList({ sections: DISCORD_SECTIONS.map(([label, rows]) => ({ label, settings: rows.map(r => r[0]) })) });
-  const List = defined[16609] ? defined[16609].exports.SettingsList : null;
+  const config = defined[M.createSettingsList].exports.createList({ sections: DISCORD_SECTIONS.map(([label, rows]) => ({ label, settings: rows.map(r => r[0]) })) });
+  const List = defined[M.SettingsList] ? defined[M.SettingsList].exports.SettingsList : null;
   const all = Object.assign({}, registry, plain);
-  // Through toSettingListItems (16612) like Discord's list, which leaves out rows Remove anything took away.
-  const toItems = global.__r(16612).toSettingListItems, listed = typeof toItems === "function" ? toItems(config) : config;
-  const render = global.__r(16611).renderSettingItem;
+  // Through toSettingListItems like Discord's list, which leaves out rows Remove anything took away.
+  const toItems = global.__r(M.SettingScreens).toSettingListItems, listed = typeof toItems === "function" ? toItems(config) : config;
+  const render = global.__r(M.SettingRenderer).renderSettingItem;
   const [, bump] = React.useState(0);
-  React.useEffect(() => { const store = global.__r(16433).default; return store && store.subscribe ? store.subscribe(() => bump(n => n + 1)) : undefined; }, []);
+  React.useEffect(() => { const store = global.__r(M.SettingBlocklistStore).default; return store && store.subscribe ? store.subscribe(() => bump(n => n + 1)) : undefined; }, []);
   // mode=on starts removal mode from the Remove anything page (drawn out of sight), so every row shows its X.
   const node = registry.VENUS_HIDEANYTHING, Page = q.get("mode") === "on" && node && node.screen && node.screen.getComponent();
   React.useEffect(() => {
@@ -560,7 +562,7 @@ function SettingsScreen({ defined, registry }) {
         {section.settings.map(id => { const n = all[id]; if (!n) return null;
           const title = n.useTitle ? n.useTitle() : n.title, desc = n.useDescription ? n.useDescription() : null;
           const row = <D.TableRow label={title} subLabel={desc} icon={n.IconComponent ? <D.TableRowIcon IconComponent={n.IconComponent} /> : null} arrow />;
-          // Through renderSettingItem (16611) as Discord draws each row, so removal mode marks it.
+          // Through renderSettingItem as Discord draws each row, so removal mode marks it.
           return <React.Fragment key={id}>{render ? render({ setting: id, row }) : row}</React.Fragment>; })}
       </D.TableRowGroup>)}
     </RN.View>
@@ -595,8 +597,8 @@ function useStartRemoving() {
 }
 function RemoveMode({ defined, registry }) {
   const node = registry.VENUS_HIDEANYTHING, Page = node && node.screen && node.screen.getComponent();
-  const App = defined[16408].exports.default, Messages = defined[18181].exports.default, Dm = defined[14622].exports.default;
-  const Contact = defined[15855].exports.default, Pill = defined[9559].exports.default, Actions = defined[13115].exports.default, Send = defined[13138].exports.default;
+  const App = defined[M.AppContainer].exports.default, Messages = defined[M.MessagesHeader].exports.default, Dm = defined[M.PrivateChannelButtons].exports.default;
+  const Contact = defined[M.UserProfileContactButtons].exports.default, Pill = defined[M.YouBannerDecorations].exports.default, Actions = defined[M.ChatInputSendAndGiftButton].exports.default, Send = defined[M.ChatInputSendButton].exports.default;
   useStartRemoving();
   const card = { marginHorizontal: 12, borderRadius: 16, padding: 12, backgroundColor: D.tok("BACKGROUND_BASE_LOWER") };
   return <RN.View style={{ width: 412, minHeight: "100vh", backgroundColor: D.tok("BACKGROUND_BASE_LOWEST") }}>
@@ -624,12 +626,12 @@ export function Scene({ name, defined, registry }) {
   const [sheets, setSheets] = React.useState([]);
   host = { show: (key, content) => setSheets(list => list.filter(s => s.key !== key).concat([{ key, content }])), hide: key => setSheets(list => list.filter(s => s.key !== key)) };
   React.useEffect(() => {
-    if (name === "hiddenChannel") defined[1099].exports.transitionTo("/channels/" + guild.id + "/" + LOCKED);
-    if (name === "bulkDelete") host.show("MessageLongPressActionSheet", React.createElement(defined[11974].exports.default, { message: SPANISH[3], channel: { id: CHAT }, onClose() {} }));
-    if (name === "messageMenu") host.show("MessageLongPressActionSheet", React.createElement(defined[11974].exports.default, { message: SPANISH[0], onClose() {} }));
+    if (name === "hiddenChannel") defined[M.NavigationUtils].exports.transitionTo("/channels/" + guild.id + "/" + LOCKED);
+    if (name === "bulkDelete") host.show("MessageLongPressActionSheet", React.createElement(defined[M.LongPressMessageActionSheet].exports.default, { message: SPANISH[3], channel: { id: CHAT }, onClose() {} }));
+    if (name === "messageMenu") host.show("MessageLongPressActionSheet", React.createElement(defined[M.LongPressMessageActionSheet].exports.default, { message: SPANISH[0], onClose() {} }));
     if (name === "serverSheet") host.show("guild", <GuildSheet defined={defined} />);
     if (name === "longMessageFailed" || name === "longEdit") {
-      const actions = defined[6011].exports.default, line = "Here's everything from tonight's planning call, so nobody has to ask again. ";
+      const actions = defined[M.MessageActionCreators].exports.default, line = "Here's everything from tonight's planning call, so nobody has to ask again. ";
       global.__venusPatches.setSetting("splitMessages", true);
       // After the language pack has loaded (lang=), as it has long before anyone sends in Discord.
       setTimeout(() => {
@@ -638,18 +640,18 @@ export function Scene({ name, defined, registry }) {
       }, 300);
     }
     const kind = q.get("kind") || "message", rawMenu = id => host.show("RawMenu", React.createElement(defined[id].exports.default, { channelId: RAW_CH[q.get("ch")] || RAW_CH.text }));
-    if (name === "viewRawMenu") host.show("MessageLongPressActionSheet", React.createElement(defined[11974].exports.default, { message: RAW_MESSAGE, channel: { id: CHAT }, onClose() {} }));
-    if (name === "viewRawChannel") rawMenu(q.get("ch") === "thread" ? 18269 : q.get("ch") === "post" ? 10966 : 10609);
+    if (name === "viewRawMenu") host.show("MessageLongPressActionSheet", React.createElement(defined[M.LongPressMessageActionSheet].exports.default, { message: RAW_MESSAGE, channel: { id: CHAT }, onClose() {} }));
+    if (name === "viewRawChannel") rawMenu(q.get("ch") === "thread" ? M.ThreadLongPressActionSheet : q.get("ch") === "post" ? M.LongPressForumPostActionSheet : M.ChannelLongPressActionSheet);
     if (name === "viewRawRole" || name === "viewRaw" && kind === "role") autoHold(ROLES[0][0]);
     if (name === "viewRaw") {
-      if (kind === "message") { host.show("MessageLongPressActionSheet", React.createElement(defined[11974].exports.default, { message: RAW_MESSAGE, channel: { id: CHAT }, onClose() {} })); autoTap("View raw data"); }
-      if (kind === "channel") { rawMenu(q.get("ch") === "thread" ? 18269 : q.get("ch") === "post" ? 10966 : 10609); autoTap("View raw data"); }
+      if (kind === "message") { host.show("MessageLongPressActionSheet", React.createElement(defined[M.LongPressMessageActionSheet].exports.default, { message: RAW_MESSAGE, channel: { id: CHAT }, onClose() {} })); autoTap("View raw data"); }
+      if (kind === "channel") { rawMenu(q.get("ch") === "thread" ? M.ThreadLongPressActionSheet : q.get("ch") === "post" ? M.LongPressForumPostActionSheet : M.ChannelLongPressActionSheet); autoTap("View raw data"); }
       if (kind === "user") autoTap("View raw data");
-      if (kind === "server") { const row = defined[18518].exports.default(guild.id).find(it => it.label === "View raw data"); if (row) row.action(); else console.warn("No View raw data row"); }
+      if (kind === "server") { const row = defined[M.getGuildsBarGuildMenuItems].exports.default(guild.id).find(it => it.label === "View raw data"); if (row) row.action(); else console.warn("No View raw data row"); }
       if (q.get("tab") === "content") setTimeout(() => autoTap("Raw content"), 400);
     }
-    if (name === "serverEdit") { const row = defined[18518].exports.default((guilds[Number(q.get("server")) || 0] || guild).id).find(it => it.label === "Edit locally"); if (row) row.action(); else console.warn("No Edit locally row"); }
-    if (name === "serverInfo") { const row = defined[18518].exports.default(guild.id).find(it => it.label === "Server info"); if (row) row.action(); else console.warn("No Server info row"); }
+    if (name === "serverEdit") { const row = defined[M.getGuildsBarGuildMenuItems].exports.default((guilds[Number(q.get("server")) || 0] || guild).id).find(it => it.label === "Edit locally"); if (row) row.action(); else console.warn("No Edit locally row"); }
+    if (name === "serverInfo") { const row = defined[M.getGuildsBarGuildMenuItems].exports.default(guild.id).find(it => it.label === "Server info"); if (row) row.action(); else console.warn("No Server info row"); }
     // A hold: the pill's own onLongPress, found through React's props on the element (a browser has no long press).
     // Retried until the pill is drawn: with lang= it waits for the language pack, and its label isn't English.
     if (name === "readAllHold") { let tries = 0; const hold = () => {
@@ -666,14 +668,14 @@ export function Scene({ name, defined, registry }) {
   if (name === "removeMode" && !sheets.length) return <RemoveMode defined={defined} registry={registry} />;
   if (/^remove(Profile|Menu|Headers|Guild|Message|Details)$/.test(name) && !sheets.length) return <RemoveScene defined={defined} registry={registry} dim={name === "removeGuild"}>
     {name === "removeHeaders" ? <HeadersScreen defined={defined} /> : name === "removeDetails" ? <DetailsScreen defined={defined} /> : name === "removeGuild" ? <GuildMenuSheet defined={defined} /> :
-      name === "removeMessage" ? <RN.View style={{ marginTop: 24 }}>{React.createElement(defined[11974].exports.default, { message: SPANISH[2], channel: { id: CHAT }, onClose() {} })}</RN.View> :
+      name === "removeMessage" ? <RN.View style={{ marginTop: 24 }}>{React.createElement(defined[M.LongPressMessageActionSheet].exports.default, { message: SPANISH[2], channel: { id: CHAT }, onClose() {} })}</RN.View> :
       <ProfileScreen defined={defined} />}</RemoveScene>;
   if (!sheets.length && (name === "viewRawProfile" || name === "viewRawRole" || name === "viewRaw" && (q.get("kind") === "user" || q.get("kind") === "role")))
     return <RN.View style={{ width: D.W, minHeight: 640, backgroundColor: D.tok("BACKGROUND_BASE_LOWER") }}><ProfileScreen defined={defined} /></RN.View>;
   if (name === "reviews") return <Profile defined={defined} />;
   if (name === "youBar") return <YouBar defined={defined} />;
   if (name === "chatAdditions") return <ChatAdditions defined={defined} />;
-  if (name === "cloneEmoji" && !sheets.length) return <RN.View style={{ width: D.W, minHeight: "100vh", backgroundColor: D.tok("BACKGROUND_SCRIM") }}><RN.View style={{ height: 300 }} />{React.createElement(defined[11066].exports.default, { emojiNode: { id: WAVE.id, alt: WAVE.name, src: "https://cdn.discordapp.com/emojis/" + WAVE.id + ".png" } })}</RN.View>;
+  if (name === "cloneEmoji" && !sheets.length) return <RN.View style={{ width: D.W, minHeight: "100vh", backgroundColor: D.tok("BACKGROUND_SCRIM") }}><RN.View style={{ height: 300 }} />{React.createElement(defined[M.MessageEmojiActionSheet].exports.default, { emojiNode: { id: WAVE.id, alt: WAVE.name, src: "https://cdn.discordapp.com/emojis/" + WAVE.id + ".png" } })}</RN.View>;
   if (name === "translateBar" || name === "bulkDelete" && !sheets.length) return <Chat defined={defined} />;
   if (name === "settings") return <SettingsScreen defined={defined} registry={registry} />;
   const top = sheets[sheets.length - 1];
@@ -707,7 +709,7 @@ const REPORT = ["TbHyMG", "jhJzez"].map(k => EN_TEXT[k]).find(Boolean) || "Repor
 const MENU_ITEMS = [[{ label: T_("GISTta"), action() {} }, { label: T_("Sd8Ixw"), action() {} }, { label: T_("y5MwJy"), action() {} }, { label: T_("PHjkRE"), action() {} }],
   [{ label: T_("ytCpKs"), action() {} }, { label: T_("l4Emac"), variant: "destructive", action() {} }, { label: REPORT, variant: "destructive", action() {} }]];
 function StubContextMenu(p) {
-  const open = q.get("scene") === "removeMenu" || q.get("scene") === "viewRawProfile" || q.get("scene") === "viewRaw" && q.get("kind") === "user", Item = global.__r(15417).ContextMenuItem;
+  const open = q.get("scene") === "removeMenu" || q.get("scene") === "viewRawProfile" || q.get("scene") === "viewRaw" && q.get("kind") === "user", Item = global.__r(M.ContextMenuItem).ContextMenuItem;
   const groups = (p.items || []).map(g => Array.isArray(g) ? g : [g]).filter(g => g.length);
   return <RN.View style={{ position: "relative", zIndex: 5 }}>
     {typeof p.children === "function" ? p.children({ onPress() {} }) : p.children}
@@ -746,7 +748,7 @@ function Bio(p) { return <Section title="Bio"><D.Text variant="text-md/normal" c
 function MemberJoinDates(p) {
   return <RN.View style={{ gap: 8 }}><D.Text variant="text-md/semibold" color="text-strong">{T_("a6XYD9")}</D.Text>
     <RN.View style={{ flexDirection: "row", alignItems: "center", columnGap: 8 }}>
-      <TextWithIcon themeType="dark" icon={React.createElement(global.__r(10495).ClydeIcon, { size: "sm" })} accessibilityLabel="Joined Discord: Apr 23, 2020">Apr 23, 2020</TextWithIcon>
+      <TextWithIcon themeType="dark" icon={React.createElement(global.__r(M.ClydeIcon).ClydeIcon, { size: "sm" })} accessibilityLabel="Joined Discord: Apr 23, 2020">Apr 23, 2020</TextWithIcon>
       <D.Text variant="text-md/medium" color="text-muted" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">•</D.Text>
       <TextWithIcon themeType="dark" icon={<ServerIcon guild={guild} size="XXSMALL" />} accessibilityLabel="Joined Game Night: Sep 2, 2026">Sep 2, 2026</TextWithIcon>
     </RN.View></RN.View>;
@@ -757,12 +759,12 @@ function AboutMe(p) {
     <MemberJoinDates userId={p.userId} guildId={p.guildId} themeType="dark" />
   </RN.View>;
 }
-function FriendRequestButton(p) { const Btn = p.ButtonComponent; return <Btn brand icon={icon(5909, "UserPlusIcon", "sm")} text={T_("7815ae")} />; }
+function FriendRequestButton(p) { const Btn = p.ButtonComponent; return <Btn brand icon={icon(M.UserPlusIcon, "UserPlusIcon", "sm")} text={T_("7815ae")} />; }
 // View raw data: Discord's role chips (a long press opens Copy ID), the channel / thread / forum post hold menu and the message
 // the viewer shows, built the way Discord builds them so Venus finds the same props it finds in Discord.
 function RoleItem({ role, guildId }) {
   const hex = "#" + role.color.toString(16).padStart(6, "0");
-  const hold = () => global.__r(7650).showSimpleActionSheet({ key: "RoleItem", hasIcons: true, options: [{ label: "Copy ID", icon: D.makeIcon("CopyIcon"), onPress() {} }] });
+  const hold = () => global.__r(M.SimpleActionSheet).showSimpleActionSheet({ key: "RoleItem", hasIcons: true, options: [{ label: "Copy ID", icon: D.makeIcon("CopyIcon"), onPress() {} }] });
   return <RN.Pressable onPress={() => {}} onLongPress={hold} style={[CHIP, { gap: 6 }]}><RN.View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: hex }} />
     <D.Text variant="text-sm/medium" color="text-strong">{role.name}</D.Text></RN.Pressable>;
 }
@@ -797,10 +799,10 @@ function autoHold(text, tries = 0) {
   if (tries < 40) setTimeout(() => autoHold(text, tries + 1), 50); else console.warn("No " + text + " to hold");
 }
 function ProfileScreen({ defined }) {
-  const Menu = defined[15639].exports.default, Info = defined[14721].exports.default, Mutuals = defined[15848].exports.default, Contact = defined[15855].exports.default;
-  const Tabs = defined[13541].exports.Tabs, About = defined[14731].exports.default, Roles = defined[7642].exports.default;
-  const Connections = defined[15820].exports.UserProfileAccountConnectionsCard, Note = defined[15734].exports.default;
-  const state = defined[9212].exports.useSegmentedControlState({ items: [{ id: "main", label: T_("LXw470"), page: null }, { id: "activity", label: T_("chq59f"), page: null },
+  const Menu = defined[M.UserProfileOverflowMenu].exports.default, Info = defined[M.UserProfileHeaderName].exports.default, Mutuals = defined[M.UserProfileMutuals].exports.default, Contact = defined[M.UserProfileContactButtons].exports.default;
+  const Tabs = defined[M.Tabs].exports.Tabs, About = defined[M.UserProfileAboutMeCard].exports.default, Roles = defined[M.UserProfileRolesCard].exports.default;
+  const Connections = defined[M.UserProfileConnections].exports.UserProfileAccountConnectionsCard, Note = defined[M.UserProfileNote].exports.default;
+  const state = defined[M.SegmentedControlState].exports.useSegmentedControlState({ items: [{ id: "main", label: T_("LXw470"), page: null }, { id: "activity", label: T_("chq59f"), page: null },
     { id: "wishlist", label: T_("7lZ31J"), page: null }] });
   return <RN.View style={{ backgroundColor: D.tok("BACKGROUND_BASE_LOWER") }}>
     <RN.View style={{ height: 120, backgroundColor: "#4e3d6b" }}>
@@ -823,13 +825,13 @@ function ProfileScreen({ defined }) {
 // The Messages tab and a server's channel list, each placed under the header height Discord measures for it.
 function SearchPill(p) {
   return <RN.Pressable onPress={p.onPress} style={{ flexGrow: 1, height: 40, borderRadius: 20, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center",
-    backgroundColor: D.tok("BACKGROUND_MOD_SUBTLE") }}>{icon(7367, "MagnifyingGlassIcon", "sm")}<D.Text variant="text-md/semibold" color="text-default">{T_("5h0QOP")}</D.Text></RN.Pressable>;
+    backgroundColor: D.tok("BACKGROUND_MOD_SUBTLE") }}>{icon(M.MagnifyingGlassIcon, "MagnifyingGlassIcon", "sm")}<D.Text variant="text-md/semibold" color="text-default">{T_("5h0QOP")}</D.Text></RN.Pressable>;
 }
 function GuildSearchAndInvite(p) {
   return <RN.View style={{ flexDirection: "row", gap: 8 }}>
     <SearchPill onPress={() => {}} onPressIn={() => {}} onPressOut={() => {}} />
-    {React.createElement(global.__r(8041).IconButton, { icon: icon(5909, "UserPlusIcon", "sm"), accessibilityLabel: T_("VINpSK"), onPress() {}, onPressDisabled() {} })}
-    {React.createElement(global.__r(8041).IconButton, { icon: icon(9204, "CalendarIcon", "sm"), accessibilityLabel: T_("tlopTM"), onPress() {} })}
+    {React.createElement(global.__r(M.IconButton).IconButton, { icon: icon(M.UserPlusIcon, "UserPlusIcon", "sm"), accessibilityLabel: T_("VINpSK"), onPress() {}, onPressDisabled() {} })}
+    {React.createElement(global.__r(M.IconButton).IconButton, { icon: icon(M.CalendarIcon, "CalendarIcon", "sm"), accessibilityLabel: T_("tlopTM"), onPress() {} })}
   </RN.View>;
 }
 function DmRows({ n }) {
@@ -839,8 +841,8 @@ function DmRows({ n }) {
       <D.Text variant="text-md/semibold" color="text-strong">{name}</D.Text></RN.View>)}</RN.View>;
 }
 function HeadersScreen({ defined }) {
-  const Messages = defined[18181].exports.default, specs = defined[18180].exports.default(), Search = defined[13172].exports.default;
-  const height = defined[18285].exports.useRedesignGuildHeaderHeight(guild);
+  const Messages = defined[M.MessagesHeader].exports.default, specs = defined[M.useMessagesSpecs].exports.default(), Search = defined[M.GuildSearchAndInvite].exports.default;
+  const height = defined[M.RedesignGuildHeader].exports.useRedesignGuildHeaderHeight(guild);
   return <RN.View style={{ gap: 12 }}>
     <Caption>MESSAGES TAB</Caption>
     <RN.View style={{ marginHorizontal: 12, borderRadius: 16, overflow: "hidden", backgroundColor: D.tok("BACKGROUND_BASE_LOWER") }}>
@@ -858,7 +860,7 @@ function HeadersScreen({ defined }) {
 }
 // The server menu: header with the Community Server pill, the button row, its rows and switches, then Server Emoji.
 function CommunityPill(p) {
-  return <RN.View style={[CHIP, { alignSelf: "flex-start", gap: 6, paddingVertical: 4 }]}>{icon(9151, "GlobeEarthIcon", "xs")}
+  return <RN.View style={[CHIP, { alignSelf: "flex-start", gap: 6, paddingVertical: 4 }]}>{icon(M.GlobeEarthIcon, "GlobeEarthIcon", "xs")}
     <D.Text variant="text-sm/semibold" color="text-strong">{T_("K7iRig")}</D.Text></RN.View>;
 }
 function GuildSheetHeader() {
@@ -870,11 +872,11 @@ function GuildSheetHeader() {
   </RN.View>;
 }
 function GuildTabItems() {
-  const B = global.__r(8041).IconButton;
+  const B = global.__r(M.IconButton).IconButton;
   return <RN.View style={{ flexDirection: "row", gap: 8 }}>
-    <B variant="secondary" grow label="9 Boosts" icon={icon(10072, "BoostGemIcon", "md")} onPress={() => {}} />
-    <B variant="secondary" grow label={T_("VINpSK")} icon={icon(5909, "UserPlusIcon", "md")} onPress={() => {}} />
-    <B variant="secondary" grow label={T_("HcoRu0")} icon={icon(9195, "BellIcon", "md")} onPress={() => {}} />
+    <B variant="secondary" grow label="9 Boosts" icon={icon(M.BoostGemIcon, "BoostGemIcon", "md")} onPress={() => {}} />
+    <B variant="secondary" grow label={T_("VINpSK")} icon={icon(M.UserPlusIcon, "UserPlusIcon", "md")} onPress={() => {}} />
+    <B variant="secondary" grow label={T_("HcoRu0")} icon={icon(M.BellIcon, "BellIcon", "md")} onPress={() => {}} />
   </RN.View>;
 }
 const named = (name, fn) => { fn.displayName = name; return fn; };
@@ -908,7 +910,7 @@ function GuildEmoji() {
     {["🔺", "🐸", "🔻", "😏", "🥹", "⭐", "📺", "🤣"].map(e => <D.Text key={e} variant="heading-lg/bold" color="text-strong">{e}</D.Text>)}</RN.View></Section>;
 }
 function GuildMenuSheet({ defined }) {
-  const Header = defined[15338].exports.default, TabItems = defined[15344].exports.default, A = defined[15268].exports, Emoji = defined[15352].exports.default;
+  const Header = defined[M.GuildActionSheetHeader].exports.default, TabItems = defined[M.GuildActionSheetTabItems].exports.default, A = defined[M.GuildActionSheetActions].exports, Emoji = defined[M.GuildActionSheetEmojiSection].exports.default;
   return <RN.View style={{ backgroundColor: D.tok("MOBILE_ACTIONSHEET_BACKGROUND"), borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 16, gap: 16, marginTop: 24 }}>
     <Header guild={guild} />
     <TabItems guild={guild} />
@@ -920,24 +922,24 @@ function GuildMenuSheet({ defined }) {
 // ---- A DM's details (removeDetails).
 const DETAIL_BUTTON = { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: D.tok("BACKGROUND_MOD_SUBTLE") };
 const detailButton = (name, id, iconName) => named(name, () => <RN.Pressable onPress={() => {}} style={DETAIL_BUTTON}>{icon(id, iconName, "md")}</RN.Pressable>);
-const SearchButton = detailButton("SearchButton", 7367, "MagnifyingGlassIcon"), MuteButton = detailButton("MuteButton", 9195, "BellIcon");
-const SettingsButton = detailButton("SettingsButton", 10676, "SettingsIcon");
+const SearchButton = detailButton("SearchButton", M.MagnifyingGlassIcon, "MagnifyingGlassIcon"), MuteButton = detailButton("MuteButton", M.BellIcon, "BellIcon");
+const SettingsButton = detailButton("SettingsButton", M.SettingsIcon, "SettingsIcon");
 function NavigationHeader() {
   return <RN.View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 4, gap: 8 }}>
-    {icon(11974, "ArrowLargeLeftIcon", "md")}<RN.View style={{ flex: 1 }} />
+    {icon(M.ArrowLargeLeftIcon, "ArrowLargeLeftIcon", "md")}<RN.View style={{ flex: 1 }} />
     <SearchButton /><MuteButton /><SettingsButton /></RN.View>;
 }
 function DetailsTransition(p) { return <RN.View>{p.items.map(item => <RN.View key={item.key}>{p.renderItem(item)}</RN.View>)}</RN.View>; }
 const DETAIL_TABS = [["members", "9Oq93m", "Members"], ["media", "Aw9+/M", "Media"], ["pins", "/MoGoB", "Pins"], ["links", "DFSvTt", "Links"], ["files", "WgVYR/", "Files"]]
   .map(([id, key, label]) => ({ id, label: EN_TEXT[key] || label, page: null, count: 0 }));
 function DetailsTabs({ defined }) {
-  const state = defined[19500].exports.useSearchSegmentedControlState({ items: DETAIL_TABS, visibleTabs: DETAIL_TABS.map(t => t.id) });
-  const Item = defined[9214].exports.SegmentedControlItem;
+  const state = defined[M.useSearchSegmentedControlState].exports.useSearchSegmentedControlState({ items: DETAIL_TABS, visibleTabs: DETAIL_TABS.map(t => t.id) });
+  const Item = defined[M.SegmentedControlItem].exports.SegmentedControlItem;
   return <RN.View style={{ flexDirection: "row", paddingHorizontal: 12, gap: 6, borderBottomWidth: 1, borderColor: D.tok("BORDER_SUBTLE") }}>
     {state.items.map((item, i) => <Item key={item.id} state={state} index={i} />)}</RN.View>;
 }
 function DetailsMembers({ defined }) {
-  const action = defined[12051].exports.default({ channel: { id: RAW_CH.dm, isDM: () => true, isMultiUserDM: () => false } });
+  const action = defined[M.useMemberListAction].exports.default({ channel: { id: RAW_CH.dm, isDM: () => true, isMultiUserDM: () => false } });
   return <RN.View style={{ paddingHorizontal: 16 }}>{action.listActionRenderer()}
     <D.Text variant="text-md/semibold" color="text-muted" style={{ marginTop: 24, marginBottom: 8 }}>Members — 2</D.Text>
     <RN.View style={{ borderRadius: 16, backgroundColor: D.tok("BACKGROUND_MOD_SUBTLE") }}>{["Adreanne", "Venus"].map((name, i) =>
@@ -946,7 +948,7 @@ function DetailsMembers({ defined }) {
         <D.Text variant="text-md/bold" color="text-strong">{name}</D.Text></RN.View>)}</RN.View></RN.View>;
 }
 function DetailsScreen({ defined }) {
-  const Bar = defined[19512].exports.default;
+  const Bar = defined[M.ChannelDetailsNavigationBar].exports.default;
   return <RN.View style={{ paddingTop: 8 }}>
     <Bar />
     <RN.View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
@@ -958,7 +960,7 @@ function DetailsScreen({ defined }) {
 }
 function RemoveScene({ defined, registry, children }) {
   const node = registry.VENUS_HIDEANYTHING, Page = node && node.screen && node.screen.getComponent();
-  const App = defined[16408].exports.default;
+  const App = defined[M.AppContainer].exports.default;
   useStartRemoving();
   return <RN.View style={{ width: D.W, minHeight: "100vh", backgroundColor: D.tok("BACKGROUND_BASE_LOWEST") }}>
     <App>{children}<RN.View style={{ height: 180 }} /></App>

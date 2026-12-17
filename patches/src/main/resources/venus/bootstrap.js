@@ -3,84 +3,585 @@
     "use strict";
     if (global.__venusPatches) return;
     const features = /*__FEATURES__*/;
+    // Metro modules by name for the pinned Discord build, written by scripts/hbc/pin_build.py. The build
+    // turns each M.<name> into its number, so the shipped runtime reads plain IDs.
+    const M = {
+        ActionSheet: 7653,
+        ActionSheetActionCreators: 5619,
+        ActionSheetCloseButton: 7654,
+        AdCreativeType: 6061,
+        AlertActionCreators: 5618,
+        AnnouncementsIcon: 6764,
+        AppContainer: 16408,
+        AppIconConstants: 10027,
+        AppIconPremiumManager: 20123,
+        AppIconRows: 17582,
+        AppIconsCoachmark: 19740,
+        ApplicationActionCreators: 7613,
+        AppsIcon: 6776,
+        AppStateStore: 2123,
+        ArrowAngleLeftUpIcon: 12018,
+        ArrowAngleRightUpIcon: 9012,
+        ArrowLargeLeftIcon: 6834,
+        ArrowLargeUpIcon: 11724,
+        ArrowSmallRightIcon: 10640,
+        ArrowsUpDownIcon: 13044,
+        AssetRegistry: 84,
+        AtIcon: 6760,
+        AttachmentIcon: 9984,
+        AttachmentUtils: 6519,
+        AudioActionCreators: 5550,
+        AudioManagerActionCreator: 9241,
+        AudioManagerStore: 9232,
+        Auth: 18082,
+        AuthenticationActionCreators: 5858,
+        AuthenticationStore: 502,
+        AvatarUtils: 1416,
+        BackspaceIcon: 11102,
+        BadgeDirectoryActionCreators: 8837,
+        BadgeDirectoryStore: 8832,
+        BadgeId: 8717,
+        BalanceWidgetMenu: 17764,
+        BaseIconImage: 5905,
+        BeakerIcon: 17641,
+        BellIcon: 9195,
+        BellSlashIcon: 10818,
+        BellZIcon: 11532,
+        BlueskyNeutralIcon: 9528,
+        BookmarkIcon: 11522,
+        BookmarkOutlineIcon: 12026,
+        BoostGemIcon: 10072,
+        BoostTier1Icon: 13501,
+        BoostTier2Icon: 18368,
+        BoostTier3Icon: 14089,
+        BottomSheetTitleHeader: 7597,
+        BugIcon: 17824,
+        Button: 5724,
+        ButtonColors: 1191,
+        ButtonConstants: 5729,
+        ButtonGroup: 6040,
+        CalendarIcon: 9204,
+        CallStore: 7972,
+        canEditMessage: 6573,
+        canReplyToMessage: 8420,
+        Card: 6804,
+        ChannelActionCreators: 7955,
+        ChannelDetailsNavigationBar: 19512,
+        ChannelInfo: 18380,
+        ChannelListIcon: 20370,
+        ChannelListStickyHeader: 18287,
+        ChannelLongPressActionSheet: 10609,
+        ChannelNameUtils: 5806,
+        ChannelStore: 5037,
+        ChatBeginningRow: 13382,
+        ChatIcon: 6741,
+        ChatInput: 12871,
+        ChatInputActionButtonApps: 13121,
+        ChatInputActionButtonGiftOrThread: 13125,
+        ChatInputExpressionButton: 13067,
+        ChatInputHeightContext: 9871,
+        ChatInputNativeComponent: 13133,
+        ChatInputSendAndGiftButton: 13115,
+        ChatInputSendButton: 13138,
+        ChatMarkUnreadIcon: 10814,
+        ChatPickerPressable: 414,
+        ChatPlusIcon: 12071,
+        ChatShieldIcon: 19324,
+        ChatSmileIcon: 15057,
+        ChatViewWrapper: 11606,
+        ChatWarningIcon: 13367,
+        CheckmarkLargeIcon: 6825,
+        CheckmarkSmallIcon: 7581,
+        ChevronSmallDownIcon: 12844,
+        ChevronSmallRightIcon: 7664,
+        CircleCheckIcon: 7628,
+        CircleInformationIcon: 5923,
+        CircleXIcon: 6925,
+        ClientThemesBackgroundActionCreators: 17043,
+        ClientThemesBackgroundStore: 5212,
+        Clipboard: 7648,
+        ClipboardListIcon: 6599,
+        ClockIcon: 5928,
+        CloudUpload: 6516,
+        CloudUploaderUtils: 6564,
+        ClydeIcon: 10495,
+        ConnectedAccountsStore: 7421,
+        ConsentActionCreators: 16782,
+        ConsentStore: 5860,
+        ContextMenu: 9991,
+        ContextMenuItem: 15417,
+        ContextMenuPopout: 15419,
+        ContextMenuState: 9993,
+        CopyIcon: 5919,
+        createChannelStream: 12862,
+        createSettingsList: 11778,
+        createStyles: 5188,
+        CrownIcon: 10582,
+        CustomEmojiContent: 11075,
+        DesignText: 5710,
+        DesignVoid: 1188,
+        DeveloperExperimentStore: 9670,
+        DiscordConstants: 1071,
+        Dispatcher: 572,
+        DocumentPicker: 10931,
+        DoorExitIcon: 13760,
+        DoubleCheckmarkIcon: 17675,
+        DoubleTapEmojiEditNudge: 12017,
+        DoubleTapReminderToast: 11456,
+        DoubleTapToReactChatInputBanner: 13165,
+        DoubleTapToReactUtils: 8413,
+        DownloadIcon: 5921,
+        EmbedIcon: 15065,
+        Emoji: 7578,
+        EmojiActionCreators: 11073,
+        EmojiPermissions: 13906,
+        EmojiRow: 12014,
+        EmojiStore: 6066,
+        EnvelopeIcon: 7396,
+        ExperimentStore: 5608,
+        EyeDropperIcon: 17396,
+        EyeIcon: 6931,
+        EyeSlashIcon: 6929,
+        FacebookNeutralIcon: 8516,
+        FastListRenderSections: 18514,
+        FileIcon: 10890,
+        FileUpIcon: 12332,
+        FiltersHorizontalIcon: 16948,
+        FlagIcon: 11096,
+        FolderIcon: 6744,
+        ForegroundServiceManager: 10983,
+        Form: 8185,
+        FormSwitch: 7657,
+        ForumComposer: 10973,
+        ForumIcon: 6758,
+        FriendsIcon: 5904,
+        FullscreenEnterIcon: 16988,
+        GameControllerIcon: 7862,
+        GatewaySocketSingleton: 15458,
+        GestureComponents: 7094,
+        getGuildsBarGuildMenuItems: 18518,
+        getPreCompressionFileSize: 10988,
+        GifIcon: 11123,
+        GIFPickerActionCreators: 11106,
+        GIFPickerHeader: 11116,
+        GIFPickerViewStore: 11105,
+        GifProvider: 11107,
+        GiftIcon: 12505,
+        GlobeEarthIcon: 9151,
+        GorhomBottomSheet: 6941,
+        GroupIcon: 6759,
+        GuildActionCreators: 6582,
+        GuildActionSheetActions: 15268,
+        GuildActionSheetEmojiSection: 15352,
+        GuildActionSheetHeader: 15338,
+        GuildActionSheetJoinRequestRow: 15349,
+        GuildActionSheetTabItems: 15344,
+        GuildAvailabilityStore: 6047,
+        GuildBoostingUtils: 8448,
+        GuildChannelsStore: 5118,
+        GuildMediaStateStore: 15556,
+        GuildMemberCountStore: 5570,
+        GuildMemberStore: 5100,
+        GuildReadStateStore: 9018,
+        GuildRoleStore: 5094,
+        GuildsBarFolderMenuItems: 18519,
+        GuildScheduledEventStore: 5820,
+        GuildSearchAndInvite: 13172,
+        GuildSettingsActionCreators: 9177,
+        GuildSettingsModalLanding: 20369,
+        GuildSettingsStore: 9178,
+        GuildStickersStore: 6108,
+        GuildStore: 5059,
+        GuildSubscriptionsActionCreators: 12049,
+        HapticFeedbackTypes: 5622,
+        HapticUtils: 5621,
+        HashmarkIcon: 17821,
+        HeadphonesIcon: 13446,
+        HeadphonesSlashIcon: 9248,
+        HTTPUtils: 1287,
+        IconButton: 8041,
+        ICYMIStore: 8912,
+        IdIcon: 11388,
+        ImageIcon: 6757,
+        ImagePlusIcon: 18943,
+        ImagesIcon: 13449,
+        ImageSparkleIcon: 12204,
+        ImageUtils: 1498,
+        ImageWarningIcon: 6751,
+        InstagramNeutralIcon: 8518,
+        Intl: 1113,
+        InviteDetails: 13687,
+        isMessageMentioned: 6499,
+        isStaffFromRawUser: 13316,
+        JumpToPresentArrowAsset: 13153,
+        JumpToPresentButton: 13151,
+        JumpToPresentPill: 13152,
+        KeyboardIcon: 11435,
+        KeyIcon: 7284,
+        LanguageIcon: 9555,
+        LaptopPhoneIcon: 16891,
+        LettersIcon: 17721,
+        LinkExternalSmallIcon: 12383,
+        LinkIcon: 5915,
+        ListBulletsIcon: 20436,
+        LocaleStore: 2195,
+        LocalVoiceStateManager: 15496,
+        LockIcon: 6765,
+        Login: 7268,
+        LongPressForumPostActionSheet: 10966,
+        LongPressMessageActionSheet: 11974,
+        LongPressMessageActionSheetUtils: 11982,
+        LurkingStore: 5121,
+        MagicWandIcon: 10801,
+        MagnifyingGlassIcon: 7367,
+        ManageAccountsConstants: 18613,
+        ManageAccountsModal: 18612,
+        markGuildsAsRead: 15323,
+        MarkupChannelMentionRule: 6682,
+        MaskedLinkStore: 7920,
+        MediaEngineContextTypes: 5400,
+        MediaEngineStore: 2136,
+        MediaKeyboardBottomSheetActions: 11401,
+        MediaKeyboardButtonIcon: 13120,
+        MediaSourceUtil: 8846,
+        MediaViewerHeader: 14671,
+        MessageActionCreators: 6011,
+        MessageDataSnowflakeUtils: 11834,
+        MessageEmojiActionSheet: 11066,
+        MessageParser: 8576,
+        MessageRecordUtils: 6118,
+        MessageRequestsButton: 18182,
+        MessageRequestStore: 5379,
+        MessageRequestUtils: 15873,
+        MessagesHandlers: 11830,
+        MessagesHeader: 18181,
+        MessagesItemChannelContent: 18189,
+        MessageStore: 6116,
+        MicrophoneIcon: 12553,
+        MobileAudioSound: 10860,
+        MobilePhoneIcon: 7286,
+        ModalAPI: 5364,
+        MoreHorizontalIcon: 7851,
+        MultiAccountActionCreators: 13318,
+        MultiAccountConstants: 13315,
+        MultiAccountStore: 13314,
+        MurmurHashV3: 1253,
+        MusicIcon: 10569,
+        NativeAudioManagerModule: 9233,
+        NativeFileModule: 1149,
+        NativeMediaManagerModule: 1446,
+        NativePermissionManagerModule: 6543,
+        NavigationUtils: 1099,
+        NavigatorHeader: 6830,
+        NitroUpsellButton: 10006,
+        NitroWheelIcon: 8690,
+        NotificationTextUtils: 10835,
+        NotificationTokenManager: 16255,
+        OAuth2AuthorizeModal: 7836,
+        openManageAccountsModal: 18611,
+        openMediaModal: 8840,
+        OrbsIcon: 8694,
+        PaintbrushThinIcon: 18785,
+        PaintPaletteIcon: 17306,
+        PaperIcon: 14603,
+        PauseGatewaySocket: 15491,
+        PauseIcon: 8856,
+        PencilIcon: 9990,
+        PencilSparkleIcon: 11432,
+        PendingReplyActionCreators: 11984,
+        PermissionStore: 5120,
+        PhoneCallIcon: 9041,
+        PhoneIcon: 12503,
+        PinIcon: 10805,
+        PlayIcon: 7904,
+        playInAppMessageSound: 10854,
+        PlusLargeIcon: 10001,
+        PollsIcon: 11397,
+        PreloadedUserSettingsProto: 1197,
+        PremiumUtils: 2179,
+        PresenceStore: 5571,
+        PressableOpacity: 6811,
+        PrivateChannelButtons: 14622,
+        PrivateChannelCallUtils: 9055,
+        PrivateChannelHeader: 14630,
+        PrivateChannelReadStateStore: 15612,
+        PrivateChannelSortStore: 5378,
+        ProtobufWrappers: 1228,
+        PushNotification: 13307,
+        PushNotificationActionCreators: 13313,
+        PuzzlePieceIcon: 19613,
+        QuestActionCreators: 9664,
+        QuestDataUtils: 9673,
+        QuestDock: 17203,
+        QuestsIcon: 14540,
+        QuestStore: 9628,
+        questUserStatusFromServer: 9637,
+        QuoteIcon: 14904,
+        RawColors: 579,
+        RawGuildEmojiStore: 6067,
+        React: 19,
+        ReactionIcon: 9454,
+        ReactNative: 17,
+        ReadStateActionCreators: 7557,
+        ReadStateStore: 5381,
+        ReadStateTypes: 6049,
+        Reanimated: 1658,
+        RedditNeutralIcon: 9530,
+        RedesignChannelListConstants: 5747,
+        RedesignGuildHeader: 18285,
+        ReferencedMessageStore: 8371,
+        RefreshIcon: 13821,
+        register: 18095,
+        RegistrationStepsUtils: 18084,
+        RegistrationUIStore: 18085,
+        RegistrationUtils: 18092,
+        RelationshipActionCreators: 7958,
+        RelationshipStore: 5130,
+        replyToMessage: 11998,
+        resolveAssetSource: 81,
+        RetryIcon: 10912,
+        RNEnvironment: 120,
+        RNImage: 328,
+        RootNavigationRef: 5365,
+        RootThemeContextProvider: 14474,
+        RowGenerator: 8348,
+        SavedMessagesActions: 11517,
+        SavedMessagesStore: 11514,
+        ScheduledMessageEditContentModal: 10007,
+        ScreenIcon: 9517,
+        SearchBar: 7366,
+        SegmentedControlItem: 9214,
+        SegmentedControlState: 9212,
+        SelectedChannelActionCreators: 6022,
+        SelectedChannelStore: 5091,
+        SelfPresenceStore: 7746,
+        SemanticColorExperiments: 578,
+        SemanticColors: 577,
+        SendMessageIcon: 5917,
+        ServerIcon: 10725,
+        SessionsStore: 5393,
+        SettingBlocklistStore: 16433,
+        SettingHookHarness: 16432,
+        SettingRenderer: 16611,
+        SettingRendererConfig: 16434,
+        SettingsAppearanceThemePickerScreen: 17312,
+        SettingScreens: 16612,
+        SettingsIcon: 10676,
+        SettingsList: 16609,
+        SharedConstants: 1082,
+        ShieldIcon: 10799,
+        ShieldLockIcon: 14563,
+        ShieldUserIcon: 9161,
+        ShopIcon: 13028,
+        showCustomColorPickerActionSheet: 12386,
+        showForLaterModal: 11509,
+        showUserProfileActionSheet: 5761,
+        showYouAccountActionSheet: 18606,
+        SimpleActionSheet: 7650,
+        SlashBoxIcon: 12118,
+        Slider: 14366,
+        SlowmodeUtils: 8974,
+        SortedGuildStore: 6045,
+        SoundboardActionCreators: 11758,
+        SoundboardConstants: 6690,
+        SoundboardIcon: 13444,
+        SoundboardStore: 5397,
+        SoundUtils: 10856,
+        SpamMessageRequestStore: 5380,
+        SparklesIcon: 17885,
+        SpotifyNeutralIcon: 18236,
+        Stack: 5709,
+        StandardEmojiContent: 11067,
+        StarIcon: 9818,
+        Status: 16000,
+        StickerDetailActionSheet: 11148,
+        StickerIcon: 10871,
+        StickersActionCreators: 11130,
+        StickersStore: 6107,
+        StickerUtils: 11131,
+        Storage: 510,
+        SuperProperties: 1351,
+        SuspiciousDownloadUtils: 8625,
+        Svg: 8046,
+        TabItem: 13542,
+        TableCheckboxRow: 6801,
+        TableRadioGroup: 6891,
+        TableRadioRow: 6894,
+        TableRow: 6802,
+        TableRowGroup: 6893,
+        TableRowIcon: 6814,
+        TableSwitchRow: 7656,
+        Tabs: 13541,
+        TagIcon: 8800,
+        TextIcon: 6750,
+        TextInput: 6915,
+        TextLockIcon: 6748,
+        ThemeContext: 5205,
+        ThemeContextProvider: 5206,
+        ThemeDarkIcon: 11546,
+        ThemeStore: 1193,
+        ThemeTokens: 575,
+        ThreadIcon: 6743,
+        ThreadLongPressActionSheet: 18269,
+        ThumbsUpIcon: 11887,
+        TiktokNeutralIcon: 13232,
+        TimerIcon: 12078,
+        TimeZones: 16130,
+        ToastActionCreators: 5901,
+        TokenManager: 1098,
+        TrackedHTTPUtils: 5862,
+        TrashIcon: 5926,
+        TrophyIcon: 9377,
+        TwitchNeutralIcon: 9532,
+        TypingActionCreators: 12903,
+        UndoIcon: 17129,
+        UploadIcon: 10068,
+        UploadLimits: 6553,
+        UploadPreviewActionSheet: 11393,
+        UploadTargets: 6565,
+        useChatInputHeightWorklet: 12907,
+        useChatInputMaxHeight: 12908,
+        useChatLayout: 5367,
+        useFavoriteGIFsMobile: 11111,
+        useGuildChannelsList: 9723,
+        useGuildsBarProps: 18524,
+        useHappeningNowData: 18216,
+        useMemberListAction: 12051,
+        useMessageMaxLength: 9911,
+        useMessagesSpecs: 18180,
+        useMobileQuestDock: 17108,
+        UserActionCreators: 7799,
+        UserCircleIcon: 10612,
+        UserClockIcon: 15856,
+        UserIcon: 12314,
+        UserMinusIcon: 5913,
+        UserPlatformIcon: 5911,
+        UserPlusIcon: 5909,
+        UserProfileAboutMeCard: 14731,
+        UserProfileActivityButtons: 15713,
+        UserProfileActivityVoiceChannelUsers: 15712,
+        UserProfileBanner: 8817,
+        UserProfileBio: 14732,
+        UserProfileConnections: 15820,
+        UserProfileContactButtons: 15855,
+        UserProfileCustomStatusBubble: 14708,
+        UserProfileHeaderName: 14721,
+        UserProfileMutuals: 15848,
+        UserProfileNote: 15734,
+        UserProfileOverflowMenu: 15639,
+        UserProfileRolesCard: 7642,
+        UserProfileStore: 7789,
+        UserProfileYourFriendsCard: 19593,
+        UserRow: 10550,
+        UserSettings: 5013,
+        UserSettingsActionCreators: 8206,
+        UserSettingsAppIcons: 17581,
+        UserSettingsConstants: 1081,
+        UserSettingsProtoActionCreators: 5018,
+        UserStore: 1389,
+        UserStoreUtils: 1405,
+        useSafeAreaInsetsSharedValue: 11614,
+        useSearchSegmentedControlState: 19500,
+        useSharedMessageEmojiStyles: 11068,
+        useStackNavigation: 1505,
+        useWindowSizeClassifier: 5368,
+        VideoIcon: 10869,
+        VideoUploadUtils: 6552,
+        VoiceChannelMembers: 9242,
+        VoiceMessageButton: 13139,
+        VoiceNormalIcon: 6771,
+        VoicePanelVoiceControlsButtons: 20056,
+        WarningIcon: 8039,
+        WaveformIcon: 10888,
+        WrenchIcon: 17618,
+        XLargeIcon: 10579,
+        XNeutralIcon: 8514,
+        XSmallBoldIcon: 11734,
+        XSmallIcon: 6886,
+        YouBannerDecorations: 9559,
+        YouBarButton: 18628,
+        YouBarButtons: 18631,
+        YouBarConstants: 17117,
+        YoutubeNeutralIcon: 9526,
+    };
     // Inspected Metro IDs for the SHA-256-pinned 358.15 bundle; never scan or eagerly require modules.
     // Metro IDs Venus wraps, as a dense table: decorateDefine checks it for all ~17.7k modules at startup, and an
     // indexed read is ~3x cheaper than Set.has on Hermes. 120 is RN's initializer.
     // IDs past the end read as undefined, so a module added in a later bundle is simply left alone.
     const targetModules = new Uint8Array(32768);
     function selectModules(ids) { for (let i = 0; i < ids.length; i++) targetModules[ids[i]] = 1; }
-    selectModules([17, 19, 120, 1149, 2195, 11778, 16434, 16609]);
-    if (features.picker) targetModules[414] = 1;
-    if (features.voice) selectModules([1287, 6516, 6519]);
-    if (features.anonFiles) selectModules([6519, 6564, 11393, 6801]);
-    if (features.copyBios) targetModules[14732] = 1;
-    if (features.cleanChannels) selectModules([5037, 5806, 6682, 8576]);
-    if (features.favouriteAnything) selectModules([14671, 11106, 11111]);
-    if (features.freeNitro) selectModules([1389, 5037, 6066, 6107, 2179, 13906, 11131, 6011, 8348, 5091, 6116]);
-    if (features.noTyping) selectModules([12903, 5037, 10609, 18269, 18518, 18519]);
-    if (features.fakeDeafen) selectModules([15496, 20056]);
-    if (features.quickDelete) selectModules([5618, 1113]);
-    if (features.noDelete) selectModules([572, 6116, 6118, 1389, 5037, 6011, 8348, 11974, 11830, 10609, 15639, 18269, 18518, 18519]);
-    if (features.jumpToTop) selectModules([13151, 13152, 13153, 9871, 6011, 6116]);
-    if (features.hiddenChannels) selectModules([1071, 1082, 1099, 5037, 5091, 5118, 9723, 5120, 5806, 6011, 572, 1389, 18380, 6765, 5381, 9018, 15323, 9055, 15556, 18216, 8912]);
-    if (features.pastelize) selectModules([8348, 1253, 5100, 10550]);
-    if (features.platformIndicators) selectModules([5571, 5393, 1389, 5037, 14721, 10550, 14630, 18189, 9242, 16000, 15712]);
-    if (features.reviewDB) selectModules([15734, 15349, 15419, 7836, 6893, 7656, 1389, 572]);
-    if (features.readAll) targetModules[18524] = 1;
-    if (features.quests) selectModules([572, 9628, 10983, 15458, 15491]);
-    if (features.badges) selectModules([572, 1389, 7746, 8832, 10983, 15458, 15491]);
-    if (features.systemEmoji) selectModules([7578, 11067, 11068]);
-    if (features.gestures) selectModules([8413, 11456, 12017, 13165, 1389, 11830]);
-    if (features.validUser) selectModules([572, 1389]);
-    if (features.youBarSettings) targetModules[18631] = 1;
-    if (features.splitMessages) selectModules([1071, 1389, 5037, 6011, 9911, 10973, 10007]);
-    if (features.translate) selectModules([572, 1389, 6116, 8348, 11974, 11606]);
-    if (features.userNotif) selectModules([572, 1389, 5037, 5059, 5091, 5100, 5130, 5571, 12049, 10983, 15458, 15491]);
-    if (features.accountSwitcher) selectModules([572, 1389, 5018, 5862, 7268, 13313, 13314, 13315, 13316, 13318, 18095, 18612, 18631]);
-    if (features.appIcons) selectModules([1389, 2179, 10027, 13906, 17581, 17582, 19740, 20123]);
-    if (features.nitroThemes) selectModules([572, 1389, 5018, 2179, 5212, 13906, 17312]);
-    if (features.customThemes) selectModules([577, 578, 579, 1193, 5205, 5206, 14474, 11606]);
-    if (features.materialYou) selectModules([577, 578, 579, 1193, 5205, 5206, 14474]);
-    if (features.iconPacks) selectModules([81, 84, 328, 1193, 5905, 5205, 5206, 14474]);
-    if (features.messageHighlight) selectModules([572, 1389, 6116, 8348]);
-    if (features.serverInfo) selectModules([1389, 18518]);
-    if (features.serverEdit) selectModules([1416, 5059, 18518, 9177, 9178, 20369]);
-    if (features.fixEmbeds) selectModules([1389, 6011]);
-    if (features.tenorGifs) selectModules([1287, 11107, 11116]);
-    if (features.hideBlocked) selectModules([572, 5037, 5091, 5130, 6116, 7955, 8371, 12862]);
-    if (features.staffTag) selectModules([8348, 10550]);
-    if (features.fullImages) selectModules([1416, 1498, 8846]);
-    if (features.alwaysTrust) selectModules([8625, 7920]);
-    if (features.noConfirmPin) selectModules([5618, 1113]);
-    if (features.listenAlong) targetModules[15713] = 1;
-    if (features.clickableMentions) selectModules([1389, 5037, 5091, 13133]);
-    if (features.expandBar) selectModules([572, 1389, 5037, 5091, 11606, 13133, 12908, 12907, 12871]);
-    if (features.silentLeave) selectModules([5037, 7955]);
-    if (features.silentEdit || features.silentDelete) selectModules([572, 1389, 6116, 6011]);
-    if (features.localEdit) selectModules([572, 1389, 6116, 8348, 11974]);
-    if (features.localBookmarks) selectModules([572, 11514, 11517]);
-    if (features.customIdle) selectModules([1071]);
-    if (features.pauseInvites) selectModules([18518, 5059, 5120, 1071]);
-    if (features.fastDeleteChannels) selectModules([10609, 5618, 1113, 5037, 5120, 1071]);
-    if (features.mutualGroupDMs) selectModules([15848, 5037, 1389, 1099]);
-    if (features.platformSpoof) selectModules([15458]);
-    if (features.guildLurk) targetModules[13687] = 1;
-    if (features.quietReplies) selectModules([1389, 6116, 11984]);
-    if (features.timezones) selectModules([1389, 5037, 5091, 6116, 8348, 15639, 15734]);
-    if (features.viewRaw) selectModules([11974, 10609, 18269, 10966, 18518, 15639, 7642, 7650]);
-    if (features.compressUploads) selectModules([6516, 6552, 10988]);
-    if (features.timeoutDuration) selectModules([5091, 5100, 8348]);
-    if (features.dndBanners) selectModules([7746, 10835, 10854]);
-    if (features.landscapeFull) selectModules([5367, 5368]);
-    if (features.voiceDownload) selectModules([1446, 6116, 8348, 11830]);
-    if (features.profileMedia) selectModules([1389, 8817, 8840]);
-    if (features.copyMention) targetModules[15639] = 1;
-    if (features.cloneExpressions) selectModules([11066, 11148]);
-    if (features.removedAlerts) selectModules([572, 1389, 6582, 7958, 9177, 10983, 15458, 15491]);
-    if (features.bulkDelete) selectModules([572, 1071, 1389, 5037, 5091, 5120, 6116, 6011, 8348, 11974, 11606, 11830]);
-    if (features.experiments) selectModules([572, 1389, 1405]);
-    if (features.hideAnything) selectModules([11075, 11148, 1188, 15639, 16611, 16612, 9559, 11401, 17108, 17203, 13115, 13121, 13125, 13138, 13139, 14622, 15855, 16408, 18181, 15417, 9212, 9214, 14721, 13172, 15338, 15344, 15268, 15352, 13541, 13542, 15848, 14731, 7642, 15820, 15734, 18180, 18285, 13382, 13067, 14708, 19593, 17764, 18287, 19512, 19500, 12051, 11974, 12014, 9012, 10814, 12026, 6764, 11096]);
-    if (features.voiceOptions) { targetModules[572] = 1; targetModules[10856] = 1; targetModules[6022] = 1; }
+    selectModules([M.ReactNative, M.React, M.RNEnvironment, M.NativeFileModule, M.LocaleStore, M.createSettingsList, M.SettingRendererConfig, M.SettingsList]);
+    if (features.picker) targetModules[M.ChatPickerPressable] = 1;
+    if (features.voice) selectModules([M.HTTPUtils, M.CloudUpload, M.AttachmentUtils]);
+    if (features.anonFiles) selectModules([M.AttachmentUtils, M.CloudUploaderUtils, M.UploadPreviewActionSheet, M.TableCheckboxRow]);
+    if (features.copyBios) targetModules[M.UserProfileBio] = 1;
+    if (features.cleanChannels) selectModules([M.ChannelStore, M.ChannelNameUtils, M.MarkupChannelMentionRule, M.MessageParser]);
+    if (features.favouriteAnything) selectModules([M.MediaViewerHeader, M.GIFPickerActionCreators, M.useFavoriteGIFsMobile]);
+    if (features.freeNitro) selectModules([M.UserStore, M.ChannelStore, M.EmojiStore, M.StickersStore, M.PremiumUtils, M.EmojiPermissions, M.StickerUtils, M.MessageActionCreators, M.RowGenerator, M.SelectedChannelStore, M.MessageStore]);
+    if (features.noTyping) selectModules([M.TypingActionCreators, M.ChannelStore, M.ChannelLongPressActionSheet, M.ThreadLongPressActionSheet, M.getGuildsBarGuildMenuItems, M.GuildsBarFolderMenuItems]);
+    if (features.fakeDeafen) selectModules([M.LocalVoiceStateManager, M.VoicePanelVoiceControlsButtons]);
+    if (features.quickDelete) selectModules([M.AlertActionCreators, M.Intl]);
+    if (features.noDelete) selectModules([M.Dispatcher, M.MessageStore, M.MessageRecordUtils, M.UserStore, M.ChannelStore, M.MessageActionCreators, M.RowGenerator, M.LongPressMessageActionSheet, M.MessagesHandlers, M.ChannelLongPressActionSheet, M.UserProfileOverflowMenu, M.ThreadLongPressActionSheet, M.getGuildsBarGuildMenuItems, M.GuildsBarFolderMenuItems]);
+    if (features.jumpToTop) selectModules([M.JumpToPresentButton, M.JumpToPresentPill, M.JumpToPresentArrowAsset, M.ChatInputHeightContext, M.MessageActionCreators, M.MessageStore]);
+    if (features.hiddenChannels) selectModules([M.DiscordConstants, M.SharedConstants, M.NavigationUtils, M.ChannelStore, M.SelectedChannelStore, M.GuildChannelsStore, M.useGuildChannelsList, M.PermissionStore, M.ChannelNameUtils, M.MessageActionCreators, M.Dispatcher, M.UserStore, M.ChannelInfo, M.LockIcon, M.ReadStateStore, M.GuildReadStateStore, M.markGuildsAsRead, M.PrivateChannelCallUtils, M.GuildMediaStateStore, M.useHappeningNowData, M.ICYMIStore]);
+    if (features.pastelize) selectModules([M.RowGenerator, M.MurmurHashV3, M.GuildMemberStore, M.UserRow]);
+    if (features.platformIndicators) selectModules([M.PresenceStore, M.SessionsStore, M.UserStore, M.ChannelStore, M.UserProfileHeaderName, M.UserRow, M.PrivateChannelHeader, M.MessagesItemChannelContent, M.VoiceChannelMembers, M.Status, M.UserProfileActivityVoiceChannelUsers]);
+    if (features.reviewDB) selectModules([M.UserProfileNote, M.GuildActionSheetJoinRequestRow, M.ContextMenuPopout, M.OAuth2AuthorizeModal, M.TableRowGroup, M.TableSwitchRow, M.UserStore, M.Dispatcher]);
+    if (features.readAll) targetModules[M.useGuildsBarProps] = 1;
+    if (features.quests) selectModules([M.Dispatcher, M.QuestStore, M.ForegroundServiceManager, M.GatewaySocketSingleton, M.PauseGatewaySocket]);
+    if (features.badges) selectModules([M.Dispatcher, M.UserStore, M.SelfPresenceStore, M.BadgeDirectoryStore, M.ForegroundServiceManager, M.GatewaySocketSingleton, M.PauseGatewaySocket]);
+    if (features.systemEmoji) selectModules([M.Emoji, M.StandardEmojiContent, M.useSharedMessageEmojiStyles]);
+    if (features.gestures) selectModules([M.DoubleTapToReactUtils, M.DoubleTapReminderToast, M.DoubleTapEmojiEditNudge, M.DoubleTapToReactChatInputBanner, M.UserStore, M.MessagesHandlers]);
+    if (features.validUser) selectModules([M.Dispatcher, M.UserStore]);
+    if (features.youBarSettings) targetModules[M.YouBarButtons] = 1;
+    if (features.splitMessages) selectModules([M.DiscordConstants, M.UserStore, M.ChannelStore, M.MessageActionCreators, M.useMessageMaxLength, M.ForumComposer, M.ScheduledMessageEditContentModal]);
+    if (features.translate) selectModules([M.Dispatcher, M.UserStore, M.MessageStore, M.RowGenerator, M.LongPressMessageActionSheet, M.ChatViewWrapper]);
+    if (features.userNotif) selectModules([M.Dispatcher, M.UserStore, M.ChannelStore, M.GuildStore, M.SelectedChannelStore, M.GuildMemberStore, M.RelationshipStore, M.PresenceStore, M.GuildSubscriptionsActionCreators, M.ForegroundServiceManager, M.GatewaySocketSingleton, M.PauseGatewaySocket]);
+    if (features.accountSwitcher) selectModules([M.Dispatcher, M.UserStore, M.UserSettingsProtoActionCreators, M.TrackedHTTPUtils, M.Login, M.PushNotificationActionCreators, M.MultiAccountStore, M.MultiAccountConstants, M.isStaffFromRawUser, M.MultiAccountActionCreators, M.register, M.ManageAccountsModal, M.YouBarButtons]);
+    if (features.appIcons) selectModules([M.UserStore, M.PremiumUtils, M.AppIconConstants, M.EmojiPermissions, M.UserSettingsAppIcons, M.AppIconRows, M.AppIconsCoachmark, M.AppIconPremiumManager]);
+    if (features.nitroThemes) selectModules([M.Dispatcher, M.UserStore, M.UserSettingsProtoActionCreators, M.PremiumUtils, M.ClientThemesBackgroundStore, M.EmojiPermissions, M.SettingsAppearanceThemePickerScreen]);
+    if (features.customThemes) selectModules([M.SemanticColors, M.SemanticColorExperiments, M.RawColors, M.ThemeStore, M.ThemeContext, M.ThemeContextProvider, M.RootThemeContextProvider, M.ChatViewWrapper]);
+    if (features.materialYou) selectModules([M.SemanticColors, M.SemanticColorExperiments, M.RawColors, M.ThemeStore, M.ThemeContext, M.ThemeContextProvider, M.RootThemeContextProvider]);
+    if (features.iconPacks) selectModules([M.resolveAssetSource, M.AssetRegistry, M.RNImage, M.ThemeStore, M.BaseIconImage, M.ThemeContext, M.ThemeContextProvider, M.RootThemeContextProvider]);
+    if (features.messageHighlight) selectModules([M.Dispatcher, M.UserStore, M.MessageStore, M.RowGenerator]);
+    if (features.serverInfo) selectModules([M.UserStore, M.getGuildsBarGuildMenuItems]);
+    if (features.serverEdit) selectModules([M.AvatarUtils, M.GuildStore, M.getGuildsBarGuildMenuItems, M.GuildSettingsActionCreators, M.GuildSettingsStore, M.GuildSettingsModalLanding]);
+    if (features.fixEmbeds) selectModules([M.UserStore, M.MessageActionCreators]);
+    if (features.tenorGifs) selectModules([M.HTTPUtils, M.GifProvider, M.GIFPickerHeader]);
+    if (features.hideBlocked) selectModules([M.Dispatcher, M.ChannelStore, M.SelectedChannelStore, M.RelationshipStore, M.MessageStore, M.ChannelActionCreators, M.ReferencedMessageStore, M.createChannelStream]);
+    if (features.staffTag) selectModules([M.RowGenerator, M.UserRow]);
+    if (features.fullImages) selectModules([M.AvatarUtils, M.ImageUtils, M.MediaSourceUtil]);
+    if (features.alwaysTrust) selectModules([M.SuspiciousDownloadUtils, M.MaskedLinkStore]);
+    if (features.noConfirmPin) selectModules([M.AlertActionCreators, M.Intl]);
+    if (features.listenAlong) targetModules[M.UserProfileActivityButtons] = 1;
+    if (features.clickableMentions) selectModules([M.UserStore, M.ChannelStore, M.SelectedChannelStore, M.ChatInputNativeComponent]);
+    if (features.expandBar) selectModules([M.Dispatcher, M.UserStore, M.ChannelStore, M.SelectedChannelStore, M.ChatViewWrapper, M.ChatInputNativeComponent, M.useChatInputMaxHeight, M.useChatInputHeightWorklet, M.ChatInput]);
+    if (features.silentLeave) selectModules([M.ChannelStore, M.ChannelActionCreators]);
+    if (features.silentEdit || features.silentDelete) selectModules([M.Dispatcher, M.UserStore, M.MessageStore, M.MessageActionCreators]);
+    if (features.localEdit) selectModules([M.Dispatcher, M.UserStore, M.MessageStore, M.RowGenerator, M.LongPressMessageActionSheet]);
+    if (features.localBookmarks) selectModules([M.Dispatcher, M.SavedMessagesStore, M.SavedMessagesActions]);
+    if (features.customIdle) selectModules([M.DiscordConstants]);
+    if (features.pauseInvites) selectModules([M.getGuildsBarGuildMenuItems, M.GuildStore, M.PermissionStore, M.DiscordConstants]);
+    if (features.fastDeleteChannels) selectModules([M.ChannelLongPressActionSheet, M.AlertActionCreators, M.Intl, M.ChannelStore, M.PermissionStore, M.DiscordConstants]);
+    if (features.mutualGroupDMs) selectModules([M.UserProfileMutuals, M.ChannelStore, M.UserStore, M.NavigationUtils]);
+    if (features.platformSpoof) selectModules([M.GatewaySocketSingleton]);
+    if (features.guildLurk) targetModules[M.InviteDetails] = 1;
+    if (features.quietReplies) selectModules([M.UserStore, M.MessageStore, M.PendingReplyActionCreators]);
+    if (features.timezones) selectModules([M.UserStore, M.ChannelStore, M.SelectedChannelStore, M.MessageStore, M.RowGenerator, M.UserProfileOverflowMenu, M.UserProfileNote]);
+    if (features.viewRaw) selectModules([M.LongPressMessageActionSheet, M.ChannelLongPressActionSheet, M.ThreadLongPressActionSheet, M.LongPressForumPostActionSheet, M.getGuildsBarGuildMenuItems, M.UserProfileOverflowMenu, M.UserProfileRolesCard, M.SimpleActionSheet]);
+    if (features.compressUploads) selectModules([M.CloudUpload, M.VideoUploadUtils, M.getPreCompressionFileSize]);
+    if (features.timeoutDuration) selectModules([M.SelectedChannelStore, M.GuildMemberStore, M.RowGenerator]);
+    if (features.dndBanners) selectModules([M.SelfPresenceStore, M.NotificationTextUtils, M.playInAppMessageSound]);
+    if (features.landscapeFull) selectModules([M.useChatLayout, M.useWindowSizeClassifier]);
+    if (features.voiceDownload) selectModules([M.NativeMediaManagerModule, M.MessageStore, M.RowGenerator, M.MessagesHandlers]);
+    if (features.profileMedia) selectModules([M.UserStore, M.UserProfileBanner, M.openMediaModal]);
+    if (features.copyMention) targetModules[M.UserProfileOverflowMenu] = 1;
+    if (features.cloneExpressions) selectModules([M.MessageEmojiActionSheet, M.StickerDetailActionSheet]);
+    if (features.removedAlerts) selectModules([M.Dispatcher, M.UserStore, M.GuildActionCreators, M.RelationshipActionCreators, M.GuildSettingsActionCreators, M.ForegroundServiceManager, M.GatewaySocketSingleton, M.PauseGatewaySocket]);
+    if (features.bulkDelete) selectModules([M.Dispatcher, M.DiscordConstants, M.UserStore, M.ChannelStore, M.SelectedChannelStore, M.PermissionStore, M.MessageStore, M.MessageActionCreators, M.RowGenerator, M.LongPressMessageActionSheet, M.ChatViewWrapper, M.MessagesHandlers]);
+    if (features.experiments) selectModules([M.Dispatcher, M.UserStore, M.UserStoreUtils]);
+    if (features.hideAnything) selectModules([M.CustomEmojiContent, M.StickerDetailActionSheet, M.DesignVoid, M.UserProfileOverflowMenu, M.SettingRenderer, M.SettingScreens, M.YouBannerDecorations, M.MediaKeyboardBottomSheetActions, M.useMobileQuestDock, M.QuestDock, M.ChatInputSendAndGiftButton, M.ChatInputActionButtonApps, M.ChatInputActionButtonGiftOrThread, M.ChatInputSendButton, M.VoiceMessageButton, M.PrivateChannelButtons, M.UserProfileContactButtons, M.AppContainer, M.MessagesHeader, M.ContextMenuItem, M.SegmentedControlState, M.SegmentedControlItem, M.UserProfileHeaderName, M.GuildSearchAndInvite, M.GuildActionSheetHeader, M.GuildActionSheetTabItems, M.GuildActionSheetActions, M.GuildActionSheetEmojiSection, M.Tabs, M.TabItem, M.UserProfileMutuals, M.UserProfileAboutMeCard, M.UserProfileRolesCard, M.UserProfileConnections, M.UserProfileNote, M.useMessagesSpecs, M.RedesignGuildHeader, M.ChatBeginningRow, M.ChatInputExpressionButton, M.UserProfileCustomStatusBubble, M.UserProfileYourFriendsCard, M.BalanceWidgetMenu, M.ChannelListStickyHeader, M.ChannelDetailsNavigationBar, M.useSearchSegmentedControlState, M.useMemberListAction, M.LongPressMessageActionSheet, M.EmojiRow, M.ArrowAngleRightUpIcon, M.ChatMarkUnreadIcon, M.BookmarkOutlineIcon, M.AnnouncementsIcon, M.FlagIcon]);
+    if (features.voiceOptions) { targetModules[M.Dispatcher] = 1; targetModules[M.SoundUtils] = 1; targetModules[M.SelectedChannelActionCreators] = 1; }
     const revision = "1.22.0";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "358.15";
@@ -1176,7 +1677,7 @@
     // name; nothing else changes.
     function AnonFileRow(props) {
         useSettings("anonFiles");
-        const upload = props.upload, CheckboxRow = inspectedExport(6801, "TableCheckboxRow");
+        const upload = props.upload, CheckboxRow = inspectedExport(M.TableCheckboxRow, "TableCheckboxRow");
         const kept = () => anonKept.has(upload) || upload.id != null && anonKeptIds.has(String(upload.id));
         const [, redraw] = React.useState(0);
         if (!CheckboxRow || !enabled("anonFiles")) return null;
@@ -1188,12 +1689,12 @@
             redraw(n => n + 1);
         };
         return el(CheckboxRow, {label:tr("Random file name"), subLabel:on && name ? tr("Sent as {name}", {name}) : tr("Sent with its real name"),
-            icon:rowIcon(6929, "EyeSlashIcon"), checked:on, onPress:flip});
+            icon:rowIcon(M.EyeSlashIcon, "EyeSlashIcon"), checked:on, onPress:flip});
     }
     function anonUploadSheet(orig, self, args) {
         const tree = orig.apply(self, args), props = args[0], upload = props && props.upload && (props.upload.item || props.upload);
         if (!enabled("anonFiles") || !React || !tree || !upload || typeof upload !== "object" || typeof upload.filename !== "string") return tree;
-        const CheckboxRow = inspectedExport(6801, "TableCheckboxRow");
+        const CheckboxRow = inspectedExport(M.TableCheckboxRow, "TableCheckboxRow");
         if (!CheckboxRow) return tree;
         let added = false;
         return cloneTree(tree, (node, nodeProps) => {
@@ -1300,16 +1801,16 @@
     }
     // Discord's own icon for each feature row, from its design system. Resolved when a row first draws, never
     // while Discord builds its settings, and the Account icon stands in if one ever goes missing.
-    const FEATURE_ICONS = {noDelete:[5926, "TrashIcon"], fakeDeafen:[9248, "HeadphonesSlashIcon"], translate:[9555, "LanguageIcon"], gestures:[9454, "ReactionIcon"],
-        quickDelete:[6925, "CircleXIcon"], jumpToTop:[11724, "ArrowLargeUpIcon"], favouriteAnything:[9818, "StarIcon"],
-        freeNitro:[8690, "NitroWheelIcon"], voice:[10888, "WaveformIcon"], splitMessages:[14603, "PaperIcon"], noTyping:[11435, "KeyboardIcon"],
-        picker:[9984, "AttachmentIcon"], anonFiles:[6929, "EyeSlashIcon"], pastelize:[17306, "PaintPaletteIcon"], platformIndicators:[16891, "LaptopPhoneIcon"],
-        validUser:[6760, "AtIcon"], copyBios:[5919, "CopyIcon"], copyMention:[6760, "AtIcon"], reviewDB:[11887, "ThumbsUpIcon"], readAll:[17675, "DoubleCheckmarkIcon"],
-        hiddenChannels:[6765, "LockIcon"], systemFont:[17721, "LettersIcon"], systemEmoji:[15057, "ChatSmileIcon"],
-        youBarSettings:[10676, "SettingsIcon"], quests:[14540, "QuestsIcon"],
-        badges:[9377, "TrophyIcon"], userNotif:[9195, "BellIcon"], accountSwitcher:[6759, "GroupIcon"], appIcons:[6776, "AppsIcon"],
-        compressUploads:[12332, "FileUpIcon"], customThemes:[17396, "EyeDropperIcon"], iconPacks:[12204, "ImageSparkleIcon"], messageHighlight:[18785, "PaintbrushThinIcon"], serverInfo:[5923, "CircleInformationIcon"], serverEdit:[9990, "PencilIcon"], fixEmbeds:[15065, "EmbedIcon"], tenorGifs:[11123, "GifIcon"], nitroThemes:[17885, "SparklesIcon"], materialYou:[17306, "PaintPaletteIcon"], hideBlocked:[19324, "ChatShieldIcon"], bulkDelete:[7628, "CircleCheckIcon"], experiments:[17641, "BeakerIcon"], cleanChannels:[10801, "MagicWandIcon"], noHandsfree:[13446, "HeadphonesIcon"], voiceOptions:[6771, "VoiceNormalIcon"], staffTag:[10582, "CrownIcon"], removedAlerts:[5913, "UserMinusIcon"], hideAnything:[10579, "XLargeIcon"], fullImages:[13449, "ImagesIcon"], alwaysTrust:[10799, "ShieldIcon"], noConfirmPin:[10805, "PinIcon"], clickableMentions:[6760, "AtIcon"], expandBar:[16988, "FullscreenEnterIcon"], quietReplies:[10818, "BellSlashIcon"], viewRaw:[10890, "FileIcon"], timezones:[9151, "GlobeEarthIcon"], timeoutDuration:[5928, "ClockIcon"], dndBanners:[11532, "BellZIcon"], voiceDownload:[5921, "DownloadIcon"], profileMedia:[6757, "ImageIcon"], cloneExpressions:[18943, "ImagePlusIcon"], listenAlong:[13446, "HeadphonesIcon"], backgroundMedia:[7904, "PlayIcon"], landscapeFull:[16988, "FullscreenEnterIcon"], silentLeave:[13760, "DoorExitIcon"], guildLurk:[6931, "EyeIcon"], silentEdit:[11432, "PencilSparkleIcon"], silentDelete:[5926, "TrashIcon"], localEdit:[9990, "PencilIcon"], localBookmarks:[11522, "BookmarkIcon"],
-        customIdle:[15856, "UserClockIcon"], pauseInvites:[8856, "PauseIcon"], fastDeleteChannels:[20370, "ChannelListIcon"], mutualGroupDMs:[6759, "GroupIcon"], platformSpoof:[5911, "UserPlatformIcon"]};
+    const FEATURE_ICONS = {noDelete:[M.TrashIcon, "TrashIcon"], fakeDeafen:[M.HeadphonesSlashIcon, "HeadphonesSlashIcon"], translate:[M.LanguageIcon, "LanguageIcon"], gestures:[M.ReactionIcon, "ReactionIcon"],
+        quickDelete:[M.CircleXIcon, "CircleXIcon"], jumpToTop:[M.ArrowLargeUpIcon, "ArrowLargeUpIcon"], favouriteAnything:[M.StarIcon, "StarIcon"],
+        freeNitro:[M.NitroWheelIcon, "NitroWheelIcon"], voice:[M.WaveformIcon, "WaveformIcon"], splitMessages:[M.PaperIcon, "PaperIcon"], noTyping:[M.KeyboardIcon, "KeyboardIcon"],
+        picker:[M.AttachmentIcon, "AttachmentIcon"], anonFiles:[M.EyeSlashIcon, "EyeSlashIcon"], pastelize:[M.PaintPaletteIcon, "PaintPaletteIcon"], platformIndicators:[M.LaptopPhoneIcon, "LaptopPhoneIcon"],
+        validUser:[M.AtIcon, "AtIcon"], copyBios:[M.CopyIcon, "CopyIcon"], copyMention:[M.AtIcon, "AtIcon"], reviewDB:[M.ThumbsUpIcon, "ThumbsUpIcon"], readAll:[M.DoubleCheckmarkIcon, "DoubleCheckmarkIcon"],
+        hiddenChannels:[M.LockIcon, "LockIcon"], systemFont:[M.LettersIcon, "LettersIcon"], systemEmoji:[M.ChatSmileIcon, "ChatSmileIcon"],
+        youBarSettings:[M.SettingsIcon, "SettingsIcon"], quests:[M.QuestsIcon, "QuestsIcon"],
+        badges:[M.TrophyIcon, "TrophyIcon"], userNotif:[M.BellIcon, "BellIcon"], accountSwitcher:[M.GroupIcon, "GroupIcon"], appIcons:[M.AppsIcon, "AppsIcon"],
+        compressUploads:[M.FileUpIcon, "FileUpIcon"], customThemes:[M.EyeDropperIcon, "EyeDropperIcon"], iconPacks:[M.ImageSparkleIcon, "ImageSparkleIcon"], messageHighlight:[M.PaintbrushThinIcon, "PaintbrushThinIcon"], serverInfo:[M.CircleInformationIcon, "CircleInformationIcon"], serverEdit:[M.PencilIcon, "PencilIcon"], fixEmbeds:[M.EmbedIcon, "EmbedIcon"], tenorGifs:[M.GifIcon, "GifIcon"], nitroThemes:[M.SparklesIcon, "SparklesIcon"], materialYou:[M.PaintPaletteIcon, "PaintPaletteIcon"], hideBlocked:[M.ChatShieldIcon, "ChatShieldIcon"], bulkDelete:[M.CircleCheckIcon, "CircleCheckIcon"], experiments:[M.BeakerIcon, "BeakerIcon"], cleanChannels:[M.MagicWandIcon, "MagicWandIcon"], noHandsfree:[M.HeadphonesIcon, "HeadphonesIcon"], voiceOptions:[M.VoiceNormalIcon, "VoiceNormalIcon"], staffTag:[M.CrownIcon, "CrownIcon"], removedAlerts:[M.UserMinusIcon, "UserMinusIcon"], hideAnything:[M.XLargeIcon, "XLargeIcon"], fullImages:[M.ImagesIcon, "ImagesIcon"], alwaysTrust:[M.ShieldIcon, "ShieldIcon"], noConfirmPin:[M.PinIcon, "PinIcon"], clickableMentions:[M.AtIcon, "AtIcon"], expandBar:[M.FullscreenEnterIcon, "FullscreenEnterIcon"], quietReplies:[M.BellSlashIcon, "BellSlashIcon"], viewRaw:[M.FileIcon, "FileIcon"], timezones:[M.GlobeEarthIcon, "GlobeEarthIcon"], timeoutDuration:[M.ClockIcon, "ClockIcon"], dndBanners:[M.BellZIcon, "BellZIcon"], voiceDownload:[M.DownloadIcon, "DownloadIcon"], profileMedia:[M.ImageIcon, "ImageIcon"], cloneExpressions:[M.ImagePlusIcon, "ImagePlusIcon"], listenAlong:[M.HeadphonesIcon, "HeadphonesIcon"], backgroundMedia:[M.PlayIcon, "PlayIcon"], landscapeFull:[M.FullscreenEnterIcon, "FullscreenEnterIcon"], silentLeave:[M.DoorExitIcon, "DoorExitIcon"], guildLurk:[M.EyeIcon, "EyeIcon"], silentEdit:[M.PencilSparkleIcon, "PencilSparkleIcon"], silentDelete:[M.TrashIcon, "TrashIcon"], localEdit:[M.PencilIcon, "PencilIcon"], localBookmarks:[M.BookmarkIcon, "BookmarkIcon"],
+        customIdle:[M.UserClockIcon, "UserClockIcon"], pauseInvites:[M.PauseIcon, "PauseIcon"], fastDeleteChannels:[M.ChannelListIcon, "ChannelListIcon"], mutualGroupDMs:[M.GroupIcon, "GroupIcon"], platformSpoof:[M.UserPlatformIcon, "UserPlatformIcon"]};
     const venusIcons = new Map();
     function venusIcon(id, name, fallback) {
         const slot = id + ":" + name;
@@ -1335,7 +1836,7 @@
     function settingsPage(sections) {
         const node = { type: "list", sections };
         return function VenusSettingsPage() {
-            const List = SettingsList || (SettingsList = inspectedExport(16609, "SettingsList"));
+            const List = SettingsList || (SettingsList = inspectedExport(M.SettingsList, "SettingsList"));
             return React && List ? el(List, { node }) : null;
         };
     }
@@ -1430,7 +1931,7 @@
     function FeatureSearchBar() {
         useFeatureSearch(); useSettings();
         if (!React || !RN) return null;
-        const ui = reviewUI(), SearchField = inspectedExport(7366, "SearchBar"), Text = inspectedExport(5710, "Text");
+        const ui = reviewUI(), SearchField = inspectedExport(M.SearchBar, "SearchBar"), Text = inspectedExport(M.DesignText, "Text");
         const s = useThemed("featureSearch", c => ({badge:Object.assign({}, SEARCH_EMPTY_DARK.badge, {backgroundColor:c.BACKGROUND_MOD_SUBTLE})}), SEARCH_EMPTY_DARK);
         const query = featureSearch.query, label = tr("Search features");
         const props = {placeholder:label, accessibilityLabel:label, value:query, onChange:setFeatureSearch, autoCorrect:false, autoCapitalize:"none", returnKeyType:"search"};
@@ -1444,7 +1945,7 @@
             query.trim() ? null : setup,
             field,
             none ? el(RN.View, {key:"none", style:{alignItems:"center", gap:6, paddingTop:40, paddingBottom:24}, accessibilityLiveRegion:"polite"},
-                popIn("none", el(RN.View, {style:[s.badge, {marginBottom:6}]}, el(venusIcon(7367, "MagnifyingGlassIcon"), {size:"md"}))),
+                popIn("none", el(RN.View, {style:[s.badge, {marginBottom:6}]}, el(venusIcon(M.MagnifyingGlassIcon, "MagnifyingGlassIcon"), {size:"md"}))),
                 text(tr("No features found"), "text-md/semibold", "text-strong", {color:"#f2f3f5", fontSize:16, fontWeight:"600"}),
                 text(tr("Try a different word."), "text-sm/medium", "text-muted", {color:"#949ba4", fontSize:14})) : null);
     }
@@ -1485,7 +1986,7 @@
             done:Object.assign({}, STARTER_DARK.done, {backgroundColor:c.STATUS_POSITIVE || c.TEXT_POSITIVE || "#23a55a"}),
             chip:Object.assign({}, STARTER_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}), button:STARTER_DARK.button}), STARTER_DARK);
         if (!starterVisible()) return null;
-        const Text = inspectedExport(5710, "Text"), Button = inspectedExport(5724, "Button"), Press = RN.Pressable || RN.View;
+        const Text = inspectedExport(M.DesignText, "Text"), Button = inspectedExport(M.Button, "Button"), Press = RN.Pressable || RN.View;
         const line = (value, variant, color, fallback, extra) => Text ? el(Text, Object.assign({variant, color}, extra), value) : el(RN.Text, Object.assign({style:fallback}, extra), value);
         const done = !!starter.justOn, keys = done ? starter.justOn : starterKeys();
         const title = done ? pl(keys.length, "{n} feature turned on", "{n} features turned on") : tr("Start with the essentials");
@@ -1498,7 +1999,7 @@
             el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:14}},
                 // The badge pops when the card turns into its done state.
                 popIn(done ? "starter:done" : "starter:offer", el(RN.View, {style:done ? s.done : s.badge},
-                    el(done ? venusIcon(7581, "CheckmarkSmallIcon") : venusIcon(17885, "SparklesIcon"), {size:"md", color:"#ffffff"}))),
+                    el(done ? venusIcon(M.CheckmarkSmallIcon, "CheckmarkSmallIcon") : venusIcon(M.SparklesIcon, "SparklesIcon"), {size:"md", color:"#ffffff"}))),
                 el(RN.View, {style:{flex:1, gap:2}},
                     line(title, "text-md/semibold", "text-strong", {color:"#f2f3f5", fontSize:16, fontWeight:"600"}, {accessibilityRole:"header"}),
                     line(tr(done ? "They're switched on below. Open any of them to fine-tune it." :
@@ -1572,11 +2073,11 @@
         useFeatureSearch(); useSettings();
         const s = useFeatureBarStyles();
         if (!RN) return null;
-        const Text = inspectedExport(5710, "Text"), Press = RN.Pressable || RN.TouchableOpacity || RN.View, edit = featureList.edit;
+        const Text = inspectedExport(M.DesignText, "Text"), Press = RN.Pressable || RN.TouchableOpacity || RN.View, edit = featureList.edit;
         const keys = Object.keys(FEATURE_ICONS).filter(key => features[key]), on = keys.filter(key => settings[key]).length, hidden = hiddenFeatureKeys().length;
         const summary = edit ? tr("Tap the eye to hide or show a feature.") :
             tr("{on} of {total} turned on", {on, total:keys.length}) + (hidden ? " \u00b7 " + pl(hidden, "{n} feature hidden", "{n} features hidden") : "");
-        const label = tr(edit ? "Done" : "Edit list"), Icon = edit ? venusIcon(7581, "CheckmarkSmallIcon") : venusIcon(9990, "PencilIcon");
+        const label = tr(edit ? "Done" : "Edit list"), Icon = edit ? venusIcon(M.CheckmarkSmallIcon, "CheckmarkSmallIcon") : venusIcon(M.PencilIcon, "PencilIcon");
         return el(RN.View, {style:s.bar},
             el(RN.View, {style:{flex:1}}, Text ? el(Text, {variant:"text-sm/medium", color:"text-muted", numberOfLines:2}, summary) :
                 el(RN.Text, {style:{color:"#949ba4", fontSize:14}, numberOfLines:2}, summary)),
@@ -1590,7 +2091,7 @@
         useSettings("hiddenFeatures");
         const s = useFeatureBarStyles();
         const Press = RN.Pressable || RN.TouchableOpacity || RN.View, hidden = featureHidden(props.feature);
-        const Icon = hidden ? venusIcon(6929, "EyeSlashIcon") : venusIcon(6931, "EyeIcon");
+        const Icon = hidden ? venusIcon(M.EyeSlashIcon, "EyeSlashIcon") : venusIcon(M.EyeIcon, "EyeIcon");
         return el(Press, {onPress:() => setFeatureHidden(props.feature, !hidden), style:hidden ? s.eyeOff : s.eye, hitSlop:{top:4, bottom:4, left:4, right:4},
             accessibilityRole:"switch", accessibilityState:{checked:!hidden}, accessibilityLabel:tr(hidden ? "Show" : "Hide") + ": " + props.label},
             popIn(hidden ? "eye:off" : "eye:on", el(Icon, {size:"sm", color:hidden ? s.eyeOffIcon.color : s.eyeIcon.color})));
@@ -1598,7 +2099,7 @@
     // The Hidden features row's arrow, pointing down while closed and up while open.
     function HiddenChevron() {
         useSettings("hiddenFeatures");
-        const Chevron = venusIcon(12844, "ChevronSmallDownIcon");
+        const Chevron = venusIcon(M.ChevronSmallDownIcon, "ChevronSmallDownIcon");
         return el(RN.View, {style:{transform:[{rotate:featureList.open ? "180deg" : "0deg"}]}}, el(Chevron, {size:"sm"}));
     }
     // The Features list: Discord's own settings list, with the search bar as its header. While you search it only keeps
@@ -1610,7 +2111,7 @@
         return function VenusFeaturesPage() {
             useFeatureSearch(); useSettings("hiddenFeatures");
             React.useEffect(() => () => { featureSearch.query = ""; featureSearch.cache = null; featureList.edit = false; featureList.open = false; }, []);
-            const List = SettingsList || (SettingsList = inspectedExport(16609, "SettingsList"));
+            const List = SettingsList || (SettingsList = inspectedExport(M.SettingsList, "SettingsList"));
             if (!React || !List) return null;
             if (!header) header = el(RN.View, {key:"venus-header"}, el(FeatureSearchBar, {key:"search"}), el(FeatureListBar, {key:"bar"}));
             const query = featureSearch.query.trim(), ids = query ? featureMatches(query) : null, edit = featureList.edit;
@@ -1689,7 +2190,7 @@
         const title = tr("Are you sure?"), body = RISKY_FEATURES[key](), yes = tr("Turn on"), ui = reviewUI();
         const confirm = () => { animateLayout(); setSetting(key, true); };
         if (ui.alerts && typeof ui.alerts.show === "function") try {
-            ui.alerts.show({title, body, confirmText:yes, cancelText:tr("Cancel"), confirmColor:(inspectedExport(1191, "ButtonColors") || {}).RED, onConfirm:confirm, onCancel:cancel}); return;
+            ui.alerts.show({title, body, confirmText:yes, cancelText:tr("Cancel"), confirmColor:(inspectedExport(M.ButtonColors, "ButtonColors") || {}).RED, onConfirm:confirm, onCancel:cancel}); return;
         } catch (_) {}
         if (RN && RN.Alert) RN.Alert.alert(title, body, [{text:tr("Cancel"), style:"cancel", onPress:cancel}, {text:yes, style:"destructive", onPress:confirm}],
             {cancelable:true, onDismiss:cancel});
@@ -1703,7 +2204,7 @@
     function RiskyDescription(props) {
         useLanguage();
         const s = useRiskChips();
-        const Text = inspectedExport(5710, "Text");
+        const Text = inspectedExport(M.DesignText, "Text");
         return el(RN.View, {accessible:true, accessibilityLabel:riskLabel(props.feature, ", ") + ". " + tr(props.hint)},
             riskChips(s, false, props.feature),
             // The same size and color as every other row's description, so this row doesn't look out of place.
@@ -1713,7 +2214,7 @@
         const chip = (key, Icon, label) => el(RN.View, {key, style:s.chip},
             el(Icon, {size:"xxs", color:s.text.color}),
             el(RN.Text, {numberOfLines:1, style:s.text}, tr(label)));
-        return el(RN.View, {style:flush ? [s.row, {marginTop:0, marginBottom:0}] : s.row}, chip("risky", venusIcon(8039, "WarningIcon"), "Risky"), EXPERIMENTAL_FEATURES[feature] && chip("experimental", venusIcon(17641, "BeakerIcon"), "Experimental"));
+        return el(RN.View, {style:flush ? [s.row, {marginTop:0, marginBottom:0}] : s.row}, chip("risky", venusIcon(M.WarningIcon, "WarningIcon"), "Risky"), EXPERIMENTAL_FEATURES[feature] && chip("experimental", venusIcon(M.BeakerIcon, "BeakerIcon"), "Experimental"));
     }
     function useRiskChips() {
         return useThemed("riskChips", c => ({row:RISK_CHIP_DARK.row,
@@ -1727,7 +2228,7 @@
     function riskCard(key, body, feature) {
         const s = useRiskChips(), c = useThemed("riskCard", t => ({card:Object.assign({}, RISK_CARD_DARK.card, {borderColor:t.BORDER_FEEDBACK_CRITICAL || t.TEXT_FEEDBACK_CRITICAL,
             backgroundColor:t.BACKGROUND_FEEDBACK_CRITICAL}), badge:RISK_CARD_DARK.badge}), RISK_CARD_DARK);
-        const Warn = venusIcon(8039, "WarningIcon");
+        const Warn = venusIcon(M.WarningIcon, "WarningIcon");
         return el(RN.View, {key, style:[c.card, {gap:12}], accessible:true, accessibilityLabel:riskLabel(feature, ", ") + ". " + tr(body)},
             el(RN.View, {style:c.badge}, el(Warn, {size:"sm", color:s.text.color})),
             el(RN.View, {style:{flex:1, gap:4}},
@@ -1738,8 +2239,8 @@
     function SubpageTrailing(props) {
         useSettings(props.setting);
         // Kept once found; a missing one is looked up again next render, in case its module loads later.
-        const FormSwitch = trailingSwitch || (trailingSwitch = inspectedExport(7657, "FormSwitch"));
-        const Chevron = trailingChevron || (trailingChevron = inspectedExport(7664, "ChevronSmallRightIcon"));
+        const FormSwitch = trailingSwitch || (trailingSwitch = inspectedExport(M.FormSwitch, "FormSwitch"));
+        const Chevron = trailingChevron || (trailingChevron = inspectedExport(M.ChevronSmallRightIcon, "ChevronSmallRightIcon"));
         const Press = RN.Pressable || RN.TouchableOpacity || RN.View;
         const on = !!settings[props.setting];
         return el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:2}},
@@ -1759,9 +2260,9 @@
                 screen: { route: key, getComponent: () => page } };
         }
         // About: the version and how many features are on, whether settings are saved, and where to get help.
-        next.VENUS_VERSION = { type: "static", parent: "VENUS_GENERAL", IconComponent: venusIcon(8800, "TagIcon", icon),
+        next.VENUS_VERSION = { type: "static", parent: "VENUS_GENERAL", IconComponent: venusIcon(M.TagIcon, "TagIcon", icon),
             useTitle: () => "Neptune Patches " + revision, useDescription: function () { useSettings(); return featureSummary(); } };
-        next.VENUS_STATUS = { type: "static", parent: "VENUS_GENERAL", IconComponent: venusIcon(5923, "CircleInformationIcon", icon),
+        next.VENUS_STATUS = { type: "static", parent: "VENUS_GENERAL", IconComponent: venusIcon(M.CircleInformationIcon, "CircleInformationIcon", icon),
             useTitle: () => { useLanguage(); return tr("Status"); }, useDescription: function () { useSettings(); return aboutText(); } };
         const links = [];
         function link(id, title, hint, url, iconId, iconName) {
@@ -1769,11 +2270,11 @@
             next[id] = { type: "pressable", parent: "VENUS_GENERAL", unsearchable: true, withArrow: true, useTitle: () => { useLanguage(); return tr(title); },
                 useDescription: () => tr(hint), onPress: () => openLink(url), IconComponent: venusIcon(iconId, iconName, icon) };
         }
-        link("VENUS_LINK_CHANGES", "What's new", "Changes in each release.", REPO + "/blob/main/CHANGELOG.md", 17885, "SparklesIcon");
-        link("VENUS_LINK_ISSUES", "Report a problem", "Opens a new issue on GitHub.", REPO + "/issues/new/choose", 17824, "BugIcon");
-        link("VENUS_LINK_SOURCE", "Source code", "Neptune Patches on GitHub. Free and open source (GPL-3.0).", REPO, 12383, "LinkExternalSmallIcon");
+        link("VENUS_LINK_CHANGES", "What's new", "Changes in each release.", REPO + "/blob/main/CHANGELOG.md", M.SparklesIcon, "SparklesIcon");
+        link("VENUS_LINK_ISSUES", "Report a problem", "Opens a new issue on GitHub.", REPO + "/issues/new/choose", M.BugIcon, "BugIcon");
+        link("VENUS_LINK_SOURCE", "Source code", "Neptune Patches on GitHub. Free and open source (GPL-3.0).", REPO, M.LinkExternalSmallIcon, "LinkExternalSmallIcon");
         route("VENUS_GENERAL", "About", [section("Neptune Patches", ["VENUS_VERSION", "VENUS_STATUS"]), section("Links", links)], undefined,
-            venusIcon(5923, "CircleInformationIcon", icon));
+            venusIcon(M.CircleInformationIcon, "CircleInformationIcon", icon));
         // The nodes above stay for Discord's settings search; the page itself is the designed About page.
         next.VENUS_GENERAL.screen.getComponent = () => AboutSettings;
         // The features list: each row says what it does, grouped by where you'll notice it.
@@ -1806,7 +2307,7 @@
             const open = () => {
                 const navigation = navigators.get(rowId);
                 if (!navigation) return;
-                try { global.__r(16612).onRouteSettingOnPress({navigation, screen}); }
+                try { global.__r(M.SettingScreens).onRouteSettingOnPress({navigation, screen}); }
                 catch (_) { try { navigation.navigate(screen.route); } catch (__) {} }
             };
             groups[group].push(rowId);
@@ -1815,7 +2316,7 @@
                 useTrailing: function () {
                     // Called as a hook by Discord's row, so it can read the settings stack it's in.
                     // Resolved once, so the row always calls the same number of hooks.
-                    if (stackNavigation === undefined) stackNavigation = inspectedExport(1505, "useStackNavigation") || null;
+                    if (stackNavigation === undefined) stackNavigation = inspectedExport(M.useStackNavigation, "useStackNavigation") || null;
                     navigators.set(rowId, stackNavigation ? stackNavigation() : null);
                     return el(SubpageTrailing, {setting:key, label:tr(title), open});
                 } };
@@ -1926,7 +2427,7 @@
         const listed = [["Messages", groups.messages], ["Sending", groups.sending], ["People", groups.people],
             ["Servers", groups.servers], ["Appearance", groups.appearance], ["Quests", groups.quests], ["Advanced", groups.advanced]];
         const sections = listed.map(([label, ids]) => section(label, ids)).filter(entry => entry.settings.length);
-        route(P, "Features", sections, undefined, venusIcon(19613, "PuzzlePieceIcon", icon));
+        route(P, "Features", sections, undefined, venusIcon(M.PuzzlePieceIcon, "PuzzlePieceIcon", icon));
         // Edit list: each feature again, with an eye instead of its switch; tapping the row hides or shows it too.
         const keyOf = {};
         featureSearch.rows.forEach(row => {
@@ -1939,11 +2440,11 @@
             if (hint) next["VENUS_EDIT_" + key].useDescription = () => tr(hint);
         });
         // The bottom of the list: one row that opens to show the hidden features, and Show all to bring them all back.
-        next.VENUS_HIDDEN_TOGGLE = { type: "pressable", parent: P, unsearchable: true, IconComponent: venusIcon(6929, "EyeSlashIcon", icon),
+        next.VENUS_HIDDEN_TOGGLE = { type: "pressable", parent: P, unsearchable: true, IconComponent: venusIcon(M.EyeSlashIcon, "EyeSlashIcon", icon),
             useTitle: function () { useSettings("hiddenFeatures"); const n = hiddenFeatureKeys().length; return pl(n, "{n} feature hidden", "{n} features hidden"); },
             useDescription: function () { useSettings("hiddenFeatures"); return tr(featureList.open ? "Tap to fold them away again." : "They keep working. Tap to see them."); },
             onPress: toggleHiddenOpen, useTrailing: () => el(HiddenChevron, null) };
-        next.VENUS_HIDDEN_SHOWALL = { type: "pressable", parent: P, unsearchable: true, IconComponent: venusIcon(6931, "EyeIcon", icon),
+        next.VENUS_HIDDEN_SHOWALL = { type: "pressable", parent: P, unsearchable: true, IconComponent: venusIcon(M.EyeIcon, "EyeIcon", icon),
             useTitle: () => { useLanguage(); return tr("Show all"); },
             useDescription: () => tr("Puts every hidden feature back in its group."), onPress: showAllFeatures };
         // The nodes above stay for Discord's settings search; the page itself adds the Features search bar.
@@ -1956,11 +2457,11 @@
             return tr("{on} of {total} turned on", {on:keys.filter(key => settings[key]).length, total:keys.length});
         };
         // Language: the language Venus settings are shown in, Discord's own by default.
-        route("VENUS_LANGUAGE", "Language", [], undefined, venusIcon(9555, "LanguageIcon", icon));
+        route("VENUS_LANGUAGE", "Language", [], undefined, venusIcon(M.LanguageIcon, "LanguageIcon", icon));
         next.VENUS_LANGUAGE.screen.getComponent = () => LanguageSettings;
         next.VENUS_LANGUAGE.useDescription = function () { useLanguage(); return languageLabel(settings.language); };
         // Backup and restore (#68): save every Venus setting to a file or the clipboard and bring it back after patching again.
-        route("VENUS_BACKUP", "Backup and restore", [], undefined, venusIcon(13044, "ArrowsUpDownIcon", icon));
+        route("VENUS_BACKUP", "Backup and restore", [], undefined, venusIcon(M.ArrowsUpDownIcon, "ArrowsUpDownIcon", icon));
         next.VENUS_BACKUP.screen.getComponent = () => BackupSettings;
         next.VENUS_BACKUP.useDescription = function () { useSettings(); return backup.last ? backupAgo() : tr("Save your settings or bring them back."); };
         status.menu = true;
@@ -1968,9 +2469,9 @@
     }
     // Which patched features sit in which group of the Features list, for the About page.
     let featureGroups = null;
-    const FEATURE_GROUPS = [["messages", "Messages", 6741, "ChatIcon"], ["sending", "Sending", 5917, "SendMessageIcon"], ["people", "People", 5904, "FriendsIcon"],
-        ["servers", "Servers", 10725, "ServerIcon"], ["appearance", "Appearance", 17306, "PaintPaletteIcon"], ["quests", "Quests", 14540, "QuestsIcon"],
-        ["advanced", "Advanced", 17618, "WrenchIcon"]];
+    const FEATURE_GROUPS = [["messages", "Messages", M.ChatIcon, "ChatIcon"], ["sending", "Sending", M.SendMessageIcon, "SendMessageIcon"], ["people", "People", M.FriendsIcon, "FriendsIcon"],
+        ["servers", "Servers", M.ServerIcon, "ServerIcon"], ["appearance", "Appearance", M.PaintPaletteIcon, "PaintPaletteIcon"], ["quests", "Quests", M.QuestsIcon, "QuestsIcon"],
+        ["advanced", "Advanced", M.WrenchIcon, "WrenchIcon"]];
     // Is Venus working? One word and a colored dot, the way Discord shows a status.
     function aboutHealth() {
         const storage = status.storage;
@@ -2164,7 +2665,7 @@
                 Promise.resolve(info.isScreenReaderEnabled()).then(on => dlog("I", "device", "screen reader " + (on ? "on" : "off")), () => {});
         } catch (_) {}
         try {
-            const themes = inspectedExport(1193, "default");
+            const themes = inspectedExport(M.ThemeStore, "default");
             if (themes && typeof themes.theme === "string") dlog("I", "device", "Discord theme " + themes.theme + (themes.systemTheme ? ", system " + themes.systemTheme : ""));
         } catch (_) {}
     }
@@ -2328,7 +2829,7 @@
         }
         // Discord's Dispatcher (572) has no way to remove an interceptor: once added, it only reads the switch.
         if (!debugLog.flux) {
-            const dispatcher = inspectedExport(572, "default");
+            const dispatcher = inspectedExport(M.Dispatcher, "default");
             if (dispatcher && typeof dispatcher.addInterceptor === "function") try {
                 dispatcher.addInterceptor(action => {
                     if (!settings.debugLog || !action || !action.type) return false;
@@ -2478,9 +2979,9 @@
             const copy = () => {
                 (reviewUI().clipboard || RN.Clipboard).setString(text);
                 diagBusy("");
-                reviewToast(reviewUI(), "Logs copied", venusIcon(5919, "CopyIcon"));
+                reviewToast(reviewUI(), "Logs copied", venusIcon(M.CopyIcon, "CopyIcon"));
             };
-            const saveDocuments = inspectedExport(10931, "saveDocuments"), dir = cacheDir();
+            const saveDocuments = inspectedExport(M.DocumentPicker, "saveDocuments"), dir = cacheDir();
             if (toClipboard || !files || typeof saveDocuments !== "function" || !dir) { copy(); return undefined; }
             const name = "venus-logs-" + backupDate(Date.now()) + ".txt";
             return Promise.resolve().then(() => files.writeFile("cache", name, text, "utf8"))
@@ -2489,7 +2990,7 @@
                     const first = Array.isArray(result) ? result[0] : result;
                     if (first && first.error) throw new Error(String(first.error));
                     diagBusy("");
-                    reviewToast(reviewUI(), "Logs saved", venusIcon(7628, "CircleCheckIcon"));
+                    reviewToast(reviewUI(), "Logs saved", venusIcon(M.CircleCheckIcon, "CircleCheckIcon"));
                 }, error => {
                     diagBusy("");
                     if (!pickerCancelled(error)) showProblem("Couldn't export the logs", tr("Try Copy logs instead."));
@@ -2502,7 +3003,7 @@
             debugLogFlush();
             diagCall("forget").catch(() => {});
             diag.last = ""; notify("diag");
-            reviewToast(reviewUI(), "Logs cleared", venusIcon(5926, "TrashIcon"));
+            reviewToast(reviewUI(), "Logs cleared", venusIcon(M.TrashIcon, "TrashIcon"));
         });
     }
     function troubleshootingGroup(ui) {
@@ -2511,19 +3012,19 @@
         return el(Group, {key:"troubleshooting", title:tr("Troubleshooting")},
             Switch ? el(Switch, {key:"debugLog", label:tr("Debug logging"),
                 subLabel:tr("Records what Discord and Neptune do, so a problem can be tracked down. Discord runs a little slower while it's on."),
-                icon:rowIcon(6599, "ClipboardListIcon"), value:!!settings.debugLog, onValueChange:value => { animateLayout(); setSetting("debugLog", value); }}) : null,
+                icon:rowIcon(M.ClipboardListIcon, "ClipboardListIcon"), value:!!settings.debugLog, onValueChange:value => { animateLayout(); setSetting("debugLog", value); }}) : null,
             Switch ? el(Switch, {key:"crashScreen", label:tr("Crash screen"), subLabel:tr("After Discord crashes, shows what went wrong, with Copy, Share and Export."),
-                icon:rowIcon(6925, "CircleXIcon"), value:!!settings.crashScreen, onValueChange:value => setSetting("crashScreen", value)}) : null,
+                icon:rowIcon(M.CircleXIcon, "CircleXIcon"), value:!!settings.crashScreen, onValueChange:value => setSetting("crashScreen", value)}) : null,
             Row ? el(Row, {key:"crash", label:diag.last ? tr("View last crash") : tr("Preview crash screen"),
                 subLabel:diag.last ? diagSummary(diag.last) : tr("See what it looks like. Nothing crashes."),
-                icon:rowIcon(5923, "CircleInformationIcon"), arrow:true, onPress:diagShow}) : null,
+                icon:rowIcon(M.CircleInformationIcon, "CircleInformationIcon"), arrow:true, onPress:diagShow}) : null,
             Row ? el(Row, {key:"export", label:busy === "export" ? tr("Saving…") : tr("Export logs"),
                 subLabel:tr("A text file with the logs, your phone's details and which features are on. Sign-ins are left out."),
-                icon:rowIcon(5921, "DownloadIcon"), disabled:!!busy, onPress:() => debugLogExport(false)}) : null,
+                icon:rowIcon(M.DownloadIcon, "DownloadIcon"), disabled:!!busy, onPress:() => debugLogExport(false)}) : null,
             Row ? el(Row, {key:"copy", label:tr("Copy logs"), subLabel:tr("Paste them into a message or an issue on GitHub."),
-                icon:rowIcon(5919, "CopyIcon"), disabled:!!busy, onPress:() => debugLogExport(true)}) : null,
+                icon:rowIcon(M.CopyIcon, "CopyIcon"), disabled:!!busy, onPress:() => debugLogExport(true)}) : null,
             Row ? el(Row, {key:"clear", label:tr("Clear logs"), subLabel:tr("Removes the recorded logs and the last crash."),
-                icon:rowIcon(5926, "TrashIcon"), onPress:debugLogClear}) : null);
+                icon:rowIcon(M.TrashIcon, "TrashIcon"), onPress:debugLogClear}) : null);
     }
     const ABOUT_DARK = {hero:{backgroundColor:"#2b2d31", borderRadius:16, padding:20, alignItems:"center", gap:6},
         logo:{width:64, height:64, borderRadius:32, alignItems:"center", justifyContent:"center", backgroundColor:"#5865f2", marginBottom:6},
@@ -2539,10 +3040,10 @@
             logo:Object.assign({}, ABOUT_DARK.logo, {backgroundColor:c.BACKGROUND_BRAND || "#5865f2"}),
             chip:Object.assign({}, ABOUT_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
             card:Object.assign({}, ABOUT_DARK.card, {backgroundColor:c.CARD_BACKGROUND_DEFAULT})}), ABOUT_DARK);
-        const Text = inspectedExport(5710, "Text"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
+        const Text = inspectedExport(M.DesignText, "Text"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
         const text = (value, variant, color, fallback) => Text ? el(Text, {variant, color}, value) : el(RN.Text, {style:fallback}, value);
         const keys = Object.keys(FEATURE_ICONS).filter(key => features[key]), on = keys.filter(key => settings[key]).length;
-        const health = aboutHealth(), Sparkles = venusIcon(17885, "SparklesIcon");
+        const health = aboutHealth(), Sparkles = venusIcon(M.SparklesIcon, "SparklesIcon");
         const chips = FEATURE_GROUPS.map(([group, label, id, name]) => {
             const list = featureGroups && featureGroups[group] || [];
             if (!list.length) return null;
@@ -2570,9 +3071,9 @@
                         "text-md/semibold", "text-strong", {color:"#f2f3f5", fontSize:16, fontWeight:"600"}),
                     text(aboutText(), "text-sm/medium", "text-muted", {color:"#949ba4", fontSize:14}))),
             el(Group, {key:"links", title:tr("Links")},
-                linkRow("changes", "What's new", "Changes in each release.", REPO + "/blob/main/CHANGELOG.md", 17885, "SparklesIcon"),
-                linkRow("issues", "Report a problem", "Opens a new issue on GitHub.", REPO + "/issues/new/choose", 17824, "BugIcon"),
-                linkRow("source", "Source code", "Neptune Patches on GitHub. Free and open source (GPL-3.0).", REPO, 12383, "LinkExternalSmallIcon")),
+                linkRow("changes", "What's new", "Changes in each release.", REPO + "/blob/main/CHANGELOG.md", M.SparklesIcon, "SparklesIcon"),
+                linkRow("issues", "Report a problem", "Opens a new issue on GitHub.", REPO + "/issues/new/choose", M.BugIcon, "BugIcon"),
+                linkRow("source", "Source code", "Neptune Patches on GitHub. Free and open source (GPL-3.0).", REPO, M.LinkExternalSmallIcon, "LinkExternalSmallIcon")),
             troubleshootingGroup(ui),
             footnote("note", "Nothing is tracked, and everything works offline except the features that say they use a service.")];
         return settingsBody(ui, groups);
@@ -2733,7 +3234,7 @@
             }
         } finally { backup.restoring = false; }
         notify("*");
-        reviewToast(reviewUI(), reset ? "Settings reset to defaults" : "Settings restored", venusIcon(7628, "CircleCheckIcon"));
+        reviewToast(reviewUI(), reset ? "Settings reset to defaults" : "Settings restored", venusIcon(M.CircleCheckIcon, "CircleCheckIcon"));
         // One question to reopen, only when the font or emojis actually changed.
         if (features.systemFont && (settings.systemFont !== fontWas || settings.systemFont && settings.systemFontSource !== fontSourceWas)) later(() => askRestart("font"), 0);
         else if (features.systemEmoji && (settings.systemEmoji !== emojiWas || settings.systemEmoji && settings.systemEmojiSource !== emojiSourceWas)) later(() => askRestart("emoji"), 0);
@@ -2760,7 +3261,7 @@
         backup.last = Date.now(); save(); backupBusy("");
     }
     const pickerCancelled = error => {
-        const codes = inspectedExport(10931, "errorCodes"), is = inspectedExport(10931, "isErrorWithCode");
+        const codes = inspectedExport(M.DocumentPicker, "errorCodes"), is = inspectedExport(M.DocumentPicker, "isErrorWithCode");
         try { if (codes && typeof is === "function" && is(error) && error.code === codes.OPERATION_CANCELED) return true; } catch (_) {}
         return /cancel/i.test(String(error && (error.code || error.message) || ""));
     };
@@ -2773,7 +3274,7 @@
     // Save to a file: written to Discord's cache first, then Android's own "Save to" screen (Discord's document picker
     // 10931, saveDocuments) copies it wherever you choose: Downloads, Drive, a USB stick.
     function backupToFile() {
-        const saveDocuments = inspectedExport(10931, "saveDocuments"), dir = cacheDir();
+        const saveDocuments = inspectedExport(M.DocumentPicker, "saveDocuments"), dir = cacheDir();
         if (!files || typeof saveDocuments !== "function" || !dir) { backupToClipboard(); return; }
         const name = "venus-backup-" + backupDate(Date.now()) + ".json";
         backupBusy("save");
@@ -2783,7 +3284,7 @@
                 const first = Array.isArray(result) ? result[0] : result;
                 if (first && first.error) throw new Error(String(first.error));
                 backupSaved();
-                reviewToast(reviewUI(), "Backup saved", venusIcon(7628, "CircleCheckIcon"));
+                reviewToast(reviewUI(), "Backup saved", venusIcon(M.CircleCheckIcon, "CircleCheckIcon"));
             }).catch(error => {
                 backupBusy("");
                 if (!pickerCancelled(error)) showProblem("Couldn't save the backup", tr("Try Copy to clipboard instead."));
@@ -2793,11 +3294,11 @@
         const clip = reviewUI().clipboard || RN && RN.Clipboard;
         try { clip.setString(backupText()); } catch (_) { showProblem("Couldn't save the backup", tr("Try again in a moment.")); return; }
         backupSaved();
-        reviewToast(reviewUI(), "Backup copied", venusIcon(5919, "CopyIcon"));
+        reviewToast(reviewUI(), "Backup copied", venusIcon(M.CopyIcon, "CopyIcon"));
     }
     // Restore from a file: Android's file picker, then a local copy Discord can read (keepLocalCopy), then the backup.
     function backupFromFile() {
-        const pick = inspectedExport(10931, "pick"), keep = inspectedExport(10931, "keepLocalCopy"), types = inspectedExport(10931, "types");
+        const pick = inspectedExport(M.DocumentPicker, "pick"), keep = inspectedExport(M.DocumentPicker, "keepLocalCopy"), types = inspectedExport(M.DocumentPicker, "types");
         if (!files || typeof pick !== "function" || typeof keep !== "function") { backupFromClipboard(); return; }
         backupBusy("restore");
         Promise.resolve().then(() => pick({type:[types && types.allFiles || "*/*"], allowMultiSelection:false, mode:"import"})).then(picked => {
@@ -2833,31 +3334,31 @@
         const ui = reviewUI();
         if (!React || !RN) return null;
         const s = useThemed("backup", c => ({chip:Object.assign({}, BACKUP_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_SUBTLE})}), BACKUP_DARK);
-        const Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Text = inspectedExport(5710, "Text");
-        const what = backupContents(), busy = backup.busy, canFile = !!inspectedExport(10931, "saveDocuments") && !!cacheDir();
+        const Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Text = inspectedExport(M.DesignText, "Text");
+        const what = backupContents(), busy = backup.busy, canFile = !!inspectedExport(M.DocumentPicker, "saveDocuments") && !!cacheDir();
         const chip = (key, id, name, label) => el(RN.View, {key, style:s.chip, accessible:true, accessibilityLabel:label},
             el(venusIcon(id, name), {size:"xs"}), Text ? el(Text, {variant:"text-xs/semibold", color:"text-strong"}, label) : el(RN.Text, {style:{color:"#dbdee1", fontSize:12}}, label));
-        const chips = [chip("features", 19613, "PuzzlePieceIcon", tr("{on} of {total} turned on", {on:what.on, total:what.total})),
-            what.changed ? chip("options", 10676, "SettingsIcon", pl(what.changed, "{n} option changed", "{n} options changed")) : null,
-            what.people ? chip("people", 5904, "FriendsIcon", pl(what.people, "{n} person watched", "{n} people watched")) : null,
-            what.themes ? chip("themes", 17396, "EyeDropperIcon", pl(what.themes, "{n} theme", "{n} themes")) : null,
-            what.servers ? chip("servers", 9990, "PencilIcon", pl(what.servers, "{n} server edited", "{n} servers edited")) : null,
-            what.iconPacks ? chip("iconPacks", 12204, "ImageSparkleIcon", pl(what.iconPacks, "{n} icon pack", "{n} icon packs")) : null,
-            what.bookmarks ? chip("bookmarks", 11522, "BookmarkIcon", pl(what.bookmarks, "{n} bookmark", "{n} bookmarks")) : null,
-            what.hidden ? chip("hidden", 6929, "EyeSlashIcon", pl(what.hidden, "{n} feature hidden", "{n} features hidden")) : null,
-            what.language ? chip("language", 9555, "LanguageIcon", languageLabel(settings.language)) : null];
+        const chips = [chip("features", M.PuzzlePieceIcon, "PuzzlePieceIcon", tr("{on} of {total} turned on", {on:what.on, total:what.total})),
+            what.changed ? chip("options", M.SettingsIcon, "SettingsIcon", pl(what.changed, "{n} option changed", "{n} options changed")) : null,
+            what.people ? chip("people", M.FriendsIcon, "FriendsIcon", pl(what.people, "{n} person watched", "{n} people watched")) : null,
+            what.themes ? chip("themes", M.EyeDropperIcon, "EyeDropperIcon", pl(what.themes, "{n} theme", "{n} themes")) : null,
+            what.servers ? chip("servers", M.PencilIcon, "PencilIcon", pl(what.servers, "{n} server edited", "{n} servers edited")) : null,
+            what.iconPacks ? chip("iconPacks", M.ImageSparkleIcon, "ImageSparkleIcon", pl(what.iconPacks, "{n} icon pack", "{n} icon packs")) : null,
+            what.bookmarks ? chip("bookmarks", M.BookmarkIcon, "BookmarkIcon", pl(what.bookmarks, "{n} bookmark", "{n} bookmarks")) : null,
+            what.hidden ? chip("hidden", M.EyeSlashIcon, "EyeSlashIcon", pl(what.hidden, "{n} feature hidden", "{n} features hidden")) : null,
+            what.language ? chip("language", M.LanguageIcon, "LanguageIcon", languageLabel(settings.language)) : null];
         const backupRow = (key, label, sub, id, name, onPress, disabled) => Row ? el(Row, {key, label:tr(label), subLabel:tr(sub), icon:rowIcon(id, name), arrow:true,
             onPress, disabled:!!busy || !!disabled}) : null;
         const groups = [
             statusCard("status", backup.last ? "Everything below goes into a backup." : "Save one now, so patching again or a new phone takes one tap to set up.",
-                {title:backup.last ? backupAgo() : tr("No backup yet"), IconComponent:venusIcon(13044, "ArrowsUpDownIcon"),
+                {title:backup.last ? backupAgo() : tr("No backup yet"), IconComponent:venusIcon(M.ArrowsUpDownIcon, "ArrowsUpDownIcon"),
                  footer:el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:8, marginTop:10}}, chips)}),
             el(Group, {key:"save", title:tr("Back up")},
-                canFile ? backupRow("file", busy === "save" ? "Saving…" : "Save to a file", "Choose where to keep it, like Downloads or Drive.", 5921, "DownloadIcon", backupToFile) : null,
-                backupRow("copy", "Copy to clipboard", "Paste it into a note or a message to yourself.", 5919, "CopyIcon", backupToClipboard)),
+                canFile ? backupRow("file", busy === "save" ? "Saving…" : "Save to a file", "Choose where to keep it, like Downloads or Drive.", M.DownloadIcon, "DownloadIcon", backupToFile) : null,
+                backupRow("copy", "Copy to clipboard", "Paste it into a note or a message to yourself.", M.CopyIcon, "CopyIcon", backupToClipboard)),
             el(Group, {key:"restore", title:tr("Restore")},
-                canFile ? backupRow("open", busy === "restore" ? "Opening…" : "Restore from a file", "Pick a Neptune backup you saved before.", 10068, "UploadIcon", backupFromFile) : null,
-                backupRow("paste", "Paste from clipboard", "Restore a backup you copied.", 6599, "ClipboardListIcon", backupFromClipboard)),
+                canFile ? backupRow("open", busy === "restore" ? "Opening…" : "Restore from a file", "Pick a Neptune backup you saved before.", M.UploadIcon, "UploadIcon", backupFromFile) : null,
+                backupRow("paste", "Paste from clipboard", "Restore a backup you copied.", M.ClipboardListIcon, "ClipboardListIcon", backupFromClipboard)),
             backupIsDefault() ? null : el(Group, {key:"manage", title:tr("Manage")},
                 actionRow(ui, "reset", "Reset to defaults", "Turns every feature off and puts every option back.", backupReset, !!busy, true)),
             footnote("note", "Restoring replaces your Neptune settings. Your ReviewDB sign-in, saved accounts and kept deleted messages are never included.")];
@@ -3452,13 +3953,13 @@
         return null;
     }
     function fakeDeafMuted() {
-        const media = inspectedExport(2136, "default");
+        const media = inspectedExport(M.MediaEngineStore, "default");
         return !!(media && typeof media.isSelfMute === "function" && media.isSelfMute());
     }
     // Discord's mute action toggles, so it only runs when the mic isn't already how we want it. True when it ran.
     function fakeDeafMic(muted) {
         try {
-            const actions = inspectedExport(5550, "default");
+            const actions = inspectedExport(M.AudioActionCreators, "default");
             if (actions && typeof actions.toggleSelfMute === "function" && fakeDeafMuted() !== muted) {
                 actions.toggleSelfMute({playSoundEffect:false});
                 return true;
@@ -3471,7 +3972,7 @@
         if (on === fakeDeaf.on) return;
         let toggled = false;
         if (on) {
-            const media = inspectedExport(2136, "default");
+            const media = inspectedExport(M.MediaEngineStore, "default");
             // Needs a call to be in, and means nothing when you're really deafened already.
             if (!known || known.channelId == null || (media && typeof media.isSelfDeaf === "function" && media.isSelfDeaf())) return;
             if (!fakeDeaf.real) fakeDeaf.real = known;
@@ -3530,9 +4031,9 @@
     // The row's own icon: a 72x72 PNG shipped inside Venus, drawn through Discord's icon image so it takes the theme's icon color.
     const FAKE_DEAF_ICON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAICklEQVR4Xu2caYgcRRTH/293w8RrZvGLwRuV6AdFibd+EMUoisYDNCqZRDQxEfGIB+hsNL05JqI5iCgGL5LMEtwIxgM1HrhKiFdA8ESDijeLX9xZFbK4O0/epmbp6anqru6ubojsD/ZDprurq/793qvqV69Dl926GJOY6ZgUJ5xJgSLoijrBNbVq73SATwZwIjOfRESHAzgCQDeAqep+ewAMAfiFmX8lop8B7ATos3Jl6W5XfXrlibVT6vXhmwGcJfdjxqNze7zf/O1T1jFIdeJ8AJcCuATA9JQDHATwJoAtpVJxYNZtd/+bpD3p19BQvZ+IrvJdP8iM0/wiZSbQ5pXeYUS4D8BsANOSDMICEatf9+TDMIjTZH254t3V/IdzF1MuVFHCNF0mK0T4O4mwsFb1+pnH7pzbs7yeQhxBXH0CZwJtXvlgiaizF+CFvliSF/Ig5hF1/gRgqemmEZbT5CPnAtWq3jUAHsvQlWz5Mo04zLytu7v0rDOBVAB+Wp6e7QgUuwB8AOAbAD8w4ytg7G85Ji6y1xq7DgH4aADHqFnm7IgAv6xc8V7Q9cPGcpQ4s4NBP3GQVkF4G4DTLcXZDuBlZrwanEptUW58PYCbAvcVcbSulUYcIZFAKhC/b+FSsp7pB6jqcv0iqD5cIBZYrnhvubacJrEFqlU9sZhXLMTZxIyepNaSlrSW0yTWLKbEeRtAKWQAstK93fRU88BGHADbu7vbY04Qa4E2r1x6GICXIsTZVCoVFyRd3brARhxTQNZhJdCmFUsOIiJxq0NDBmEMlHlhI46t5cRysY6OrkcAzNANlJlHiegG0xSbFzbixLGcJpHpjlrVk5fMRSHizN8XxIlrOVYCiWsBkIWgFiK6v1zxNpmO54Gt5ZRKxVlJYmOoBSnXMsWdreWKtyYPEUzYimMzW5kwBum+Vd6xjQbPJyLdtbsLheKcfV0c9Q55IvPYWlMWwCgQM+4lItPxxdfekyxR5QIXllOrer0AHpL+EHUeBeBGXd+0LibWw8zzDYPZUK54r7sYaBJsxIkKyH5xFLPl3dJaIGaIa7VZj0zpzLxC11Ae2IgjU3lYQK5VvYualuNjKhFusRJo65q1UyTroDuZiJ6Z29PbktTOC1txLAKypE903CL3CB5oc7GRkeGZuhXz3gUhVucliB+H4kjEedcwhmn1+vjmQgu6GHS5wXp2zHnA+z5vgWzEiYo5flTaRRJ2OmRRHCmQ5Fh05L4gtBEnKuYYeM7wu+zAmAVSb+xt+1YqOL9julsW2IpjEXPakKymoc/TgrNZi4sR0YUG9/o8z+BsI04ctwqiknjaHVoinOM/PxiDTjAoq01pZoGNOAndKsiHhv6fGyaQaQqU3YfMsRUniVtpaNn/asLMR4YJdJxBha8NvzvDRpw0bqXhB0M4kWKKCYIupt1DZ+bfnSlhQFNI0IIjt/JBPxq6IpUmRoEO0F3EPDas+90lc3t6rw5pzyrBHgdm/sdwfsvefIsFMbNWoP32O1j2tzKnXPHacivuLWcv3d3FP2wGFJlylTVQnqkNv0hJcsi2DA39ub/h3JaKlOA6qM3s5K1epV5zQ4nk3K1a6TzQMKAWbwmmNESgtk1Bos4igL8MDWZCueJJNVpmENEBAOval3K/CYICScVWWw6aiH6tVT1dY1KsJKJ+C+BjAC+WK57pRTAX+lZ5ZzKPv3SeAeCUQO2jD604QksBVlCg70z7XwbE2uRPRJVUwf21qidL+GqhUNySV+zyFWMuZk5XAylFo/6xBoO0dvEUE3nZ3TgyMvyR2svPFLGYen14J4AnHRSIird8ESbQDoejmcHMH9SqXtziKmtqVW8RM96LUaNkQ0uVWmAWG48lzlB57Y21qnePs0YVIo6yGqeFoszjlW8TtAikMobOCrV9rHZpSWo/S1zKNbuD9Uy6haIpZ5uW9bKdlLYR1YZxOzwlbwSv1wlkyralpcSMrWrXJBFyrbQRUaOUhrb9vjaB1KZgVm/vM0ZGhpclHYG6VluG44BBXVWc6V1ss4MbamHme5NM/3KNXJtVvwA8pWtbKxAzPy4vqVl0Rs1sfXHe79S5fSG1AmnZwxxDIEnQyy5q2ruGMF2V1lihzk37lVAY/aZqXJOLSXZ/dVZWpFikqtdCCatwc8QeqeM2tWUUSNZERJT1VvO6sFlNHVvnSAgTj4QVuRsFEhqNUVE2qxlNmK5qAbSoY1m61qAUT4U9gFCB5i1ZITmgBRk/QW0tgCLsmAvmRX1fFiqQoNZFG1z0xsDxIW2HHUuLfFkYuSEaKZBQKBTvAPBp2h4ZCPusQVv15YBdpVJRPheNxEogSXwx86yM45GO8W/IHCMf7l5lWxJsJZCgiheuDKYkHSBZTBNhx5IwCNB5pjWPDmuBBJVvlgq00A9nYxJWEBp2LC7S51lxv1uLJVBTJCKc6sjd6o3G6IumkapjLh6GLFVmJtlQiC2QIItIZpZdg7SBe7laSmhRx5bHNZUAn0pfk4gjJBKoGZMKhaL8lw5JlwADNp8yqHMGEoq0QfqYpvjL6nsxE2pb59Za1ZMkm2T5wr4n8zPQaIxeYTtoObejo+tltbVkg7jUAhcF74ktyI90pNEYleq0h8NecNWxhwuF4sVhrhVEzpVrAEg+yBiTmu1LX1yII8T+qDcKKQQlouvUzmazIEum60+Y+fk05i5Ibqijo0uq4ps7p7JWEtFec9F+EOcC/d9w4mL/ZyYFimBSoEmB0jFpQRH8B5kI7yv7UOJwAAAAAElFTkSuQmCC";
     function FakeDeafIcon(props) {
-        const Base = inspectedExport(5905, "BaseIconImage");
+        const Base = inspectedExport(M.BaseIconImage, "BaseIconImage");
         if (!Base) return null;
-        const tokens = inspectedExport(575, "default");
+        const tokens = inspectedExport(M.ThemeTokens, "default");
         const color = (props && props.color) || (tokens && tokens.colors && tokens.colors.INTERACTIVE_ICON_DEFAULT);
         return el(Base, Object.assign({}, props, {source:{uri:FAKE_DEAF_ICON, width:72, height:72}, color}));
     }
@@ -4062,7 +4563,7 @@
         const gId = guildId || channel && (channel.guild_id || channel.guildId);
         if (gId) {
             entry.g = String(gId);
-            const guilds = inspectedExport(5059, "default");
+            const guilds = inspectedExport(M.GuildStore, "default");
             let guild = null;
             try { guild = guilds && typeof guilds.getGuild === "function" ? guilds.getGuild(gId) : null; } catch (_) {}
             if (guild && typeof guild.name === "string") entry.gn = guild.name;
@@ -4202,7 +4703,7 @@
     }
     // The folder a server sits in, from SortedGuildStore (6045), rebuilt only when Discord hands out a new folder list.
     function rulesFolders() {
-        const store = RULES.folders || (RULES.folders = inspectedExport(6045, "default"));
+        const store = RULES.folders || (RULES.folders = inspectedExport(M.SortedGuildStore, "default"));
         let list = null;
         try { list = store && typeof store.getGuildFolders === "function" ? store.getGuildFolders() : null; } catch (_) { list = null; }
         return Array.isArray(list) ? list : [];
@@ -4216,7 +4717,7 @@
         return RULES.folderOf.get(String(guildId)) || null;
     }
     function rulesChannel(id) {
-        try { const store = channelStore || inspectedExport(5037, "default"); return store && id != null ? store.getChannel(String(id)) : null; } catch (_) { return null; }
+        try { const store = channelStore || inspectedExport(M.ChannelStore, "default"); return store && id != null ? store.getChannel(String(id)) : null; } catch (_) { return null; }
     }
     // true / false from the most specific rule that matches, or undefined when none does.
     function placeRule(text, channelId, userId) {
@@ -4262,29 +4763,29 @@
         return Object.keys(RULE_SETTINGS).filter(feature => features[feature] && enabled(feature) && (kind !== "u" || feature === "noDelete"));
     }
     function rulesPlaceInfo(key) {
-        const kind = key.charAt(0), id = key.slice(1), users = userStore || inspectedExport(1389, "default");
+        const kind = key.charAt(0), id = key.slice(1), users = userStore || inspectedExport(M.UserStore, "default");
         if (kind === "g") {
             let guild = null;
-            try { const store = inspectedExport(5059, "default"); guild = store && store.getGuild(id); } catch (_) {}
-            return {kind:tr("Server"), name:guild && guild.name || tr("Unknown server"), icon:rowIcon(10725, "ServerIcon")};
+            try { const store = inspectedExport(M.GuildStore, "default"); guild = store && store.getGuild(id); } catch (_) {}
+            return {kind:tr("Server"), name:guild && guild.name || tr("Unknown server"), icon:rowIcon(M.ServerIcon, "ServerIcon")};
         }
         if (kind === "f") {
             const folder = rulesFolders().find(entry => entry && String(entry.folderId) === id);
-            return {kind:tr("Folder"), name:folder && folder.folderName || tr("Folder"), icon:rowIcon(6744, "FolderIcon")};
+            return {kind:tr("Folder"), name:folder && folder.folderName || tr("Folder"), icon:rowIcon(M.FolderIcon, "FolderIcon")};
         }
         if (kind === "u") {
             let user = null;
             try { user = users && users.getUser(id); } catch (_) {}
-            return {kind:tr("Person"), name:user && (user.globalName || user.username) || id, icon:rowIcon(12314, "UserIcon")};
+            return {kind:tr("Person"), name:user && (user.globalName || user.username) || id, icon:rowIcon(M.UserIcon, "UserIcon")};
         }
         const channel = rulesChannel(id);
         if (channel && channel.type === 1) {
             let user = null;
             try { user = users && channel.recipients && users.getUser(channel.recipients[0]); } catch (_) {}
-            return {kind:tr("Direct message"), name:user && (user.globalName || user.username) || id, icon:rowIcon(6741, "ChatIcon")};
+            return {kind:tr("Direct message"), name:user && (user.globalName || user.username) || id, icon:rowIcon(M.ChatIcon, "ChatIcon")};
         }
-        if (channel && channel.type === 3) return {kind:tr("Group DM"), name:mutualGroupName(channel), icon:rowIcon(6759, "GroupIcon")};
-        return {kind:tr("Channel"), name:channel && channel.name ? (channel.type === 4 ? channel.name : "#" + channel.name) : id, icon:rowIcon(20370, "ChannelListIcon")};
+        if (channel && channel.type === 3) return {kind:tr("Group DM"), name:mutualGroupName(channel), icon:rowIcon(M.GroupIcon, "GroupIcon")};
+        return {kind:tr("Channel"), name:channel && channel.name ? (channel.type === 4 ? channel.name : "#" + channel.name) : id, icon:rowIcon(M.ChannelListIcon, "ChannelListIcon")};
     }
     // The places above one, closest first: a channel (or thread) looks at its parent channels, then its server, then the
     // server's folder; a server looks at its folder.
@@ -4320,7 +4821,7 @@
         return now ? tr("Stop keeping deleted messages here") : tr("Keep deleted messages here");
     }
     // Each feature's own icon, so the two rows look alike and say which feature they are.
-    function ruleRowIcon(feature) { return feature === "noTyping" ? venusIcon(11435, "KeyboardIcon") : venusIcon(5926, "TrashIcon"); }
+    function ruleRowIcon(feature) { return feature === "noTyping" ? venusIcon(M.KeyboardIcon, "KeyboardIcon") : venusIcon(M.TrashIcon, "TrashIcon"); }
     // Hold menus stay short: with one feature on, its row toggles it straight away; with both, a single Venus options row
     // opens a small sheet for that place with one switch per feature, instead of two long rows in Discord's menu.
     const RULES_SHEET = "VenusPlaceOptions";
@@ -4329,7 +4830,7 @@
         const ui = reviewUI(), key = props.place, info = rulesPlaceInfo(key), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         const rows = Switch ? rulesFeaturesFor(key.charAt(0)).map(feature => el(Switch, {key:feature,
             label:feature === "noTyping" ? tr("Hide typing indicator") : tr("Keep deleted messages"),
-            icon:feature === "noTyping" ? rowIcon(11435, "KeyboardIcon") : rowIcon(5926, "TrashIcon"),
+            icon:feature === "noTyping" ? rowIcon(M.KeyboardIcon, "KeyboardIcon") : rowIcon(M.TrashIcon, "TrashIcon"),
             value:ruleNow(feature, key), onValueChange:() => rulesFlip(feature, key, true)})) : [];
         const Sheet = ui.ActionSheet || RN.View;
         return el(Sheet, {startExpanded:true},
@@ -4343,7 +4844,7 @@
     }
     function rulesItems(key) {
         const list = rulesFeaturesFor(key.charAt(0));
-        if (list.length > 1) return [{IconComponent:venusIcon(10676, "SettingsIcon"), label:tr("Neptune options"), action:() => later(() => rulesOpen(key), 60)}];
+        if (list.length > 1) return [{IconComponent:venusIcon(M.SettingsIcon, "SettingsIcon"), label:tr("Neptune options"), action:() => later(() => rulesOpen(key), 60)}];
         return list.map(feature => ({IconComponent:ruleRowIcon(feature), label:ruleRowLabel(feature, key),
             action:() => later(() => rulesFlip(feature, key), 60)}));
     }
@@ -4364,7 +4865,7 @@
             const channel = props.channel || props.thread || props.post, id = String(props.channelId || channel && channel.id || "");
             if (!/^\d{17,20}$/.test(id)) return tree;
             const key = "c" + id, list = rulesFeaturesFor("c");
-            if (list.length > 1) return sheetAddRow(tree, props, "venus-rules", tr("Neptune options"), venusIcon(10676, "SettingsIcon"), () => rulesOpen(key), sheetKey(id));
+            if (list.length > 1) return sheetAddRow(tree, props, "venus-rules", tr("Neptune options"), venusIcon(M.SettingsIcon, "SettingsIcon"), () => rulesOpen(key), sheetKey(id));
             return list.reduce((out, feature) => sheetAddRow(out, props, "venus-rules-" + feature, ruleRowLabel(feature, key), ruleRowIcon(feature),
                 () => rulesFlip(feature, key), sheetKey(id)), tree);
         });
@@ -4375,7 +4876,7 @@
     function rulesProfileMenu(orig, self, args) {
         const rendered = orig.apply(self, args), props = args[0];
         if (!React || !rendered || !props || !rulesFeaturesFor("u").length) return rendered;
-        const userId = String(props.userId || props.user && props.user.id || ""), Menu = inspectedExport(9991, "ContextMenu"), me = currentUser();
+        const userId = String(props.userId || props.user && props.user.id || ""), Menu = inspectedExport(M.ContextMenu, "ContextMenu"), me = currentUser();
         if (!Menu || !/^\d{17,20}$/.test(userId) || me && me.id === userId) return rendered;
         const key = "u" + userId, item = {label:ruleRowLabel("noDelete", key), venusRules:true, action:() => later(() => rulesFlip("noDelete", key), 60)};
         return cloneTree(rendered, (node, nodeProps) => {
@@ -4390,7 +4891,7 @@
     function RulesList(props) {
         useSettings(props.feature);
         const ui = reviewUI(), feature = props.feature, on = !!props.on, Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
-        const Press = RN.Pressable || RN.TouchableOpacity || RN.View, Remove = venusIcon(6886, "XSmallIcon"), chosen = settings[WHERE_SETTINGS[feature]] === "chosen";
+        const Press = RN.Pressable || RN.TouchableOpacity || RN.View, Remove = venusIcon(M.XSmallIcon, "XSmallIcon"), chosen = settings[WHERE_SETTINGS[feature]] === "chosen";
         const rules = Array.from(rulesParse(settings[RULE_SETTINGS[feature]]));
         const rows = Row ? rules.map(([key, value]) => {
             const info = rulesPlaceInfo(key);
@@ -4398,7 +4899,7 @@
                 trailing:el(Press, {onPress:() => rulesSet(feature, key, undefined), disabled:!on, hitSlop:12, accessibilityRole:"button",
                     accessibilityLabel:tr("Remove: {name}", {name:info.name})}, el(Remove, {size:"sm"}))});
         }) : [];
-        const icons = [rowIcon(9151, "GlobeEarthIcon"), rowIcon(9818, "StarIcon")];
+        const icons = [rowIcon(M.GlobeEarthIcon, "GlobeEarthIcon"), rowIcon(M.StarIcon, "StarIcon")];
         const title = chosen ? tr("On in these places") : tr("Off in these places");
         const hint = feature === "noDelete" ?
             footnote("hint", "Hold a server, folder, channel or DM, or open someone's \u22ef menu, to turn it on or off there.") :
@@ -4417,7 +4918,7 @@
         if (!React || !RN) return null;
         const on = enabled("noTyping"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         const groups = [
-            on ? null : offCard("status", venusIcon(11435, "KeyboardIcon"), "noTyping"),
+            on ? null : offCard("status", venusIcon(M.KeyboardIcon, "KeyboardIcon"), "noTyping"),
             el(RulesList, {key:"places", feature:"noTyping", on})];
         return settingsBody(ui, groups);
     }
@@ -4431,7 +4932,7 @@
         const key = deletedKey(channelId, String(message.id));
         const kept = deleted.has(key), history = !kept && !!settings.noDeleteEdits && edits.has(key);
         if (!kept && !history) return tree;
-        const label = kept ? tr("Dismiss deleted message") : tr("Remove edit history"), Icon = venusIcon(6929, "EyeSlashIcon");
+        const label = kept ? tr("Dismiss deleted message") : tr("Remove edit history"), Icon = venusIcon(M.EyeSlashIcon, "EyeSlashIcon");
         let added = false;
         return cloneTree(tree, function (node, nodeProps) {
             if (added || !Array.isArray(nodeProps.children)) return nodeProps;
@@ -4458,7 +4959,7 @@
         // Discord's own dispatch, bound before Venus hooked it, so the removal isn't kept again.
         if (dispatcher) try { dispatcher({type:"MESSAGE_DELETE", channelId:entry.channelId, id:entry.id}); } catch (_) {}
         notify("noDelete");
-        reviewToast(reviewUI(), "Deleted message dismissed", venusIcon(6929, "EyeSlashIcon"));
+        reviewToast(reviewUI(), "Deleted message dismissed", venusIcon(M.EyeSlashIcon, "EyeSlashIcon"));
     }
     function noDeleteHideHistory(key, message) {
         const entry = edits.get(key);
@@ -4471,7 +4972,7 @@
             update(content + "\u200b"); later(() => update(content), 120);
         }
         notify("noDelete");
-        reviewToast(reviewUI(), "Edit history removed", venusIcon(6929, "EyeSlashIcon"));
+        reviewToast(reviewUI(), "Edit history removed", venusIcon(M.EyeSlashIcon, "EyeSlashIcon"));
     }
     function deleteMessage(orig, self, args) {
         const key = deletedKey(args[0], args[1]), event = deleted.get(key);
@@ -4538,13 +5039,13 @@
     // The mobile list has a second VIEW_CHANNEL filter. Give ONLY that factory a
     // metadata-list facade; the real permission store and all other callers stay stock.
     function listImport(importer, owner) {
-        if (owner !== undefined && owner !== 9723) return realImport(importer);
+        if (owner !== undefined && owner !== M.useGuildChannelsList) return realImport(importer);
         if (typeof importer !== "function") return importer;
         return function () {
             const result = importer.apply(this,arguments);
-            if (!result || arguments[0] !== 5037 && arguments[0] !== 5120) return result;
+            if (!result || arguments[0] !== M.ChannelStore && arguments[0] !== M.PermissionStore) return result;
             const real = result.default || result;
-            if (arguments[0] === 5037) {
+            if (arguments[0] === M.ChannelStore) {
                 const methods=new Map();
                 const facade=new Proxy(real,{get(target,key) {
                     const value=Reflect.get(target,key,target);
@@ -4583,18 +5084,18 @@
         if (typeof importer !== "function") return importer;
         return function () {
             const result = importer.apply(this, arguments), id = arguments[0];
-            if (result && id === 5059 && features.serverEdit) return serverEditRealResult(result);
-            if (!result || id !== 5120 && id !== 5118) return result;
+            if (result && id === M.GuildStore && features.serverEdit) return serverEditRealResult(result);
+            if (!result || id !== M.PermissionStore && id !== M.GuildChannelsStore) return result;
             const real = result.default || result;
             let facade = null;
-            if (id === 5120 && permissionsCanOrig) {
+            if (id === M.PermissionStore && permissionsCanOrig) {
                 if (!realPermissions || Object.getPrototypeOf(realPermissions) !== real) {
                     realPermissions = Object.create(real);
                     realPermissions.can = permissionsCanOrig;
                     if (permissionsBasicOrig) realPermissions.canBasicChannel = permissionsBasicOrig;
                 }
                 facade = realPermissions;
-            } else if (id === 5118 && guildChannelsGetOrig) {
+            } else if (id === M.GuildChannelsStore && guildChannelsGetOrig) {
                 if (!realGuildChannels || Object.getPrototypeOf(realGuildChannels) !== real) {
                     realGuildChannels = Object.create(real);
                     realGuildChannels.getChannels = guildChannelsGetOrig;
@@ -4916,8 +5417,8 @@
         // themed card, Discord buttons. String title/body/confirmText + children
         // selects the modern AlertModal path in AlertActionCreators.show (module 5618).
         // Demand-loaded at tap time: no extra Metro factories are wrapped at startup.
-        const alerts = inspectedExport(5618, "default");
-        const Text = inspectedExport(5710, "Text");
+        const alerts = inspectedExport(M.AlertActionCreators, "default");
+        const Text = inspectedExport(M.DesignText, "Text");
         if (React && alerts && typeof alerts.show === "function" && Text) {
             try {
                 alerts.show({title, body, children:el(HiddenDetails, {rows, Text}),
@@ -5089,17 +5590,17 @@
     // ReadStateActionCreators (7557) exports ack/bulkAck by name, with no default object.
     function readActionsExport() {
         if (typeof global.__r !== "function") return null;
-        try { const m=global.__r(7557); return m && typeof m.bulkAck==="function" ? m : m && m.default; } catch (_) { return null; }
+        try { const m=global.__r(M.ReadStateActionCreators); return m && typeof m.bulkAck==="function" ? m : m && m.default; } catch (_) { return null; }
     }
     function readAllExports() {
         const c=readAllCache.api;
         if (c && c.sorted && c.guildStore && c.lurking && c.guildReads && c.markGuilds && c.privateReads && c.privateSort && c.requestUtils && c.reads && c.readActions && c.renderSections) return c;
         const x=(id,key) => inspectedExport(id,key);
-        const api={sorted:x(6045,"default"), guildStore:x(5059,"default"), lurking:x(5121,"default"),
-            guildReads:x(9018,"default"), markGuilds:x(15323,"default"), sections:x(1071,"AnalyticsSections"),
-            privateReads:x(15612,"default"), privateSort:x(5378,"default"), requestUtils:x(15873,"filterOutMessageRequestsAndSpamById"),
-            reads:x(5381,"default"), readActions:readActionsExport(), readTypes:x(6049,"ReadStateTypes"),
-            renderSections:x(18514,"FastListRenderSections")};
+        const api={sorted:x(M.SortedGuildStore,"default"), guildStore:x(M.GuildStore,"default"), lurking:x(M.LurkingStore,"default"),
+            guildReads:x(M.GuildReadStateStore,"default"), markGuilds:x(M.markGuildsAsRead,"default"), sections:x(M.DiscordConstants,"AnalyticsSections"),
+            privateReads:x(M.PrivateChannelReadStateStore,"default"), privateSort:x(M.PrivateChannelSortStore,"default"), requestUtils:x(M.MessageRequestUtils,"filterOutMessageRequestsAndSpamById"),
+            reads:x(M.ReadStateStore,"default"), readActions:readActionsExport(), readTypes:x(M.ReadStateTypes,"ReadStateTypes"),
+            renderSections:x(M.FastListRenderSections,"FastListRenderSections")};
         if (api.sorted && api.guildStore && api.lurking && api.guildReads && api.markGuilds && api.privateReads && api.privateSort && api.requestUtils && api.reads && api.readActions && api.renderSections) readAllCache.api=api;
         return api;
     }
@@ -5184,9 +5685,9 @@
         if (problem) {
             // What was already cleared stays cleared; say so instead of only the error.
             const done=parts.length ? " ("+tr("Marked {what} as read",{what:joinAnd(parts)})+")" : "";
-            reviewToast(ui,tr("Couldn't mark as read: {problem}",{problem:String(problem && problem.message || problem)})+done,venusIcon(6925,"CircleXIcon")); return;
+            reviewToast(ui,tr("Couldn't mark as read: {problem}",{problem:String(problem && problem.message || problem)})+done,venusIcon(M.CircleXIcon,"CircleXIcon")); return;
         }
-        reviewToast(ui, parts.length ? tr("Marked {what} as read",{what:joinAnd(parts)}) : "Nothing unread",venusIcon(17675,"DoubleCheckmarkIcon"));
+        reviewToast(ui, parts.length ? tr("Marked {what} as read",{what:joinAnd(parts)}) : "Nothing unread",venusIcon(M.DoubleCheckmarkIcon,"DoubleCheckmarkIcon"));
     }
     // Holding the button: an action sheet with the three one-time choices, each with the icon its choice has in
     // Read all's settings, and the one a plain tap does marked as such. Discord's SimpleActionSheet (6893) can't
@@ -5195,8 +5696,8 @@
     const READ_ALL_SHEET = "VenusReadAll";
     // Labels go through tr() here, not where they're drawn, so scripts/i18n_strings.cjs sees them as used.
     function readAllChoices() {
-        return [["guilds",tr("Mark servers as read"),10725,"ServerIcon"],["dms",tr("Mark DMs as read"),7396,"EnvelopeIcon"],
-            ["both",tr("Mark servers and DMs as read"),17675,"DoubleCheckmarkIcon"]];
+        return [["guilds",tr("Mark servers as read"),M.ServerIcon,"ServerIcon"],["dms",tr("Mark DMs as read"),M.EnvelopeIcon,"EnvelopeIcon"],
+            ["both",tr("Mark servers and DMs as read"),M.DoubleCheckmarkIcon,"DoubleCheckmarkIcon"]];
     }
     function readAllPick(ui, mode) { hideReviewSheet(ui,READ_ALL_SHEET); readAll(mode); }
     function ReadAllSheet() {
@@ -5275,7 +5776,7 @@
                 hitSlop:6,onPress:readAllPress,onLongPress:readAllChooser,delayLongPress:350,collapsable:false,onLayout:trace ? readAllPillLayout : undefined,
                 style:({pressed}) => [READ_ALL_PILL_BASE,styles.pill,
                     pressed ? styles.pressed : null,pressed ? READ_ALL_PRESSED_SCALE : null]},
-                done ? popIn("done",el(venusIcon(7581,"CheckmarkSmallIcon"),{size:"xs",color:styles.text && styles.text.color})) :
+                done ? popIn("done",el(venusIcon(M.CheckmarkSmallIcon,"CheckmarkSmallIcon"),{size:"xs",color:styles.text && styles.text.color})) :
                     el(RN.Text,{numberOfLines:2,allowFontScaling:false,onLayout:settings.debugLog ? readAllLayoutLog : undefined,style:[READ_ALL_TEXT_BASE,readAllTextSize(tr("Read all")),styles.text]},tr("Read all"))));
     }
     function readAllBarProps(orig, self, args) {
@@ -5348,9 +5849,9 @@
     const haptics = {trigger:null, types:null};
     function haptic(kind) {
         try {
-            const trigger = haptics.trigger || (haptics.trigger = inspectedExport(5621, "triggerHapticFeedback"));
+            const trigger = haptics.trigger || (haptics.trigger = inspectedExport(M.HapticUtils, "triggerHapticFeedback"));
             if (typeof trigger !== "function") return;
-            const types = haptics.types || (haptics.types = inspectedExport(5622, "default") || inspectedExport(5621, "HapticFeedbackTypes"));
+            const types = haptics.types || (haptics.types = inspectedExport(M.HapticFeedbackTypes, "default") || inspectedExport(M.HapticUtils, "HapticFeedbackTypes"));
             const type = types && types[kind || "IMPACT_LIGHT"];
             if (type !== undefined) trigger(type);
             else if (!kind || kind === "IMPACT_LIGHT") trigger(0);
@@ -5358,22 +5859,22 @@
     }
     function gestureHaptic() { haptic("IMPACT_LIGHT"); }
     function gestureCanReply(channel, message) {
-        const canReply = gesture.canReplyFn || (gesture.canReplyFn = inspectedExport(8420, "canReplyToMessage"));
+        const canReply = gesture.canReplyFn || (gesture.canReplyFn = inspectedExport(M.canReplyToMessage, "canReplyToMessage"));
         if (typeof canReply !== "function") return true;
         try { return !!canReply(channel, message); } catch (_) { return true; }
     }
     function gestureReply(message, channel, chatInputRef) {
         if (!gestureCanReply(channel, message)) return false;
-        const reply = gesture.replyFn || (gesture.replyFn = inspectedExport(11998, "default"));
+        const reply = gesture.replyFn || (gesture.replyFn = inspectedExport(M.replyToMessage, "default"));
         if (typeof reply !== "function") return false;
         const ref = chatInputRef !== undefined ? chatInputRef : gestureChatInputRef(channel);
         try { gestureHaptic(); reply({message, channel, chatInputRef:ref, actionSource:"message_swipe", invertible:true}); return true; } catch (_) { return false; }
     }
     function gestureEdit(message, channel, chatInputRef) {
         // Only what Discord itself would let you edit (sent, yours, not a system message); otherwise reply.
-        const canEdit = gesture.canEditFn || (gesture.canEditFn = inspectedExport(6573, "default")), user = userStore && userStore.getCurrentUser();
+        const canEdit = gesture.canEditFn || (gesture.canEditFn = inspectedExport(M.canEditMessage, "default")), user = userStore && userStore.getCurrentUser();
         try { if (typeof canEdit === "function" && !canEdit(message, user && user.id)) return false; } catch (_) { return false; }
-        const edit = gesture.editFn || (gesture.editFn = inspectedExport(11982, "handleEdit"));
+        const edit = gesture.editFn || (gesture.editFn = inspectedExport(M.LongPressMessageActionSheetUtils, "handleEdit"));
         if (typeof edit !== "function") return false;
         const ref = chatInputRef !== undefined ? chatInputRef : gestureChatInputRef(channel);
         try { gestureHaptic(); edit(message, channel, ref, "message_swipe", true); return true; } catch (_) { return false; }
@@ -5383,13 +5884,13 @@
     // those used to send a delete the server refused, after waiting and buzzing for it.
     function gestureCanDelete(message) {
         if (!message || message.state && message.state !== "SENT" || !gestureOwn(message)) return false;
-        const sets = gesture.typeSets || (gesture.typeSets = inspectedExport(1071, "MessageTypesSets"));
+        const sets = gesture.typeSets || (gesture.typeSets = inspectedExport(M.DiscordConstants, "MessageTypesSets"));
         try { if (sets && sets.UNDELETABLE && typeof sets.UNDELETABLE.has === "function" && sets.UNDELETABLE.has(message.type)) return false; } catch (_) {}
         return true;
     }
     function gestureDelete(message, channel) {
         if (!gestureCanDelete(message)) return false;
-        const actions = msgActions || inspectedExport(6011, "default");
+        const actions = msgActions || inspectedExport(M.MessageActionCreators, "default");
         if (!actions || typeof actions.deleteMessage !== "function") return false;
         // Discord's own delete, with QuickDelete and NoDelete still applying to it.
         try { gestureHaptic(); const result = actions.deleteMessage(channel && channel.id || message.channel_id, message.id, false);
@@ -5537,7 +6038,7 @@
                     tr(own ? "It opens for editing, so you can fix it" : "A reply to your own message opens")], [1500, () => {}]);
             return steps;
         }, [own, triple]);
-        const Trash = venusIcon(5926, "TrashIcon"), Spine = {borderColor:k.iconMuted.color};
+        const Trash = venusIcon(M.TrashIcon, "TrashIcon"), Spine = {borderColor:k.iconMuted.color};
         const picked = who => state.target === who && state.mode !== "deleted";
         const replyLine = who => who !== "mine" ? null : el(RN.View, {style:{flexDirection:"row", alignItems:"center", paddingHorizontal:12, paddingTop:4, marginBottom:-2}},
             el(RN.View, {style:[{width:28, height:10, marginLeft:19, marginRight:4, marginTop:6, borderLeftWidth:2, borderTopWidth:2, borderTopLeftRadius:6}, Spine]}),
@@ -5570,14 +6071,14 @@
         if (!RN) return null;
         const on = enabled("gestures");
         const groups = [
-            on ? null : offCard("status", venusIcon(9454, "ReactionIcon"), "gestures"),
+            on ? null : offCard("status", venusIcon(M.ReactionIcon, "ReactionIcon"), "gestures"),
             el(GesturePreview, {key:"preview", on}),
             radioGroup(ui, "own", "Double-tap your own message", "gestureOwn", on, [
-                ["edit", "Edit it", "Opens it for editing, when Discord lets you.", rowIcon(9990, "PencilIcon")],
-                ["reply", "Reply to it", "Same as someone else's message.", rowIcon(12018, "ArrowAngleLeftUpIcon")]]),
+                ["edit", "Edit it", "Opens it for editing, when Discord lets you.", rowIcon(M.PencilIcon, "PencilIcon")],
+                ["reply", "Reply to it", "Same as someone else's message.", rowIcon(M.ArrowAngleLeftUpIcon, "ArrowAngleLeftUpIcon")]]),
             el(ui.TableRowGroup || RN.View, {key:"triple", title:tr("Triple-tap")},
                 switchRow(ui.TableSwitchRow, "gestureTripleDelete", "Triple-tap to delete", "Tap your own message three times to delete it, with no confirmation. Never affects other people's messages.",
-                    rowIcon(5926, "TrashIcon"))),
+                    rowIcon(M.TrashIcon, "TrashIcon"))),
             footnote("note", "Double-tapping no longer adds a reaction. Hold a message to react instead.")];
         return settingsBody(ui, groups);
     }
@@ -5624,7 +6125,7 @@
     function questSleep(ms) { return new Promise(resolve => { later(resolve, ms); }); }
     function questStore() {
         if (quest.store) return quest.store;
-        const store = inspectedExport(9628, "default");
+        const store = inspectedExport(M.QuestStore, "default");
         if (!store || typeof store.getQuest !== "function") return null;
         questAttach(store);
         return store;
@@ -5661,7 +6162,7 @@
     // headers: request headers of its own. Discord's prepareRequest only adds the signed-in token when the request
     // doesn't carry an Authorization header already, so Complete badges uses it to pin its account's token.
     function questRequest(url, body, desktop, method, active, headers) {
-        const http = inspectedExport(1287, "HTTP"), send = http && http[method || "post"];
+        const http = inspectedExport(M.HTTPUtils, "HTTP"), send = http && http[method || "post"];
         if (typeof send !== "function") return Promise.reject(new Error("Discord's network client isn't ready"));
         const request = {url, interceptResponse:questIntercept};
         if (body !== undefined) request.body = body;
@@ -5692,7 +6193,7 @@
     }
     function questLocale() {
         try {
-            const read = inspectedExport(1351, "getSuperProperties"), own = typeof read === "function" ? read() : null;
+            const read = inspectedExport(M.SuperProperties, "getSuperProperties"), own = typeof read === "function" ? read() : null;
             const locale = own && own.system_locale;
             if (typeof locale === "string" && /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale)) return locale;
         } catch (_) {}
@@ -5716,7 +6217,7 @@
             client_event_source:null, launch_signature:identity.signature, client_heartbeat_session_id:identity.session,
             client_app_state:"unfocused"};
         try {
-            const encode = inspectedExport(1287, "encodeProperties"), encoded = typeof encode === "function" ? encode(properties) : null;
+            const encode = inspectedExport(M.HTTPUtils, "encodeProperties"), encoded = typeof encode === "function" ? encode(properties) : null;
             if (typeof encoded === "string" && encoded) return encoded;
         } catch (_) {}
         return questBase64(JSON.stringify(properties));
@@ -5762,7 +6263,7 @@
         try { const value = store[key]; return typeof value === "function" ? value.call(store) : value; } catch (_) { return undefined; }
     }
     function questDispatch(action) {
-        const dispatcher = quest.dispatcher || inspectedExport(572, "default");
+        const dispatcher = quest.dispatcher || inspectedExport(M.Dispatcher, "default");
         try {
             if (!dispatcher || typeof dispatcher.dispatch !== "function") return false;
             const result = dispatcher.dispatch(action);
@@ -5771,7 +6272,7 @@
         } catch (_) { return false; }
     }
     function questUserStatus(body) {
-        const convert = inspectedExport(9637, "questUserStatusFromServer");
+        const convert = inspectedExport(M.questUserStatusFromServer, "questUserStatusFromServer");
         try { return body && typeof convert === "function" ? convert(body) : null; } catch (_) { return null; }
     }
     function questRetryAfter(error) {
@@ -5879,7 +6380,7 @@
     // sealed metadata fields (matching _enrollInQuest in 9664) so the enrollment body is identical to a manual tap.
     function questEnrollBody(id) {
         const body = {location:QUEST_HOME_MOBILE};
-        const data = global.__r && global.__r(9673);
+        const data = global.__r && global.__r(M.QuestDataUtils);
         try {
             const decision = data && typeof data.getAdDecisionData === "function" ? data.getAdDecisionData(id, QUEST_HOME_MOBILE) : null;
             if (decision && typeof decision === "object") Object.assign(body, decision);
@@ -5953,7 +6454,7 @@
         return !!(body && body.completed_at);
     }
     function questOptimisticProgress(id, taskType, progress) {
-        const update = inspectedExport(9664, "updateOptimisticProgress");
+        const update = inspectedExport(M.QuestActionCreators, "updateOptimisticProgress");
         try { if (typeof update === "function") update(id, taskType, progress); } catch (_) {}
     }
     async function questVideo(entry, item) {
@@ -6116,7 +6617,7 @@
     }
     // Mobile only loads Quests when you open them; ask for them once in a while, through Discord's own fetch.
     function questsFetch(force) {
-        const store = questStore(), fetch = inspectedExport(9664, "fetchCurrentQuests");
+        const store = questStore(), fetch = inspectedExport(M.QuestActionCreators, "fetchCurrentQuests");
         if (!store || typeof fetch !== "function") return;
         try {
             if (questFlag(store, "isFetchingCurrentQuests") === true) return;
@@ -6226,15 +6727,15 @@
         const toggle = (key, label, subLabel, icon) => switchRow(Switch, key, label, subLabel, icon);
         const groups = [
             riskCard("risk", "Discord can warn your account for completing Quests this way, and may limit or take away your Quest access. Use it at your own risk.", "quests"),
-            on ? statusCard("status", questStatusText(), {title:questStatusTitle(), IconComponent:venusIcon(quest.error ? 13367 : quest.running ? 12078 : 14540,
+            on ? statusCard("status", questStatusText(), {title:questStatusTitle(), IconComponent:venusIcon(quest.error ? M.ChatWarningIcon : quest.running ? M.TimerIcon : M.QuestsIcon,
                 quest.error ? "ChatWarningIcon" : quest.running ? "TimerIcon" : "QuestsIcon"),
-                footer:questShare() != null ? el(VenusProgress, {key:"progress:" + quest.running.id, value:questShare()}) : null}) : offCard("status", venusIcon(14540, "QuestsIcon"), "quests"),
+                footer:questShare() != null ? el(VenusProgress, {key:"progress:" + quest.running.id, value:questShare()}) : null}) : offCard("status", venusIcon(M.QuestsIcon, "QuestsIcon"), "quests"),
             el(Group, {key:"types", title:tr("Quests to complete")},
-                toggle("questsVideo", "Video Quests", "Reported as watched at normal speed, without playing the video.", rowIcon(10869, "VideoIcon")),
-                toggle("questsPlay", "Play Quests", "Play time counts without installing or opening the game.", rowIcon(7862, "GameControllerIcon")),
-                toggle("questsActivity", "Activity Quests", "Activity time counts without starting the Activity.", rowIcon(10801, "MagicWandIcon"))),
+                toggle("questsVideo", "Video Quests", "Reported as watched at normal speed, without playing the video.", rowIcon(M.VideoIcon, "VideoIcon")),
+                toggle("questsPlay", "Play Quests", "Play time counts without installing or opening the game.", rowIcon(M.GameControllerIcon, "GameControllerIcon")),
+                toggle("questsActivity", "Activity Quests", "Activity time counts without starting the Activity.", rowIcon(M.MagicWandIcon, "MagicWandIcon"))),
             el(Group, {key:"enroll", title:tr("New Quests")},
-                toggle("questsEnroll", "Accept new Quests", "Accepts new Quests for you, one at a time.", rowIcon(7628, "CircleCheckIcon"))),
+                toggle("questsEnroll", "Accept new Quests", "Accepts new Quests for you, one at a time.", rowIcon(M.CircleCheckIcon, "CircleCheckIcon"))),
             footnote("note", "You still claim rewards yourself. Stream Quests need a real stream, so they're skipped. Discord may pause Quests on accounts that complete them automatically.")];
         return settingsBody(ui, groups);
     }
@@ -6394,13 +6895,13 @@
     // Discord only counts play time toward these badges with "Use data to personalize my Discord experience" on.
     function badgeConsented() {
         try {
-            const store = inspectedExport(5860, "default");
+            const store = inspectedExport(M.ConsentStore, "default");
             if (!store || typeof store.hasConsented !== "function") return null;
             return !!store.hasConsented("personalization");
         } catch (_) { return null; }
     }
     function badgeTurnOnPersonalization() {
-        const set = inspectedExport(16782, "setConsents");
+        const set = inspectedExport(M.ConsentActionCreators, "setConsents");
         if (typeof set !== "function") return;
         try {
             const res = set(["personalization"], []);
@@ -6519,14 +7020,14 @@
         if (!user) return null;
         let tokens = null;
         try {
-            const raw = global.__r && global.__r(1098);
+            const raw = global.__r && global.__r(M.TokenManager);
             tokens = raw && typeof raw.getToken === "function" ? raw : raw && raw.default && typeof raw.default.getToken === "function" ? raw.default : null;
         } catch (_) {}
         if (!tokens) return null;
         try { const own = tokens.getToken(user); if (typeof own === "string" && own) return own; } catch (_) {}
         if (badges.switching || currentId() !== user) return null;
         try {
-            const auth = inspectedExport(502, "default");
+            const auth = inspectedExport(M.AuthenticationStore, "default");
             if (!auth || typeof auth.getId !== "function" || auth.getId() !== user) return null;
             const active = tokens.getToken();
             return typeof active === "string" && active ? active : null;
@@ -6538,7 +7039,7 @@
     // signed-in one's.
     async function badgeAnalyticsToken(user, authorization) {
         try {
-            const auth = inspectedExport(502, "default");
+            const auth = inspectedExport(M.AuthenticationStore, "default");
             if (!badges.switching && auth && typeof auth.getId === "function" && auth.getId() === user && typeof auth.getAnalyticsToken === "function") {
                 const token = auth.getAnalyticsToken();
                 if (typeof token === "string" && token) { badges.analytics[user] = token; return token; }
@@ -6599,7 +7100,7 @@
         const duration = elapsed > 0 && elapsed <= BADGE_MAX_DURATION_MS ? Math.floor(elapsed / 1000) : 0;
         entry.activityAt = now;
         const ids = {sessionId:null, mediaSessionId:null, voiceChannelId:null};
-        try { const auth = inspectedExport(502, "default"); if (auth && auth.getId() === user) ids.sessionId = auth.getSessionId() || null; } catch (_) {}
+        try { const auth = inspectedExport(M.AuthenticationStore, "default"); if (auth && auth.getId() === user) ids.sessionId = auth.getSessionId() || null; } catch (_) {}
         try {
             const res = await questRequest("/activities", {application_id:entry.game.id, distributor:entry.game.distributor || "steam", share_activity:true,
                 token:entry.token || null, duration, closed:!!closed, exePath:entry.game.exePath, voice_channel_id:ids.voiceChannelId,
@@ -6619,7 +7120,7 @@
     function badgePresence(entry, slot) {
         questDispatch({type:"LOCAL_ACTIVITY_UPDATE", socketId:"venus-badges" + (slot ? "-" + slot : ""), pid:BADGE_PID + (slot || 0),
             activity:entry ? {name:entry.game.name, application_id:entry.game.id, type:0, timestamps:{start:entry.startedAt}, flags:0} : null});
-        if (entry) try { const fetch = inspectedExport(7613, "fetchApplication"); if (typeof fetch === "function") { const r = fetch(entry.game.id); if (r && r.catch) r.catch(() => {}); } } catch (_) {}
+        if (entry) try { const fetch = inspectedExport(M.ApplicationActionCreators, "fetchApplication"); if (typeof fetch === "function") { const r = fetch(entry.game.id); if (r && r.catch) r.catch(() => {}); } } catch (_) {}
     }
     // Every game playing right now: the one that rotates for Unique games, then the ones kept running for Game time.
     function badgeEntries() { return [badges.current].concat(badges.extra).filter(Boolean); }
@@ -6718,7 +7219,7 @@
         else { backgroundSync(); notify("badges"); }
     }
     function badgeRefreshDirectory(force) {
-        const fetch = inspectedExport(8837, "fetchBadgeDirectory"), uid = badges.user || currentId();
+        const fetch = inspectedExport(M.BadgeDirectoryActionCreators, "fetchBadgeDirectory"), uid = badges.user || currentId();
         if (typeof fetch !== "function" || !uid || !force && Date.now() - badges.directoryAt < 10 * 60 * 1000) return;
         badges.directoryAt = Date.now();
         try { const res = fetch(uid, force ? {force:true} : undefined); if (res && typeof res.catch === "function") res.catch(() => {}); } catch (_) {}
@@ -7047,9 +7548,9 @@
     }
     // A badge's progress from Discord's Badge Directory: tier name, how far along and what the next tier needs.
     function badgeInfo(key) {
-        const store = badges.badgeStore || inspectedExport(8832, "default"), uid = badges.user || currentId();
+        const store = badges.badgeStore || inspectedExport(M.BadgeDirectoryStore, "default"), uid = badges.user || currentId();
         if (!store || typeof store.getBadgeById !== "function" || !uid) return null;
-        const ids = inspectedExport(8717, "BadgeId"), id = ids && ids[key] != null ? ids[key] : key.toLowerCase();
+        const ids = inspectedExport(M.BadgeId, "BadgeId"), id = ids && ids[key] != null ? ids[key] : key.toLowerCase();
         try {
             const badge = store.getBadgeById(id, uid);
             if (!badge) return null;
@@ -7066,7 +7567,7 @@
         if (!entry || !badgeCycleOn()) return null;
         return Math.min(1, Math.max(0, (Date.now() - entry.startedAt) / (badgeCycleMinutes(settings.badgesCycleMinutes) * 60000)));
     }
-    const BADGE_ROWS = [["GAME_TIME", 5928, "ClockIcon"], ["GAME_VARIETY", 7862, "GameControllerIcon"], ["ACCOUNT_AGE", 9204, "CalendarIcon"]];
+    const BADGE_ROWS = [["GAME_TIME", M.ClockIcon, "ClockIcon"], ["GAME_VARIETY", M.GameControllerIcon, "GameControllerIcon"], ["ACCOUNT_AGE", M.CalendarIcon, "CalendarIcon"]];
     function badgeRowText(key, info) {
         const title = key === "GAME_TIME" ? tr("Hours Played") : key === "GAME_VARIETY" ? tr("Unique Games Played") : tr("Years Active");
         const vars = info ? {current:info.current, goal:info.goal} : null;
@@ -7083,7 +7584,7 @@
             art:Object.assign({}, BADGE_CARD_DARK.art, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}), divider:Object.assign({}, BADGE_CARD_DARK.divider, {backgroundColor:c.BORDER_SUBTLE})}), BADGE_CARD_DARK);
     }
     function badgeText(text, variant, color, fallback) {
-        const Text = inspectedExport(5710, "Text");
+        const Text = inspectedExport(M.DesignText, "Text");
         return Text ? el(Text, {variant, color}, text) : el(RN.Text, {style:fallback}, text);
     }
     // One card with every badge: its icon, name and tier, how far along it is and a bar to the next tier.
@@ -7124,18 +7625,18 @@
         const leading = url && RN.Image ? el(RN.Image, {source:{uri:url, width:40, height:40}, style:s.art, accessibilityIgnoresInvertColors:true}) : null;
         const share = badgeVarietyDone() ? null : badgeShare();
         return statusCard("status", lines.join("\n"), {title:entry ? tr("Playing {name}", {name:game.name}) : badgeNeedsGame() ? tr("Getting a game ready") : tr("No games playing"),
-            leading, IconComponent:leading ? null : venusIcon(badges.error ? 13367 : 7862, badges.error ? "ChatWarningIcon" : "GameControllerIcon"),
+            leading, IconComponent:leading ? null : venusIcon(badges.error ? M.ChatWarningIcon : M.GameControllerIcon, badges.error ? "ChatWarningIcon" : "GameControllerIcon"),
             footer:share != null ? el(VenusProgress, {key:"cycle:" + game.id, value:share}) : null});
     }
     // The three questions everyone asks first: when a game counts, how fast hours add up, and why the badge lags behind.
     function badgeHowCard(s) {
         const rate = badgeGamesAtOnce();
         const rows = [
-            [7862, "GameControllerIcon", tr("When a game counts"), tr("As soon as it starts.")],
-            [5928, "ClockIcon", tr("How fast hours add up"), settings.badgesGameTime ?
+            [M.GameControllerIcon, "GameControllerIcon", tr("When a game counts"), tr("As soon as it starts.")],
+            [M.ClockIcon, "ClockIcon", tr("How fast hours add up"), settings.badgesGameTime ?
                 pl(rate, "{n} hour of game time for every hour Discord is open, even in the background.", "{n} hours of game time for every hour Discord is open, even in the background.") :
                 tr("Turn on Game time to count hours.")],
-            [9204, "CalendarIcon", tr("When you'll see it"), tr("Discord updates badges about once a day, so new games and hours show 12 to 72 hours later.")]];
+            [M.CalendarIcon, "CalendarIcon", tr("When you'll see it"), tr("Discord updates badges about once a day, so new games and hours show 12 to 72 hours later.")]];
         const out = [];
         rows.forEach(([icon, name, title, body], i) => {
             if (i) out.push(el(RN.View, {key:"d" + i, style:s.divider}));
@@ -7154,7 +7655,7 @@
     function BadgeGrantPanel(props) {
         const [step, setStep] = React.useState(0), [word, setWord] = React.useState(""), [hours, setHours] = React.useState(100), [checks, setChecks] = React.useState([false, false, false]);
         useSettings("badges");
-        const ui = reviewUI(), s = props.s, Button = inspectedExport(5724, "Button"), Press = RN.Pressable || RN.View;
+        const ui = reviewUI(), s = props.s, Button = inspectedExport(M.Button, "Button"), Press = RN.Pressable || RN.View;
         const limit = badgeGrantLimit(), granting = badges.granting, keyword = tr("RISK");
         const danger = useThemed("badgeDanger", c => ({box:Object.assign({}, BADGE_DANGER_DARK.box, {borderColor:c.BORDER_FEEDBACK_CRITICAL || "#f23f43",
             backgroundColor:c.BACKGROUND_FEEDBACK_CRITICAL || "#f23f431a"})}), BADGE_DANGER_DARK);
@@ -7224,20 +7725,20 @@
         const [advanced, setAdvanced] = React.useState(false), [granting, setGranting] = React.useState(false);
         const ui = reviewUI(), s = badgeCardStyles();
         if (!RN) return null;
-        const Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, on = enabled("badges"), Button = inspectedExport(5724, "Button");
+        const Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, on = enabled("badges"), Button = inspectedExport(M.Button, "Button");
         const consent = on ? badgeConsented() : null;
         const groups = [
             riskCard("risk", "Discord doesn't allow reporting games you aren't playing, so this could get your account suspended or banned. Use it at your own risk.", "badges"),
-            on ? badgeNowCard(s) : offCard("status", venusIcon(9377, "TrophyIcon"), "badges"),
+            on ? badgeNowCard(s) : offCard("status", venusIcon(M.TrophyIcon, "TrophyIcon"), "badges"),
             consent === false ? statusCard("consent", "Discord only counts games toward these badges while \"Use data to personalize my Discord experience\" is on.",
-                {title:tr("Personalization is off"), IconComponent:venusIcon(13367, "ChatWarningIcon"),
+                {title:tr("Personalization is off"), IconComponent:venusIcon(M.ChatWarningIcon, "ChatWarningIcon"),
                  trailing:Button ? el(Button, {text:tr("Turn on"), size:"sm", variant:"primary", onPress:() => { haptic("SELECTION"); badgeTurnOnPersonalization(); }}) : null}) : null,
             // Off, progress never loads, so the card would only say "Loading progress" three times.
             on || BADGE_ROWS.some(([key]) => badgeInfo(key)) ? badgeProgressCard(s, on) : null,
             on ? badgeHowCard(s) : null,
             el(Group, {key:"types", title:tr("What to count")},
-                switchRow(Switch, "badgesGameTime", "Game time", "Plays games in the background, toward Hours Played.", rowIcon(5928, "ClockIcon")),
-                switchRow(Switch, "badgesUniqueGames", "Unique games", "Switches to a game you haven't played yet, toward Unique Games Played.", rowIcon(7862, "GameControllerIcon"))),
+                switchRow(Switch, "badgesGameTime", "Game time", "Plays games in the background, toward Hours Played.", rowIcon(M.ClockIcon, "ClockIcon")),
+                switchRow(Switch, "badgesUniqueGames", "Unique games", "Switches to a game you haven't played yet, toward Unique Games Played.", rowIcon(M.GameControllerIcon, "GameControllerIcon"))),
             settings.badgesGameTime ? el(RN.View, {key:"atOnce", style:{gap:10}},
                 groupTitle("atOnceTitle", "Games at once"),
                 venusSegmented({key:"atOnceSeg", value:badgeAtOnce(settings.badgesGamesAtOnce), disabled:!on, onChange:value => setSetting("badgesGamesAtOnce", value),
@@ -7250,9 +7751,9 @@
                 presets:BADGE_CYCLE_PRESETS.map(n => ({value:n, label:tr("{n} min", {n})})),
                 hint:"Every 15 minutes reaches all 100 games for the top tier in about a day. After that, games stop switching."}) : null,
             on ? el(Group, {key:"actions", title:tr("Manage")},
-                badges.current && badgeCycleOn() && !badgeVarietyDone() ? actionRow(ui, "next", "Switch to the next game now", null, () => { haptic("SELECTION"); badgeNextGame(); }, false, false, rowIcon(7862, "GameControllerIcon")) : null,
-                actionRow(ui, "refresh", "Refresh badge progress", "Discord can take a day or two to add new play time.", () => { haptic("SELECTION"); badgeRefreshDirectory(true); }, false, false, rowIcon(13821, "RefreshIcon")),
-                actionRow(ui, "advanced", advanced ? "Hide advanced" : "Advanced", advanced ? null : "Add hours now. Risky.", () => { haptic("SELECTION"); animateLayout(); setAdvanced(!advanced); setGranting(false); }, false, false, rowIcon(17618, "WrenchIcon"))) : null,
+                badges.current && badgeCycleOn() && !badgeVarietyDone() ? actionRow(ui, "next", "Switch to the next game now", null, () => { haptic("SELECTION"); badgeNextGame(); }, false, false, rowIcon(M.GameControllerIcon, "GameControllerIcon")) : null,
+                actionRow(ui, "refresh", "Refresh badge progress", "Discord can take a day or two to add new play time.", () => { haptic("SELECTION"); badgeRefreshDirectory(true); }, false, false, rowIcon(M.RefreshIcon, "RefreshIcon")),
+                actionRow(ui, "advanced", advanced ? "Hide advanced" : "Advanced", advanced ? null : "Add hours now. Risky.", () => { haptic("SELECTION"); animateLayout(); setAdvanced(!advanced); setGranting(false); }, false, false, rowIcon(M.WrenchIcon, "WrenchIcon"))) : null,
             on && advanced ? el(RN.View, {key:"advancedBox", style:{gap:10}},
                 groupTitle("advancedTitle", "Add hours now"),
                 granting || badges.granting ? el(BadgeGrantPanel, {key:"panel", s, onClose:() => { animateLayout(); setGranting(false); }}) :
@@ -7453,7 +7954,7 @@
     }
     // Discord's channel header: back arrow, the channel (or person) with its small right chevron, and circular 32px action buttons on the right.
     function previewHeader(k, props) {
-        const Back = venusIcon(6834, "ArrowLargeLeftIcon"), Hash = venusIcon(17821, "HashmarkIcon"), Chevron = venusIcon(7664, "ChevronSmallRightIcon");
+        const Back = venusIcon(M.ArrowLargeLeftIcon, "ArrowLargeLeftIcon"), Hash = venusIcon(M.HashmarkIcon, "HashmarkIcon"), Chevron = venusIcon(M.ChevronSmallRightIcon, "ChevronSmallRightIcon");
         return el(RN.View, {key:"header", style:k.header},
             el(RN.View, {style:{width:32, height:32, alignItems:"center", justifyContent:"center"}}, el(Back, {size:"md", color:k.icon.color})),
             el(RN.View, {style:{flex:1, flexDirection:"row", alignItems:"center", gap:8}},
@@ -7463,14 +7964,14 @@
                     props.badges || null,
                     el(Chevron, {size:"xxs", color:k.iconMuted.color}))),
             el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:8}},
-                (props.icons || [[6743, "ThreadIcon"], [7367, "MagnifyingGlassIcon"]]).map(([id, name]) =>
+                (props.icons || [[M.ThreadIcon, "ThreadIcon"], [M.MagnifyingGlassIcon, "MagnifyingGlassIcon"]]).map(([id, name]) =>
                     el(RN.View, {key:name, style:k.headerPill}, el(venusIcon(id, name), {size:"sm", color:k.icon.color})))));
     }
     // Discord's message bar: the + button, the text pill with its gift and emoji/keyboard buttons, then the mic, or Send once there's text.
     function previewInput(k, s, props) {
-        const Plus = venusIcon(10001, "PlusLargeIcon"), Gift = venusIcon(12505, "GiftIcon"),
-            Expr = props.pickerOpen ? venusIcon(11435, "KeyboardIcon") : venusIcon(9454, "ReactionIcon"),
-            Mic = venusIcon(12553, "MicrophoneIcon"), Send = venusIcon(5917, "SendMessageIcon"), Press = RN.Pressable || RN.View, text = props.text || "";
+        const Plus = venusIcon(M.PlusLargeIcon, "PlusLargeIcon"), Gift = venusIcon(M.GiftIcon, "GiftIcon"),
+            Expr = props.pickerOpen ? venusIcon(M.KeyboardIcon, "KeyboardIcon") : venusIcon(M.ReactionIcon, "ReactionIcon"),
+            Mic = venusIcon(M.MicrophoneIcon, "MicrophoneIcon"), Send = venusIcon(M.SendMessageIcon, "SendMessageIcon"), Press = RN.Pressable || RN.View, text = props.text || "";
         const showGift = !text && !(features.hideAnything && spotHidden("chat.gift"));
         const exprIcon = el(RN.View, {style:{justifyContent:"center", alignItems:"center"}},
             el(Expr, {size:"sm", color:props.pickerOpen ? s.name.color : k.icon.color}), props.smileRipple || null);
@@ -7487,7 +7988,7 @@
     }
     // The bar above the message box while replying or editing (ChatInputContextBar 12137): what it is, the @ ON toggle + vertical divider on replies, and the close X.
     function previewBar(k, s, Icon, text, onClose, key, mention) {
-        const X = venusIcon(6886, "XSmallIcon"), At = venusIcon(6760, "AtIcon"), Press = RN.Pressable || RN.View;
+        const X = venusIcon(M.XSmallIcon, "XSmallIcon"), At = venusIcon(M.AtIcon, "AtIcon"), Press = RN.Pressable || RN.View;
         return el(RN.View, {key:key || "bar", style:k.bar},
             Icon ? popIn("icon:" + text, el(Icon, {size:"xs", color:k.icon.color})) : null,
             el(RN.Text, {style:[s.muted, {flex:1, fontSize:14, fontWeight:"500"}], numberOfLines:1}, text),
@@ -7527,7 +8028,7 @@
     }
     // What Watch is showing (step 2 of 5), and the player: pause or play, the bar, the time, start over.
     function storyStrip(k, s, story) {
-        const Press = RN.Pressable || RN.View, Play = venusIcon(7904, "PlayIcon"), Pause = venusIcon(8856, "PauseIcon"), Again = venusIcon(10912, "RetryIcon");
+        const Press = RN.Pressable || RN.View, Play = venusIcon(M.PlayIcon, "PlayIcon"), Pause = venusIcon(M.PauseIcon, "PauseIcon"), Again = venusIcon(M.RetryIcon, "RetryIcon");
         const button = (key, Icon, label, onPress) => el(Press, {key, onPress, accessibilityRole:"button", accessibilityLabel:tr(label),
             hitSlop:{top:10, bottom:10, left:10, right:10}, style:{width:28, height:28, borderRadius:14, alignItems:"center", justifyContent:"center"}},
             el(Icon, {size:"xs", color:k.icon.color}));
@@ -7576,7 +8077,7 @@
     // Each choice may carry a fourth item, its row icon (rowIcon), like Discord's own radio lists.
     function radioGroup(ui,key,title,setting,on,choices,raw) {
         title=tr(title); if (!raw) choices=choices.map(([value,label,subLabel,icon]) => [value,tr(label),subLabel && tr(subLabel),icon]);
-        const RadioGroup=inspectedExport(6891,"TableRadioGroup"), RadioRow=inspectedExport(6894,"TableRadioRow");
+        const RadioGroup=inspectedExport(M.TableRadioGroup,"TableRadioGroup"), RadioRow=inspectedExport(M.TableRadioRow,"TableRadioRow");
         if (RadioGroup && RadioRow) return el(RadioGroup,{key,title,value:settings[setting],onChange:value => { if (value!==settings[setting]) haptic("SELECTION"); setSetting(setting,value); }},
             choices.map(([value,label,subLabel,icon]) => el(RadioRow,{key:value,value,label,subLabel,icon,disabled:!on})));
         return el(ui.TableRowGroup || RN.View,{key,title},choices.map(([value,label,subLabel,icon]) => ui.TableRow &&
@@ -7585,7 +8086,7 @@
     // Small muted text under a page's groups: what else to know, without a row of its own.
     function footnote(key,text) {
         text=tr(text);
-        const Text=inspectedExport(5710,"Text");
+        const Text=inspectedExport(M.DesignText,"Text");
         return el(RN.View,{key,style:{paddingHorizontal:16}},
             Text ? el(Text,{variant:"text-xs/medium",color:"text-muted"},text) : el(RN.Text,{style:{color:"#949ba4",fontSize:12}},text));
     }
@@ -7614,7 +8115,7 @@
             badge:Object.assign({}, STATUS_CARD_DARK.badge, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
             accent:Object.assign({}, STATUS_CARD_DARK.accent, {backgroundColor:c.TOGGLEBUTTON_BACKGROUND_SELECTED || c.MENTION_BACKGROUND}),
             accentIcon:{color:c.ICON_BRAND || c.TEXT_BRAND}}), STATUS_CARD_DARK);
-        const Text = inspectedExport(5710, "Text"), Icon = props.IconComponent, title = props.title, body = props.body;
+        const Text = inspectedExport(M.DesignText, "Text"), Icon = props.IconComponent, title = props.title, body = props.body;
         const line = (value, variant, color, fallback) => Text ? el(Text, {variant, color}, value) : el(RN.Text, {style:fallback}, value);
         return el(RN.View, {key:props.key, style:s.card, accessible:true},
             // The badge pops in when the page opens, and again whenever the card's state (its title) changes.
@@ -7657,7 +8158,7 @@
     // The switch already says it's off, so the card introduces the feature instead: its name and what it does, the same
     // words as its row on the Features list, with its icon in the brand color.
     function offCard(key,IconComponent,feature) {
-        const FormSwitch=feature && features[feature] ? inspectedExport(7657,"FormSwitch") : null;
+        const FormSwitch=feature && features[feature] ? inspectedExport(M.FormSwitch,"FormSwitch") : null;
         const row=feature && featureSearch.rows.find(entry => entry.key===feature);
         const title=row ? tr(row.title) : tr("Turned off");
         return VenusStatusCard({key,title,IconComponent,accent:true,body:row && row.hint ? tr(row.hint) : tr(FormSwitch ? "Turn it on here to start." : "Switch it on in Features to start."),
@@ -7688,12 +8189,12 @@
     }
     // Discord's own icon in a settings row (TableRowIcon 6814), the way its own settings pages show them.
     function rowIcon(id,name) {
-        const RowIcon=inspectedExport(6814,"TableRowIcon");
+        const RowIcon=inspectedExport(M.TableRowIcon,"TableRowIcon");
         return RowIcon ? el(RowIcon,{IconComponent:venusIcon(id,name)}) : undefined;
     }
     // A group title on its own, above something that isn't a list of rows (TableRowGroupTitle 6893).
     function groupTitle(key,title) {
-        const Title=inspectedExport(6893,"TableRowGroupTitle"), Text=inspectedExport(5710,"Text");
+        const Title=inspectedExport(M.TableRowGroup,"TableRowGroupTitle"), Text=inspectedExport(M.DesignText,"Text");
         return Title ? el(Title,{key,title:tr(title)}) : el(RN.View,{key,style:{paddingHorizontal:16}},
             Text ? el(Text,{variant:"text-sm/semibold",color:"text-muted"},tr(title)) : el(RN.Text,{style:{color:"#949ba4",fontSize:13,fontWeight:"600"}},tr(title)));
     }
@@ -7734,7 +8235,7 @@
             label:{on:c.INTERACTIVE_TEXT_ACTIVE,off:c.TEXT_MUTED}}),
             {wrap:{flexDirection:"row",padding:4,gap:4,borderRadius:24,backgroundColor:"#1e1f22"},on:Object.assign({},pill,{backgroundColor:"#4e5058"}),off:pill,
              label:{on:"#ffffff",off:"#949ba4"}});
-        const Text=inspectedExport(5710,"Text"), Press=RN.Pressable || RN.View;
+        const Text=inspectedExport(M.DesignText,"Text"), Press=RN.Pressable || RN.View;
         const indicator=s.on && s.on.backgroundColor;
         return el(RN.View,{key:props.key,style:[s.wrap,{opacity:props.disabled ? 0.5 : 1}],accessibilityRole:"tablist"},
             motion() && index>=0 ? el(SegmentedSlider,{key:"slider",slot,index,count:props.items.length,color:indicator}) : null,
@@ -7749,7 +8250,7 @@
     const PRESET_CUSTOM = "\u0000custom";
     function PresetOrCustom(props) {
         const [editing, setEditing] = React.useState(false), [draft, setDraft] = React.useState("");
-        const ui = reviewUI(), Pencil = venusIcon(9990, "PencilIcon");
+        const ui = reviewUI(), Pencil = venusIcon(M.PencilIcon, "PencilIcon");
         const value = props.value, preset = props.presets.some(item => item.value === value), on = !props.disabled;
         const number = Number(draft), valid = draft !== "" && Number.isFinite(number) && number >= props.min && number <= props.max;
         const apply = () => { if (!on || !valid) return; haptic("SELECTION"); animateLayout(); props.onChange(number); setEditing(false); setDraft(""); };
@@ -7766,7 +8267,7 @@
     }
     // A text box with Discord's button (Button 5724) beside it, like its own "add" fields.
     function inputWithButton(ui,key,inputProps,onChange,buttonText,onPress,disabled) {
-        const Button=inspectedExport(5724,"Button"), Text=inspectedExport(5710,"Text");
+        const Button=inspectedExport(M.Button,"Button"), Text=inspectedExport(M.DesignText,"Text");
         // The label goes above the row, not inside Discord's field: the field keeps room under its box, so a button lined up
         // with a labelled field's bottom sat low next to every pencil's number box and hex field (#145). With the label out,
         // the button is always centered on the box itself, as it already was on Preview servers' unlabelled field.
@@ -7830,7 +8331,7 @@
     function HiddenChannelsPreview(props) {
         useSettings("hiddenChannels");
         const s = useChatPreviewStyles(), k = usePreviewChrome(), on = props.on, menu = settings.hiddenChannelsMenu;
-        const Hash = venusIcon(17821, "HashmarkIcon"), TextLock = venusIcon(6748, "TextLockIcon"), Down = venusIcon(12844, "ChevronSmallDownIcon");
+        const Hash = venusIcon(M.HashmarkIcon, "HashmarkIcon"), TextLock = venusIcon(M.TextLockIcon, "TextLockIcon"), Down = venusIcon(M.ChevronSmallDownIcon, "ChevronSmallDownIcon");
         const blank = {shake:0, pulse:null, card:false, scroll:0};
         const [state, setState] = React.useState(blank), watching = on;
         const update = change => setState(st => Object.assign({}, st, typeof change === "function" ? change(st) : change));
@@ -7861,13 +8362,13 @@
             el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:4, paddingHorizontal:16, paddingVertical:6}},
                 el(Down, {size:"xxs", color:k.category.color}), el(RN.Text, {style:k.category}, tr("Text channels").toUpperCase())),
             channel("general", false, true), on ? channel("staff-only", true) : null, channel("memes", false), channel("clips", false));
-        const Chevron = venusIcon(7664, "ChevronSmallRightIcon"), Search = venusIcon(7367, "MagnifyingGlassIcon");
+        const Chevron = venusIcon(M.ChevronSmallRightIcon, "ChevronSmallRightIcon"), Search = venusIcon(M.MagnifyingGlassIcon, "MagnifyingGlassIcon");
         const server = el(RN.View, {key:"server", style:[k.header, {height:52, paddingHorizontal:16}]},
             el(RN.View, {style:{flex:1, flexDirection:"row", alignItems:"center", gap:4}},
                 el(RN.Text, {style:[k.title, {fontSize:18}], numberOfLines:1}, tr("Game Night")),
                 el(Chevron, {size:"xxs", color:k.iconMuted.color})),
             el(RN.View, {style:k.headerPill}, el(Search, {size:"sm", color:k.icon.color})),
-            el(RN.View, {style:k.headerPill}, el(venusIcon(7851, "MoreHorizontalIcon"), {size:"sm", color:k.icon.color})));
+            el(RN.View, {style:k.headerPill}, el(venusIcon(M.MoreHorizontalIcon, "MoreHorizontalIcon"), {size:"sm", color:k.icon.color})));
         return el(RN.View, {key:"preview"},
             previewScreen(s, "preview", "Hidden channels preview", [el(RN.View, {key:"body", style:{minHeight:210, overflow:"hidden"}}, list, card)],
                 {header:server, footer:watching ? storyStrip(k, s, story) : null}));
@@ -7876,12 +8377,12 @@
         useSettings("hiddenChannels");
         const ui=reviewUI();
         if (!React || !RN) return null;
-        const on=enabled("hiddenChannels"), Group=ui.TableRowGroup || RN.View, Switch=ui.TableSwitchRow, lock=venusIcon(6765,"LockIcon");
+        const on=enabled("hiddenChannels"), Group=ui.TableRowGroup || RN.View, Switch=ui.TableSwitchRow, lock=venusIcon(M.LockIcon,"LockIcon");
         const groups=[
             on ? null : offCard("status",lock,"hiddenChannels"),
             el(HiddenChannelsPreview,{key:"preview",on}),
             el(Group,{key:"tap",title:tr("When you tap a locked channel")},
-                switchRow(Switch,"hiddenChannelsMenu","Show its details","Shows when it was created, its last message and last pin, with View Anyway.",rowIcon(5923,"CircleInformationIcon"))),
+                switchRow(Switch,"hiddenChannelsMenu","Show its details","Shows when it was created, its last message and last pin, with View Anyway.",rowIcon(M.CircleInformationIcon,"CircleInformationIcon"))),
             footnote("note","Only a tap opens it: scrolling past a locked channel, opening a server or opening Discord never does.")];
         return settingsBody(ui,groups);
     }
@@ -7917,7 +8418,7 @@
             el(RN.Text, {style:[k.title, {fontSize:16, paddingHorizontal:12, paddingBottom:6}], numberOfLines:1}, tr("Game Night")),
             ["general", "clips", "memes"].map((name, i) => el(RN.View, {key:name, style:[{flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:10,
                 paddingVertical:6, marginHorizontal:6, borderRadius:8}, i === 0 ? k.selected : null]},
-                el(venusIcon(17821, "HashmarkIcon"), {size:"xs", color:k.channel.color}),
+                el(venusIcon(M.HashmarkIcon, "HashmarkIcon"), {size:"xs", color:k.channel.color}),
                 el(RN.Text, {style:[s.text, {fontSize:14, color:i === 0 ? s.name.color : k.channel.color}]}, name))));
         const menuRow = (key, label, Icon, highlight) => el(RN.View, {key, style:[{flexDirection:"row", alignItems:"center", gap:12,
             paddingHorizontal:14, paddingVertical:10}, highlight && state.picked ? k.selected : null]},
@@ -7928,10 +8429,10 @@
         // Discord's own rows in that menu, then ours, the way they really show.
         const menu = state.menu ? overlay("menu", popIn("menu", el(RN.View, {style:[k.sheet, {paddingHorizontal:8, paddingBottom:8}]},
             el(RN.View, {style:[k.sheetRow, {borderRadius:16, borderWidth:1, overflow:"hidden"}]},
-                menuRow("invite", tr("Invite people"), venusIcon(5909, "UserPlusIcon")),
-                menuRow("bell", tr("Notifications"), venusIcon(9195, "BellIcon")),
-                menuRow("settings", tr("Settings"), venusIcon(10676, "SettingsIcon")),
-                menuRow("info", tr("Server info"), venusIcon(5923, "CircleInformationIcon"), true))))) : null;
+                menuRow("invite", tr("Invite people"), venusIcon(M.UserPlusIcon, "UserPlusIcon")),
+                menuRow("bell", tr("Notifications"), venusIcon(M.BellIcon, "BellIcon")),
+                menuRow("settings", tr("Settings"), venusIcon(M.SettingsIcon, "SettingsIcon")),
+                menuRow("info", tr("Server info"), venusIcon(M.CircleInformationIcon, "CircleInformationIcon"), true))))) : null;
         const tile = (key, Icon, value, label) => el(RN.View, {key, style:[si.tile, {minWidth:0, flexBasis:"22%", paddingHorizontal:8, paddingVertical:8, gap:2, borderRadius:12}]},
             el(Icon, {size:"xs"}), el(RN.Text, {style:[s.name, {fontSize:16, fontWeight:"700"}]}, value),
             el(RN.Text, {style:[s.muted, {fontSize:11}], numberOfLines:1}, label));
@@ -7947,12 +8448,12 @@
                         el(RN.Text, {style:[s.muted, {fontSize:12}], numberOfLines:1},
                             tr("{count} online", {count:serverNumber(318)}) + " \u00b7 " + serverCount(1284, "{n} member", "{n} members"))))),
             el(RN.View, {style:{flexDirection:"row", gap:6}},
-                tile("c", venusIcon(17821, "HashmarkIcon"), serverNumber(24), tr("Channels")), tile("r", venusIcon(9161, "ShieldUserIcon"), serverNumber(12), tr("Roles")),
-                tile("e", venusIcon(9454, "ReactionIcon"), serverNumber(48), tr("Emojis")), tile("b", venusIcon(18368, "BoostTier2Icon"), serverNumber(9), tr("Boosts"))),
+                tile("c", venusIcon(M.HashmarkIcon, "HashmarkIcon"), serverNumber(24), tr("Channels")), tile("r", venusIcon(M.ShieldUserIcon, "ShieldUserIcon"), serverNumber(12), tr("Roles")),
+                tile("e", venusIcon(M.ReactionIcon, "ReactionIcon"), serverNumber(48), tr("Emojis")), tile("b", venusIcon(M.BoostTier2Icon, "BoostTier2Icon"), serverNumber(9), tr("Boosts"))),
             el(RN.View, {style:[si.card, {flexDirection:"row", alignItems:"center", gap:10, paddingVertical:10, borderRadius:12}]},
-                friends ? avatarPile(SERVER_SAMPLE_FRIENDS, si.ring.borderColor) : el(venusIcon(5904, "FriendsIcon"), {size:"sm"}),
+                friends ? avatarPile(SERVER_SAMPLE_FRIENDS, si.ring.borderColor) : el(venusIcon(M.FriendsIcon, "FriendsIcon"), {size:"sm"}),
                 el(RN.Text, {style:[s.text, {flex:1, fontSize:14}]}, serverCount(friends ? 3 : 1, "{n} friend here", "{n} friends here")),
-                el(venusIcon(10582, "CrownIcon"), {size:"xs", color:"#f0b232"}))))) : null;
+                el(venusIcon(M.CrownIcon, "CrownIcon"), {size:"xs", color:"#f0b232"}))))) : null;
         return el(RN.View, {key:"preview"},
             previewScreen(s, "preview", "Server info preview",
                 [el(RN.View, {key:"body", style:{minHeight:236, flexDirection:"row", overflow:"hidden"}}, rail, channels, menu, sheet)],
@@ -7964,10 +8465,10 @@
         if (!React || !RN) return null;
         const on = enabled("serverInfo"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         const groups = [
-            on ? null : offCard("status", venusIcon(5923, "CircleInformationIcon"), "serverInfo"),
+            on ? null : offCard("status", venusIcon(M.CircleInformationIcon, "CircleInformationIcon"), "serverInfo"),
             el(ServerInfoPreview, {key:"preview", on}),
             el(Group, {key:"friends", title:tr("Friends")},
-                switchRow(Switch, "serverInfoFriends", "Look up friends in the server", "Asks Discord which of your friends are members when you open it.", rowIcon(5904, "FriendsIcon"))),
+                switchRow(Switch, "serverInfoFriends", "Look up friends in the server", "Asks Discord which of your friends are members when you open it.", rowIcon(M.FriendsIcon, "FriendsIcon"))),
             footnote("note", "Everything else comes from what Discord has already loaded, and updates while the sheet is open.")];
         return settingsBody(ui, groups);
     }
@@ -7982,14 +8483,14 @@
         return el(RN.View, {key:"preview", style:[s.chat, {flexDirection:"row", alignItems:"center", paddingVertical:0}], accessible:true,
             accessibilityLabel:tr("Everyone sees") + ": " + tr("Game Night") + ". " + tr("Only you see") + ": " + tr("Friday crew")},
             side("real", tr("Everyone sees"), "#4e5058", "GN", tr("Game Night"), 18),
-            el(venusIcon(10640, "ArrowSmallRightIcon"), {size:"md", color:k.icon.color}),
+            el(venusIcon(M.ArrowSmallRightIcon, "ArrowSmallRightIcon"), {size:"md", color:k.icon.color}),
             side("mine", tr("Only you see"), "#eb459e", "\ud83c\udfae", tr("Friday crew"), 26));
     }
     function ServerEditSettings() {
         useSettings("serverEdit");
         const ui = reviewUI();
         if (!React || !RN) return null;
-        const on = enabled("serverEdit"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Icon = venusIcon(9990, "PencilIcon");
+        const on = enabled("serverEdit"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Icon = venusIcon(M.PencilIcon, "PencilIcon");
         const label = item => item.edit.name || item.real && item.real.name || item.id;
         const list = Array.from(serverEdits.keys()).map(id => ({id, edit:serverEdits.get(id), real:serverEditReal(id)}))
             .sort((a, b) => String(label(a)).localeCompare(String(label(b))));
@@ -8003,7 +8504,7 @@
             on && !list.length ? statusCard("empty", "Hold a server's icon and tap Edit locally, or pick a server below.", {title:tr("No servers edited yet"), IconComponent:Icon}) : null,
             el(Group, {key:"servers", title:list.length ? pl(list.length, "{n} server edited", "{n} servers edited") : tr("Servers")},
                 list.map(row),
-                Row ? el(Row, {key:"add", label:tr(list.length ? "Edit another server" : "Pick a server"), icon:rowIcon(10725, "ServerIcon"), arrow:true, disabled:!on, onPress:openServerPicker}) : null),
+                Row ? el(Row, {key:"add", label:tr(list.length ? "Edit another server" : "Pick a server"), icon:rowIcon(M.ServerIcon, "ServerIcon"), arrow:true, disabled:!on, onPress:openServerPicker}) : null),
             list.length ? el(Group, {key:"reset"},
                 actionRow(ui, "reset", "Reset every server", null, () => confirmAction("Reset every server?", "Every server goes back to its real name and icon.", "Reset", serverEditReset), !on, true)) : null,
             footnote("note", "Only this phone sees these. Server settings always show the real name and icon, so nothing changes for the server or anyone in it.")];
@@ -8037,7 +8538,7 @@
     }
     function fontFileImport(kind) {
         const k = FONT_FILE_KINDS[kind], owner = kind === "font" ? "systemFont" : "systemEmoji";
-        const pick = inspectedExport(10931, "pick"), keep = inspectedExport(10931, "keepLocalCopy"), types = inspectedExport(10931, "types");
+        const pick = inspectedExport(M.DocumentPicker, "pick"), keep = inspectedExport(M.DocumentPicker, "keepLocalCopy"), types = inspectedExport(M.DocumentPicker, "types");
         if (!files || typeof pick !== "function" || typeof keep !== "function" || fontFiles.busy) return;
         const fail = code => { fontFiles.busy = ""; notify(owner); showProblem("Couldn't import", fontFileProblem(kind, code)); };
         fontFiles.busy = kind; notify(owner);
@@ -8057,7 +8558,7 @@
         }).then(text => {
             fontFiles[kind] = fontFileInfo(text); fontFiles.busy = "";
             animateLayout(); notify(owner);
-            reviewToast(reviewUI(), kind === "font" ? "Font imported" : "Emoji font imported", venusIcon(7628, "CircleCheckIcon"));
+            reviewToast(reviewUI(), kind === "font" ? "Font imported" : "Emoji font imported", venusIcon(M.CircleCheckIcon, "CircleCheckIcon"));
             // A new file applies from the next start, even when the file was already the source.
             if (settings[k.source] !== "file") setSetting(k.source, "file");
             else if (enabled(owner)) later(() => askRestart(kind), 0);
@@ -8084,20 +8585,20 @@
         if (!React || !RN) return null;
         React.useEffect(() => { fontFileRefresh(kind); }, []);
         const on = enabled(owner), info = fontFiles[kind], busy = fontFiles.busy === kind, Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
-        const canPick = !!files && typeof inspectedExport(10931, "pick") === "function" && typeof inspectedExport(10931, "keepLocalCopy") === "function";
+        const canPick = !!files && typeof inspectedExport(M.DocumentPicker, "pick") === "function" && typeof inspectedExport(M.DocumentPicker, "keepLocalCopy") === "function";
         const fileLabel = info ? (info.name || tr(font ? "Imported font" : "Imported emoji font")) + " \u00b7 " + formatSize(info.size) : "";
         const choices = [["phone", font ? tr("Your phone's font") : tr("Your phone's emojis"),
-            font ? tr("The font your phone uses everywhere else.") : tr("The emojis your phone's keyboard shows."), rowIcon(7286, "MobilePhoneIcon")]];
+            font ? tr("The font your phone uses everywhere else.") : tr("The emojis your phone's keyboard shows."), rowIcon(M.MobilePhoneIcon, "MobilePhoneIcon")]];
         if (info || settings[k.source] === "file") choices.push(["file", font ? tr("Imported font") : tr("Imported emoji font"),
-            info ? fileLabel : tr("The file is missing. Import it again."), rowIcon(14603, "PaperIcon")]);
+            info ? fileLabel : tr("The file is missing. Import it again."), rowIcon(M.PaperIcon, "PaperIcon")]);
         const groups = [
-            on ? null : offCard("status", venusIcon(font ? 17721 : 15057, font ? "LettersIcon" : "ChatSmileIcon"), owner),
+            on ? null : offCard("status", venusIcon(font ? M.LettersIcon : M.ChatSmileIcon, font ? "LettersIcon" : "ChatSmileIcon"), owner),
             // Only a choice once there's a file to choose; before that the phone's look is simply what's used.
             info || settings[k.source] === "file" ? radioGroup(ui, "source", font ? "Font to use" : "Emojis to use", k.source, on, choices, true) : null,
             canPick && Row ? el(Group, {key:"file", title:tr(font ? "Font file" : "Emoji font")},
                 el(Row, {key:"import", label:tr(busy ? "Importing\u2026" : info ? (font ? "Replace the font" : "Replace the emoji font") : (font ? "Import a font" : "Import an emoji font")),
                     subLabel:tr(font ? "A TTF, OTF or TTC file, up to 32 MB." : "A color emoji TTF, like Twemoji or Noto Color Emoji, up to 64 MB."),
-                    icon:rowIcon(10068, "UploadIcon"), arrow:true, disabled:!!fontFiles.busy, onPress:() => fontFileImport(kind)}),
+                    icon:rowIcon(M.UploadIcon, "UploadIcon"), arrow:true, disabled:!!fontFiles.busy, onPress:() => fontFileImport(kind)}),
                 info ? actionRow(ui, "remove", font ? "Remove the font" : "Remove the emoji font", null, () => fontFileRemove(kind), !!fontFiles.busy, true) : null) : null,
             footnote("note", font ? "Code blocks keep a monospace font. A new font shows once Discord reopens." : "Emojis the font doesn't have keep your phone's. A new emoji font shows once Discord reopens.")];
         return settingsBody(ui, groups);
@@ -8110,10 +8611,10 @@
         if (!React || !RN) return null;
         const on=enabled("readAll");
         const groups=[
-            on ? null : offCard("status",venusIcon(17675,"DoubleCheckmarkIcon"), "readAll"),
-            radioGroup(ui,"mode","When you tap Read all","readAllMode",on,[["guilds","Servers","Marks every unread server as read.",rowIcon(10725,"ServerIcon")],
-                ["dms","Direct messages","Marks every unread DM and group DM as read.",rowIcon(7396,"EnvelopeIcon")],
-                ["both","Servers and DMs","Marks everything as read in one tap.",rowIcon(17675,"DoubleCheckmarkIcon")]]),
+            on ? null : offCard("status",venusIcon(M.DoubleCheckmarkIcon,"DoubleCheckmarkIcon"), "readAll"),
+            radioGroup(ui,"mode","When you tap Read all","readAllMode",on,[["guilds","Servers","Marks every unread server as read.",rowIcon(M.ServerIcon,"ServerIcon")],
+                ["dms","Direct messages","Marks every unread DM and group DM as read.",rowIcon(M.EnvelopeIcon,"EnvelopeIcon")],
+                ["both","Servers and DMs","Marks everything as read in one tap.",rowIcon(M.DoubleCheckmarkIcon,"DoubleCheckmarkIcon")]]),
             footnote("note","Hold the button to pick just once, without changing this.")];
         return settingsBody(ui,groups);
     }
@@ -8150,9 +8651,9 @@
     // While on, it plays: you tap the emoji button in the message bar, pick a Nitro emoji from another server (unlocked
     // by Venus, so there's no lock icon on it), it's sent and everyone sees it; then the same with a sticker.
     function NitroPicker(props) {
-        const k = props.k, s = props.s, Down = venusIcon(12844, "ChevronSmallDownIcon"),
-            Search = venusIcon(7367, "MagnifyingGlassIcon"), Nitro = venusIcon(8690, "NitroWheelIcon"),
-            Smile = venusIcon(9454, "ReactionIcon"), Sticker = venusIcon(10871, "StickerIcon"), Backspace = venusIcon(11102, "BackspaceIcon");
+        const k = props.k, s = props.s, Down = venusIcon(M.ChevronSmallDownIcon, "ChevronSmallDownIcon"),
+            Search = venusIcon(M.MagnifyingGlassIcon, "MagnifyingGlassIcon"), Nitro = venusIcon(M.NitroWheelIcon, "NitroWheelIcon"),
+            Smile = venusIcon(M.ReactionIcon, "ReactionIcon"), Sticker = venusIcon(M.StickerIcon, "StickerIcon"), Backspace = venusIcon(M.BackspaceIcon, "BackspaceIcon");
         const kinds = props.kinds, tab = props.tab, item = NITRO_SAMPLES[tab];
         const tabPill = (kind, label, enabledTab) => {
             const active = tab === kind;
@@ -8235,14 +8736,14 @@
         if (!React || !RN) return null;
         const on=enabled("freeNitro"), Group=ui.TableRowGroup || RN.View, Switch=ui.TableSwitchRow, hasAny=!!(settings.emojis || settings.stickers);
         const groups=[
-            !on ? offCard("status",venusIcon(8690,"NitroWheelIcon"), "freeNitro") : !hasAny ? statusCard("status","Turn on emojis or stickers below.",
-                {title:tr("Sending as links"),IconComponent:venusIcon(8690,"NitroWheelIcon")}) : null,
+            !on ? offCard("status",venusIcon(M.NitroWheelIcon,"NitroWheelIcon"), "freeNitro") : !hasAny ? statusCard("status","Turn on emojis or stickers below.",
+                {title:tr("Sending as links"),IconComponent:venusIcon(M.NitroWheelIcon,"NitroWheelIcon")}) : null,
             el(NitroPreview,{key:"preview",on}),
             el(Group,{key:"send",title:tr("Send as links")},
-                switchRow(Switch,"emojis","Emojis","Emojis from other servers, and animated emojis.",rowIcon(15057,"ChatSmileIcon")),
-                switchRow(Switch,"stickers","Stickers","Stickers from other servers. Animated ones may not move.",rowIcon(10871,"StickerIcon"))),
+                switchRow(Switch,"emojis","Emojis","Emojis from other servers, and animated emojis.",rowIcon(M.ChatSmileIcon,"ChatSmileIcon")),
+                switchRow(Switch,"stickers","Stickers","Stickers from other servers. Animated ones may not move.",rowIcon(M.StickerIcon,"StickerIcon"))),
             el(Group,{key:"style",title:tr("Link style")},
-                switchRow(Switch,"hyperlinks","Short links","In chat it looks the same either way. Short links only change what's copied or quoted.",rowIcon(5915,"LinkIcon"))),
+                switchRow(Switch,"hyperlinks","Short links","In chat it looks the same either way. Short links only change what's copied or quoted.",rowIcon(M.LinkIcon,"LinkIcon"))),
             footnote("note","With Neptune, links like these show as real emojis and stickers, and tapping one opens its usual menu. Elsewhere, people see the image.")];
         return settingsBody(ui,groups);
     }
@@ -8297,7 +8798,7 @@
             if (id === siteId) return;
             haptic("SELECTION"); animateLayout(); setSiteId(id); setState(blank);
         };
-        const Press = RN.Pressable || RN.View, Play = venusIcon(7904, "PlayIcon"), Picture = venusIcon(6757, "ImageIcon");
+        const Press = RN.Pressable || RN.View, Play = venusIcon(M.PlayIcon, "PlayIcon"), Picture = venusIcon(M.ImageIcon, "ImageIcon");
         const media = el(RN.View, {style:{height:118, borderRadius:8, marginTop:8, overflow:"hidden", backgroundColor:site.color, alignItems:"center", justifyContent:"center"}},
             el(RN.View, {style:{position:"absolute", left:0, right:0, bottom:0, height:59, backgroundColor:"#00000040"}}),
             el(RN.View, {style:{position:"absolute", right:-24, top:-24, width:96, height:96, borderRadius:48, backgroundColor:"#ffffff1f"}}),
@@ -8343,8 +8844,8 @@
         const s = useThemed("fixSites", c => ({card:Object.assign({}, FIX_LIST_DARK.card, {backgroundColor:c.CARD_BACKGROUND_DEFAULT}),
             divider:Object.assign({}, FIX_LIST_DARK.divider, {backgroundColor:c.BORDER_SUBTLE}),
             gear:Object.assign({}, FIX_LIST_DARK.gear, {backgroundColor:c.BACKGROUND_MOD_SUBTLE || c.BACKGROUND_SURFACE_HIGH})}), FIX_LIST_DARK);
-        const Text = inspectedExport(5710, "Text"), FormSwitch = inspectedExport(7657, "FormSwitch"), Press = RN.Pressable || RN.View;
-        const Gear = venusIcon(10676, "SettingsIcon");
+        const Text = inspectedExport(M.DesignText, "Text"), FormSwitch = inspectedExport(M.FormSwitch, "FormSwitch"), Press = RN.Pressable || RN.View;
+        const Gear = venusIcon(M.SettingsIcon, "SettingsIcon");
         const line = (value, variant, color, fallback) => Text ? el(Text, {variant, color, lineClamp:1}, value) : el(RN.Text, {style:fallback, numberOfLines:1}, value);
         const rows = fixRows();
         const siteRow = (site, i, out) => {
@@ -8377,7 +8878,7 @@
     }
     // A long list of services as radio rows: the service's name, where links go and a check on the one in use.
     function fixServiceChoices(site, service, line) {
-        const Press = RN.Pressable || RN.View, Check = venusIcon(7581, "CheckmarkSmallIcon");
+        const Press = RN.Pressable || RN.View, Check = venusIcon(M.CheckmarkSmallIcon, "CheckmarkSmallIcon");
         return el(RN.View, {style:{gap:2}}, site.services.map(item => {
             const picked = item.id === service.id;
             return el(Press, {key:item.id, accessibilityRole:"radio", accessibilityLabel:item.name, accessibilityState:{selected:picked},
@@ -8395,13 +8896,13 @@
     function FixSiteSheet(props) {
         useSettings("fixEmbeds");
         const ui = reviewUI(), site = fixSite(props.siteId), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
-        const Text = inspectedExport(5710, "Text"), card = useThemed("fixSites", c => ({card:Object.assign({}, FIX_LIST_DARK.card, {backgroundColor:c.CARD_BACKGROUND_DEFAULT})}), FIX_LIST_DARK);
+        const Text = inspectedExport(M.DesignText, "Text"), card = useThemed("fixSites", c => ({card:Object.assign({}, FIX_LIST_DARK.card, {backgroundColor:c.CARD_BACKGROUND_DEFAULT})}), FIX_LIST_DARK);
         const close = () => hideReviewSheet(ui, FIX_SITE_SHEET);
         const header = ui.Header ? el(ui.Header, {title:site ? site.name : "", trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : undefined;
         const service = site && fixService(site);
         const wrap = body => {
             const content = el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:20}}, body.filter(Boolean));
-            const Scroll = inspectedExport(6941, "BottomSheetScrollView");
+            const Scroll = inspectedExport(M.GorhomBottomSheet, "BottomSheetScrollView");
             return Scroll ? el(ui.ActionSheet || RN.View, {header, scrollable:true}, el(Scroll, null, content)) :
                 el(ui.ActionSheet || RN.View, {header}, RN.ScrollView ? el(RN.ScrollView, null, content) : content);
         };
@@ -8412,17 +8913,17 @@
         const styles = service.styles ? FIX_STYLES.filter(look => look === "full" || owns(service.styles, look)) : [];
         const style = styles.includes(options.style) ? options.style : "full";
         const lang = options.lang, custom = TRANSLATE_LANGUAGES.includes(lang), name = kind => languageName(localeCode(kind));
-        const RadioGroup = inspectedExport(6891, "TableRadioGroup"), RadioRow = inspectedExport(6894, "TableRadioRow");
+        const RadioGroup = inspectedExport(M.TableRadioGroup, "TableRadioGroup"), RadioRow = inspectedExport(M.TableRadioRow, "TableRadioRow");
         const mode = custom ? "custom" : lang;
         const setMode = value => {
             if (value === mode) return;
             haptic("SELECTION"); animateLayout();
             fixSetOption(site.id, "lang", value === "custom" ? (custom ? lang : "en") : value);
         };
-        const translateChoices = [["off", tr("Off"), tr("Posts show in the language they were written in."), rowIcon(9151, "GlobeEarthIcon")],
-            ["discord", tr("Discord's language"), name("discord") + ".", rowIcon(15057, "ChatSmileIcon")],
-            ["phone", tr("Your phone's language"), name("phone") + ".", rowIcon(7286, "MobilePhoneIcon")],
-            ["custom", tr("Another language"), translateLanguageName(custom ? lang : "en") + ".", rowIcon(9555, "LanguageIcon")]];
+        const translateChoices = [["off", tr("Off"), tr("Posts show in the language they were written in."), rowIcon(M.GlobeEarthIcon, "GlobeEarthIcon")],
+            ["discord", tr("Discord's language"), name("discord") + ".", rowIcon(M.ChatSmileIcon, "ChatSmileIcon")],
+            ["phone", tr("Your phone's language"), name("phone") + ".", rowIcon(M.MobilePhoneIcon, "MobilePhoneIcon")],
+            ["custom", tr("Another language"), translateLanguageName(custom ? lang : "en") + ".", rowIcon(M.LanguageIcon, "LanguageIcon")]];
         // Each look's name and what it shows, written out so every text is found for translating.
         const labels = {full:tr("Full post"), gallery:tr("Media"), text:tr("Text"), media:tr("File")};
         const hints = {full:tr("The text, pictures or video, and likes."), gallery:tr("Just the picture or video and who posted it, without the text or counts."),
@@ -8444,7 +8945,7 @@
                     items:styles.map(look => ({value:look, label:labels[look]}))}),
                 footnote("t:styleHint", hints[style])) : null,
             service.dark ? el(Group, {key:"dark", title:tr("Look")},
-                toggle("dark", tr("Dark Tumblr posts"), tr("Tumblr posts are drawn on a dark background, to match Discord."), rowIcon(11546, "ThemeDarkIcon"), options.dark,
+                toggle("dark", tr("Dark Tumblr posts"), tr("Tumblr posts are drawn on a dark background, to match Discord."), rowIcon(M.ThemeDarkIcon, "ThemeDarkIcon"), options.dark,
                     value => fixSetOption(site.id, "dark", value))) : null,
             service.lang && RadioGroup && RadioRow ? el(RadioGroup, {key:"translate", title:tr("Translate posts"), value:mode, onChange:setMode},
                 translateChoices.map(([value, label, sub, icon]) => el(RadioRow, {key:value, value, label, subLabel:sub, icon, disabled:!on}))) : null,
@@ -8452,7 +8953,7 @@
             service.lang && lang !== "off" ? footnote("translateNote", service.lang === "pixiv" ? "pixiv shows titles and tags in English, Chinese or Korean." :
                 "The translation shows with the original under it, for everyone in the chat.") : null,
             el(Group, {key:"privacy", title:tr("Privacy")},
-                toggle("clean", tr("Remove tracking from links"), tr("Drops share IDs like ?igsh= and ?si= from the links Neptune fixes."), rowIcon(10799, "ShieldIcon"), options.clean,
+                toggle("clean", tr("Remove tracking from links"), tr("Drops share IDs like ?igsh= and ?si= from the links Neptune fixes."), rowIcon(M.ShieldIcon, "ShieldIcon"), options.clean,
                     value => fixSetOption(site.id, "clean", value))),
             changed ? el(Group, {key:"manage"}, actionRow(ui, "reset", "Reset to defaults", null, () => {
                 animateLayout(); fixResetOptions(site.id); fixSetChoice(site.id, site.services[0].id); }, !on, true)) : null]);
@@ -8472,31 +8973,31 @@
         const percent = n => tr("{n}%", {n}), percentSteps = BRIGHTNESS_STEPS.map(n => ({value:n, label:percent(n)}));
         const chimes = settings.voiceOptionsJoinSound || settings.voiceOptionsLeaveSound;
         const groups = [
-            !on ? offCard("status", venusIcon(6771, "VoiceNormalIcon"), "voiceOptions") : null,
+            !on ? offCard("status", venusIcon(M.VoiceNormalIcon, "VoiceNormalIcon"), "voiceOptions") : null,
             el(Group, {key:"join", title:tr("When you join")},
-                switchRow(Switch, "voiceOptionsVolume", "Start at a set volume", "How loud everyone sounds each time you join a voice channel.", rowIcon(6771, "VoiceNormalIcon"))),
+                switchRow(Switch, "voiceOptionsVolume", "Start at a set volume", "How loud everyone sounds each time you join a voice channel.", rowIcon(M.VoiceNormalIcon, "VoiceNormalIcon"))),
             settings.voiceOptionsVolume ? el(PresetOrCustom, {key:"volume", title:"Call volume", value:settings.voiceOptionsVolumeLevel, disabled:!on, placeholder:50, min:0, max:100,
                 inputLabel:tr("Volume, 0 to 100"), format:percent, presets:percentSteps, onChange:value => setSetting("voiceOptionsVolumeLevel", value),
                 hint:"0% joins with everyone muted. You can still change it in the call."}) : null,
             radioGroup(ui, "output", "Play calls through", "voiceOptionsOutput", on, [
-                ["default", "Don't change", null, rowIcon(17885, "SparklesIcon")],
-                ["speaker", "Speaker", null, rowIcon(6771, "VoiceNormalIcon")],
-                ["earpiece", "Earpiece", null, rowIcon(12503, "PhoneIcon")],
-                ["bluetooth", "Bluetooth", null, rowIcon(13446, "HeadphonesIcon")],
-                ["wired", "Wired headset", null, rowIcon(13446, "HeadphonesIcon")]]),
+                ["default", "Don't change", null, rowIcon(M.SparklesIcon, "SparklesIcon")],
+                ["speaker", "Speaker", null, rowIcon(M.VoiceNormalIcon, "VoiceNormalIcon")],
+                ["earpiece", "Earpiece", null, rowIcon(M.PhoneIcon, "PhoneIcon")],
+                ["bluetooth", "Bluetooth", null, rowIcon(M.HeadphonesIcon, "HeadphonesIcon")],
+                ["wired", "Wired headset", null, rowIcon(M.HeadphonesIcon, "HeadphonesIcon")]]),
             footnote("outputNote", "If it isn't connected, Discord picks as usual."),
             el(Group, {key:"sounds", title:tr("Join and leave chimes")},
-                switchRow(Switch, "voiceOptionsJoinSound", "Join chime", "Plays as people join the voice channel.", rowIcon(9195, "BellIcon")),
-                switchRow(Switch, "voiceOptionsLeaveSound", "Leave chime", "Plays as people leave the voice channel.", rowIcon(10818, "BellSlashIcon"))),
+                switchRow(Switch, "voiceOptionsJoinSound", "Join chime", "Plays as people join the voice channel.", rowIcon(M.BellIcon, "BellIcon")),
+                switchRow(Switch, "voiceOptionsLeaveSound", "Leave chime", "Plays as people leave the voice channel.", rowIcon(M.BellSlashIcon, "BellSlashIcon"))),
             chimes ? el(PresetOrCustom, {key:"soundVolume", title:"Chime volume", value:settings.voiceOptionsSoundVolume, disabled:!on, placeholder:100, min:0, max:100,
                 inputLabel:tr("Volume, 0 to 100"), format:percent, presets:percentSteps, onChange:value => setSetting("voiceOptionsSoundVolume", value),
                 hint:"Only these two chimes change. Voices and other sounds stay the same."}) : null,
             el(Group, {key:"exit", title:tr("When you leave")},
-                switchRow(Switch, "voiceOptionsExit", "Goodbye sound", "When you tap Disconnect, a soundboard sound plays for everyone in the channel. Needs Nitro.", rowIcon(13444, "SoundboardIcon"))),
+                switchRow(Switch, "voiceOptionsExit", "Goodbye sound", "When you tap Disconnect, a soundboard sound plays for everyone in the channel. Needs Nitro.", rowIcon(M.SoundboardIcon, "SoundboardIcon"))),
             settings.voiceOptionsExit ? el(VoiceSoundPicker, {key:"exitSound", on}) : null,
             settings.voiceOptionsExit && !voiceNitro() ? footnote("exitNitro", "Your account doesn't have Nitro, so no sound is sent.") : null,
             el(Group, {key:"rejoin", title:tr("If Discord closes")},
-                switchRow(Switch, "voiceOptionsRejoin", "Rejoin the call", "Open Discord within 10 minutes and it joins the same voice channel or call again. Leaving on purpose never rejoins.", rowIcon(13821, "RefreshIcon")))];
+                switchRow(Switch, "voiceOptionsRejoin", "Rejoin the call", "Open Discord within 10 minutes and it joins the same voice channel or call again. Leaving on purpose never rejoins.", rowIcon(M.RefreshIcon, "RefreshIcon")))];
         return settingsBody(ui, groups);
     }
     // Listen along: from a friend's Spotify activity on their profile, play the same song at the same spot on your own
@@ -8522,7 +9023,7 @@
     // A token for your Spotify account from Discord's own connection. It lasts about an hour, so one is reused for 45 minutes.
     function listenAlongToken(fresh) {
         if (!fresh && listenAlong.token && Date.now() - listenAlong.tokenAt < 45 * 60000) return Promise.resolve(listenAlong.token);
-        const HTTP = inspectedExport(1287, "HTTP"), store = inspectedExport(7421, "default");
+        const HTTP = inspectedExport(M.HTTPUtils, "HTTP"), store = inspectedExport(M.ConnectedAccountsStore, "default");
         let accounts = [];
         try { accounts = (store && typeof store.getAccounts === "function" && store.getAccounts()) || []; } catch (_) {}
         const spotify = accounts.find(a => a && a.type === "spotify");
@@ -8581,7 +9082,7 @@
         return tr("Listen along couldn't reach Spotify. Try again.");
     }
     function listenAlongActivity() {
-        const presence = inspectedExport(5571, "default");
+        const presence = inspectedExport(M.PresenceStore, "default");
         let list = [];
         try { list = (presence && presence.getActivities(listenAlong.userId)) || []; } catch (_) {}
         return list.find(a => a && a.sync_id && a.timestamps && a.timestamps.start) || null;
@@ -8632,9 +9133,9 @@
     }
     // The feature's own icon in Venus's settings list, drawn through Discord's icon image so it takes the theme's icon color.
     function ListenAlongRowIcon(props) {
-        const Base = inspectedExport(5905, "BaseIconImage");
+        const Base = inspectedExport(M.BaseIconImage, "BaseIconImage");
         if (!Base) return null;
-        const tokens = inspectedExport(575, "default");
+        const tokens = inspectedExport(M.ThemeTokens, "default");
         const color = (props && props.color) || (tokens && tokens.colors && tokens.colors.INTERACTIVE_ICON_DEFAULT);
         return el(Base, Object.assign({}, props, {source:{uri:LISTEN_ALONG_ICON, width:72, height:72}, color}));
     }
@@ -8653,7 +9154,7 @@
         const activity = args[0] && args[0].activity;
         const match = /^spotify:(\d+)$/.exec((activity && activity.party && activity.party.id) || "");
         let me = null;
-        try { me = inspectedExport(1389, "default").getCurrentUser(); } catch (_) {}
+        try { me = inspectedExport(M.UserStore, "default").getCurrentUser(); } catch (_) {}
         // Not your own profile, and only an activity that carries what the sync needs.
         if (!match || !activity.sync_id || !activity.timestamps || (me && me.id === match[1])) return row;
         const active = listenAlongActive() && listenAlong.userId === match[1];
@@ -8687,7 +9188,7 @@
         useSettings("listenAlong");
         const ui = reviewUI();
         if (!React || !RN) return null;
-        const on = enabled("listenAlong"), Slider = inspectedExport(14366, "Slider"), Text = inspectedExport(5710, "Text");
+        const on = enabled("listenAlong"), Slider = inspectedExport(M.Slider, "Slider"), Text = inspectedExport(M.DesignText, "Text");
         const offset = typeof settings.listenAlongOffset === "number" ? settings.listenAlongOffset : 0;
         const shown = offset === 0 ? tr("No change") : offset > 0 ? tr("{n} s forward", {n:offset}) : tr("{n} s back", {n:-offset});
         const groups = [
@@ -8707,9 +9208,9 @@
         if (!React || !RN) return null;
         const on = enabled("fakeDeafen"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         const groups = [
-            on ? null : offCard("status", venusIcon(9248, "HeadphonesSlashIcon"), "fakeDeafen"),
+            on ? null : offCard("status", venusIcon(M.HeadphonesSlashIcon, "HeadphonesSlashIcon"), "fakeDeafen"),
             el(Group, {key:"mic", title:tr("Microphone")},
-                switchRow(Switch, "fakeDeafenMuteMic", "Keep my microphone muted", "You can't talk while you look deafened, and unmuting ends it. Turn this off to keep your mic working.", rowIcon(12553, "MicrophoneIcon"))),
+                switchRow(Switch, "fakeDeafenMuteMic", "Keep my microphone muted", "You can't talk while you look deafened, and unmuting ends it. Turn this off to keep your mic working.", rowIcon(M.MicrophoneIcon, "MicrophoneIcon"))),
             footnote("how", "In a call, open the voice controls and use the Fake deafen switch under Deafen.")];
         return settingsBody(ui, groups);
     }
@@ -8717,18 +9218,18 @@
         useSettings("tenorGifs");
         const ui = reviewUI();
         if (!React || !RN) return null;
-        const on = enabled("tenorGifs"), Icon = venusIcon(11123, "GifIcon"), picks = gifProviders();
+        const on = enabled("tenorGifs"), Icon = venusIcon(M.GifIcon, "GifIcon"), picks = gifProviders();
         const own = picks.filter(id => id !== "klipy"), down = own.filter(id => tenor.down[id]);
-        const Check = inspectedExport(6801, "TableCheckboxRow"), Group = ui.TableRowGroup || RN.View;
+        const Check = inspectedExport(M.TableCheckboxRow, "TableCheckboxRow"), Group = ui.TableRowGroup || RN.View;
         const rows = [
-            ["tenor", tr("Sent as {site} links, which play for everyone.", {site:"tenor.com"}), rowIcon(6757, "ImageIcon")],
-            ["giphy", tr("Sent as {site} links, which play for everyone.", {site:"giphy.com"}), rowIcon(13449, "ImagesIcon")],
-            ["klipy", tr("Discord's own GIFs, the same as without Neptune."), rowIcon(11123, "GifIcon")]];
+            ["tenor", tr("Sent as {site} links, which play for everyone.", {site:"tenor.com"}), rowIcon(M.ImageIcon, "ImageIcon")],
+            ["giphy", tr("Sent as {site} links, which play for everyone.", {site:"giphy.com"}), rowIcon(M.ImagesIcon, "ImagesIcon")],
+            ["klipy", tr("Discord's own GIFs, the same as without Neptune."), rowIcon(M.GifIcon, "GifIcon")]];
         const groups = [
             // Only when none of Venus's picks answer: Discord's own GIFs fill in until one does.
             !on ? offCard("status", Icon, "tenorGifs") : own.length && down.length === own.length ? VenusStatusCard({key:"status",
                 body:tr("Discord's own GIFs show until it answers again."), title:down[0] === "giphy" ? tr("Giphy isn't answering") : tr("Tenor isn't answering"),
-                IconComponent:venusIcon(6751, "ImageWarningIcon")}) : null,
+                IconComponent:venusIcon(M.ImageWarningIcon, "ImageWarningIcon")}) : null,
             // Any mix of the three; the last one left can't be turned off, so the picker always has GIFs.
             el(Group, {key:"source", title:tr("GIFs from")}, rows.map(([id, subLabel, icon]) => {
                 const checked = picks.indexOf(id) >= 0, last = checked && picks.length === 1, label = GIF_PROVIDER_NAMES[id];
@@ -8745,7 +9246,7 @@
         useSettings("fixEmbeds");
         const ui = reviewUI();
         if (!React || !RN) return null;
-        const on = enabled("fixEmbeds"), Group = ui.TableRowGroup || RN.View, Icon = venusIcon(15065, "EmbedIcon");
+        const on = enabled("fixEmbeds"), Group = ui.TableRowGroup || RN.View, Icon = venusIcon(M.EmbedIcon, "EmbedIcon");
         const none = !fixRows().some(row => fixService(fixEmbeds.sites[row[0]]));
         const changed = settings.fixEmbedsSites !== "" || settings.fixEmbedsOptions !== "";
         const groups = [
@@ -8785,14 +9286,14 @@
         if (!React || !RN) return null;
         const on=enabled("pastelize"), Group=ui.TableRowGroup || RN.View, Switch=ui.TableSwitchRow;
         const groups=[
-            on ? null : offCard("status",venusIcon(17306,"PaintPaletteIcon"), "pastelize"),
+            on ? null : offCard("status",venusIcon(M.PaintPaletteIcon,"PaintPaletteIcon"), "pastelize"),
             el(PastelPreview,{key:"preview",on}),
             el(Group,{key:"colors",title:tr("Colors")},
-                switchRow(Switch,"pastelAll","Replace role colors","Every name uses its pastel color, even with a role color.",rowIcon(10582,"CrownIcon")),
-                switchRow(Switch,"pastelContent","Color message text","What people write is colored too, in a lighter shade of their name.",rowIcon(6750,"TextIcon"))),
+                switchRow(Switch,"pastelAll","Replace role colors","Every name uses its pastel color, even with a role color.",rowIcon(M.CrownIcon,"CrownIcon")),
+                switchRow(Switch,"pastelContent","Color message text","What people write is colored too, in a lighter shade of their name.",rowIcon(M.TextIcon,"TextIcon"))),
             el(Group,{key:"where",title:tr("Where colors show")},
-                switchRow(Switch,"pastelDms","Only in DMs and groups","Names in servers keep Discord's own colors.",rowIcon(6741,"ChatIcon")),
-                switchRow(Switch,"pastelMembers","In the member list","Names in the member list get the same color as in chat.",rowIcon(6759,"GroupIcon"))),
+                switchRow(Switch,"pastelDms","Only in DMs and groups","Names in servers keep Discord's own colors.",rowIcon(M.ChatIcon,"ChatIcon")),
+                switchRow(Switch,"pastelMembers","In the member list","Names in the member list get the same color as in chat.",rowIcon(M.GroupIcon,"GroupIcon"))),
             footnote("note","Each person always gets the same color, on every device.")];
         return settingsBody(ui,groups);
     }
@@ -8834,7 +9335,7 @@
                 previewMessage(s, "a2", tr("You"), "#5865f2", tr("Today at 4:02 PM"), el(Text, {style:s.text}, tr("Yes, see you there!")))),
             previewInput(k, s, {placeholder:tr("Message {channel}", {channel:"@Alex"})})];
         const dmHeader = () => el(RN.View, {key:"hd"}, previewHeader(k, {title:"Alex", leading:avatar("A", "#3ba55c", clients, 32, k.header.backgroundColor),
-            badges:icons("piDmHeader", clients), icons:[[9041, "PhoneCallIcon"], [10869, "VideoIcon"], [7367, "MagnifyingGlassIcon"]]}), ripple);
+            badges:icons("piDmHeader", clients), icons:[[M.PhoneCallIcon, "PhoneCallIcon"], [M.VideoIcon, "VideoIcon"], [M.MagnifyingGlassIcon, "MagnifyingGlassIcon"]]}), ripple);
         // The member list: Discord's "Online — 3" header and a row per person, status under the name.
         const memberRow = (name, color, c, alex) => el(RN.View, {key:name, style:[{flexDirection:"row", alignItems:"center", gap:12, paddingHorizontal:16, paddingVertical:6},
             alex ? {marginHorizontal:8, paddingHorizontal:8, borderRadius:8} : null]},
@@ -8853,11 +9354,11 @@
                 el(Text, {style:[s.muted, {fontSize:14, fontWeight:"600"}]}, "alex"),
                 el(RN.View, {style:{flexDirection:"row", gap:8, marginTop:4}},
                     el(RN.View, {style:[k.brand, {flex:1, borderRadius:20, paddingVertical:10, alignItems:"center", flexDirection:"row", justifyContent:"center", gap:8}]},
-                        el(venusIcon(6741, "ChatIcon"), {size:"sm", color:k.brandText.color}), el(Text, {style:[k.brandText, {fontWeight:"600"}]}, tr("Message"))),
+                        el(venusIcon(M.ChatIcon, "ChatIcon"), {size:"sm", color:k.brandText.color}), el(Text, {style:[k.brandText, {fontWeight:"600"}]}, tr("Message"))),
                     el(RN.View, {style:[k.secondary, {width:40, height:40, borderRadius:20, alignItems:"center", justifyContent:"center"}]},
-                        el(venusIcon(9041, "PhoneCallIcon"), {size:"sm", color:k.secondaryText.color})),
+                        el(venusIcon(M.PhoneCallIcon, "PhoneCallIcon"), {size:"sm", color:k.secondaryText.color})),
                     el(RN.View, {style:[k.secondary, {width:40, height:40, borderRadius:20, alignItems:"center", justifyContent:"center"}]},
-                        el(venusIcon(10869, "VideoIcon"), {size:"sm", color:k.secondaryText.color})))))];
+                        el(venusIcon(M.VideoIcon, "VideoIcon"), {size:"sm", color:k.secondaryText.color})))))];
         const body = screen === "piDmHeader" ? dm() : screen === "piUserList" ? list() : profile();
         const header = screen === "piDmHeader" ? dmHeader() : screen === "piUserList" ? previewHeader(k, {title:"general"}) : null;
         const off = on && !settings[screen] ? el(RN.View, {key:"off", style:{marginHorizontal:12, marginBottom:8, padding:10, borderRadius:8, backgroundColor:"#4e505833"}},
@@ -8870,10 +9371,10 @@
             el(Press, {onPress:() => { animateLayout(); update(st => ({demo:st.demo + 1, pulse:{who:"alex", id:"t" + (st.demo + 1)}})); },
                 accessibilityRole:"button", accessibilityLabel:tr("Change Alex's devices"), accessibilityHint:tr("Tap to change Alex's devices"),
                 style:{flexDirection:"row", alignItems:"center", gap:10, paddingLeft:4}},
-                el(venusIcon(16891, "LaptopPhoneIcon"), {size:"sm", color:s.muted.color}),
+                el(venusIcon(M.LaptopPhoneIcon, "LaptopPhoneIcon"), {size:"sm", color:s.muted.color}),
                 el(Text, {style:[s.muted, {flex:1, fontSize:13}], numberOfLines:2}, tr("Alex is on: {devices}", {devices:now})),
                 el(RN.View, {style:[k.secondary, {width:36, height:36, borderRadius:18, alignItems:"center", justifyContent:"center"}]},
-                    el(venusIcon(10912, "RetryIcon"), {size:"sm", color:k.secondaryText.color})))) : null;
+                    el(venusIcon(M.RetryIcon, "RetryIcon"), {size:"sm", color:k.secondaryText.color})))) : null;
         return el(RN.View, {key:"preview"},
             previewScreen(s, "preview", "Device indicators preview", [el(RN.View, {key:"screen:" + screen, style:{minHeight:236, justifyContent:screen === "piDmHeader" ? "flex-end" : "flex-start"}}, popIn("screen:" + screen,
                 el(RN.View, null, body))), off],
@@ -8886,15 +9387,15 @@
         const on=enabled("platformIndicators"), Group=ui.TableRowGroup || RN.View, Switch=ui.TableSwitchRow;
         const hasPlace=!!(settings.piDmHeader || settings.piUserList || settings.piProfile);
         const groups=[
-            !on ? offCard("status",venusIcon(16891,"LaptopPhoneIcon"), "platformIndicators") : !hasPlace ? statusCard("status","Turn on at least one place below.",
-                {title:tr("Device indicators"),IconComponent:venusIcon(16891,"LaptopPhoneIcon")}) : null,
+            !on ? offCard("status",venusIcon(M.LaptopPhoneIcon,"LaptopPhoneIcon"), "platformIndicators") : !hasPlace ? statusCard("status","Turn on at least one place below.",
+                {title:tr("Device indicators"),IconComponent:venusIcon(M.LaptopPhoneIcon,"LaptopPhoneIcon")}) : null,
             el(PlatformPreview,{key:"preview",on}),
             el(Group,{key:"where",title:tr("Show icons")},
-                switchRow(Switch,"piDmHeader","In DMs","Next to the name at the top of a DM.",rowIcon(7396,"EnvelopeIcon")),
-                switchRow(Switch,"piUserList","In lists","Member list, friends, DM list and voice channels.",rowIcon(6759,"GroupIcon")),
-                switchRow(Switch,"piProfile","On profiles","Next to the name on a profile.",rowIcon(12314,"UserIcon"))),
+                switchRow(Switch,"piDmHeader","In DMs","Next to the name at the top of a DM.",rowIcon(M.EnvelopeIcon,"EnvelopeIcon")),
+                switchRow(Switch,"piUserList","In lists","Member list, friends, DM list and voice channels.",rowIcon(M.GroupIcon,"GroupIcon")),
+                switchRow(Switch,"piProfile","On profiles","Next to the name on a profile.",rowIcon(M.UserIcon,"UserIcon"))),
             el(Group,{key:"avatars",title:tr("Avatars")},
-                switchRow(Switch,"piHideMobile","Hide the phone badge","Avatars show a plain status dot, since the icons already show mobile.",rowIcon(7286,"MobilePhoneIcon"))),
+                switchRow(Switch,"piHideMobile","Hide the phone badge","Avatars show a plain status dot, since the icons already show mobile.",rowIcon(M.MobilePhoneIcon,"MobilePhoneIcon"))),
             footnote("note","Icons are colored by status on each device: desktop, mobile, web, console or VR.")];
         return settingsBody(ui,groups);
     }
@@ -8964,7 +9465,7 @@
         return false;
     }
     function highlightRoleMentioned(source) {
-        const me = currentUser(), check = inspectedExport(6499, "isRawMessageMentioned");
+        const me = currentUser(), check = inspectedExport(M.isMessageMentioned, "isRawMessageMentioned");
         if (!me || !me.id || typeof check !== "function") return false;
         // isRawMessageMentioned reads channel_id/mention_roles; a MessageRecord has the camelCase names instead. Only roles
         // are asked about here: everyone and user mentions are already checked above.
@@ -8991,7 +9492,7 @@
     function messageHighlightRedraw() {
         let d = dispatcher;
         if (!d) {
-            const mod = inspectedExport(572, "default");
+            const mod = inspectedExport(M.Dispatcher, "default");
             if (mod && typeof mod.dispatch === "function") d = mod.dispatch.bind(mod);
         }
         if (typeof d !== "function" || !highlightRecent.size) return;
@@ -9091,7 +9592,7 @@
     }
     // Switched on or off: the open chat is drawn again, so its links turn into emojis and stickers, or back.
     function nitroLinksRedraw() {
-        const selected = inspectedExport(5091, "default"), store = msgStore || (msgStore = inspectedExport(6116, "default"));
+        const selected = inspectedExport(M.SelectedChannelStore, "default"), store = msgStore || (msgStore = inspectedExport(M.MessageStore, "default"));
         const channelId = selected && typeof selected.getChannelId === "function" ? selected.getChannelId() : null;
         if (!channelId || !store || typeof store.getMessages !== "function" || typeof dispatcher !== "function") return;
         let arr = null;
@@ -9255,9 +9756,9 @@
         const [,update] = React.useState(0);
         // SessionsStore is the upstream source for the current user's own clients.
         if (enabled("platformIndicators")) {
-            if (!sessionsStore) sessionsStore = inspectedExport(5393,"default");
-            if (!presenceStore) presenceStore = inspectedExport(5571,"default");
-            if (!userStore) userStore = inspectedExport(1389,"default");
+            if (!sessionsStore) sessionsStore = inspectedExport(M.SessionsStore,"default");
+            if (!presenceStore) presenceStore = inspectedExport(M.PresenceStore,"default");
+            if (!userStore) userStore = inspectedExport(M.UserStore,"default");
         }
         const userId = props.userId;
         React.useEffect(() => platformSubscribe(userId, () => update(n => n+1)),[presenceStore,sessionsStore,userId]);
@@ -9515,13 +10016,13 @@
             return value;
         };
         let tokens=null;
-        try { const t=typeof global.__r==="function" && global.__r(575); tokens=t && (t.default || t); } catch (_) {}
-        const parts={TableRow:x(6802,"TableRow"),TableRowGroup:nativeRowGroup || x(6893,"TableRowGroup"),TableSwitchRow:nativeSwitchRow || x(7656,"TableSwitchRow"),
-            Stack:x(5709,"Stack"),Card:x(6804,"Card"),FormRow:x(8185,"FormRow"),FormLabel:x(8185,"FormLabel"),FormSubLabel:x(8185,"FormSubLabel"),
-            TextInput:x(6915,"TextInput"),Send:x(5917,"SendMessageIcon"),ActionSheet:x(7653,"ActionSheet"),Header:x(7597,"BottomSheetTitleHeader"),
-            Close:x(7654,"ActionSheetCloseButton"),sheets:x(5619,"default"),showSheet:x(5619,"showActionSheet"),simpleSheet:x(7650,"showSimpleActionSheet"),clipboard:x(7648,"Clipboard"),
-            alerts:x(5618,"default"),toasts:x(5901,"default"),pushModal:x(5364,"pushModal"),popModal:x(5364,"popModal"),OAuth:oauthModal || x(7836,"default"),
-            createStyles:x(5188,"createStyles"),theme:x(5205,"useThemeContext"),colors:tokens && tokens.colors};
+        try { const t=typeof global.__r==="function" && global.__r(M.ThemeTokens); tokens=t && (t.default || t); } catch (_) {}
+        const parts={TableRow:x(M.TableRow,"TableRow"),TableRowGroup:nativeRowGroup || x(M.TableRowGroup,"TableRowGroup"),TableSwitchRow:nativeSwitchRow || x(M.TableSwitchRow,"TableSwitchRow"),
+            Stack:x(M.Stack,"Stack"),Card:x(M.Card,"Card"),FormRow:x(M.Form,"FormRow"),FormLabel:x(M.Form,"FormLabel"),FormSubLabel:x(M.Form,"FormSubLabel"),
+            TextInput:x(M.TextInput,"TextInput"),Send:x(M.SendMessageIcon,"SendMessageIcon"),ActionSheet:x(M.ActionSheet,"ActionSheet"),Header:x(M.BottomSheetTitleHeader,"BottomSheetTitleHeader"),
+            Close:x(M.ActionSheetCloseButton,"ActionSheetCloseButton"),sheets:x(M.ActionSheetActionCreators,"default"),showSheet:x(M.ActionSheetActionCreators,"showActionSheet"),simpleSheet:x(M.SimpleActionSheet,"showSimpleActionSheet"),clipboard:x(M.Clipboard,"Clipboard"),
+            alerts:x(M.AlertActionCreators,"default"),toasts:x(M.ToastActionCreators,"default"),pushModal:x(M.ModalAPI,"pushModal"),popModal:x(M.ModalAPI,"popModal"),OAuth:oauthModal || x(M.OAuth2AuthorizeModal,"default"),
+            createStyles:x(M.createStyles,"createStyles"),theme:x(M.ThemeContext,"useThemeContext"),colors:tokens && tokens.colors};
         if (Object.keys(parts).every(key => parts[key] != null)) reviewParts=parts;
         return parts;
     }
@@ -9566,19 +10067,19 @@
         const Group=ui.TableRowGroup || RN.View, Switch=ui.TableSwitchRow;
         const me=currentUser(), myName=me && (me.globalName || me.global_name || me.username);
         const groups=[
-            !on ? offCard("status",venusIcon(11887,"ThumbsUpIcon"), "reviewDB") :
+            !on ? offCard("status",venusIcon(M.ThumbsUpIcon,"ThumbsUpIcon"), "reviewDB") :
                 // Signed out, the Sign in row below says it all; signed in, the card shows who you are.
                 authenticated ? statusCard("status","You can read, write, delete and report reviews.",
                     {title:myName ? tr("Signed in as {name}",{name:myName}) : tr("Signed in"),
-                        IconComponent:venusIcon(11887,"ThumbsUpIcon"),leading:me ? avatarBubble(me,40) : null}) : null,
+                        IconComponent:venusIcon(M.ThumbsUpIcon,"ThumbsUpIcon"),leading:me ? avatarBubble(me,40) : null}) : null,
             // One row: the action you can take now.
             el(Group,{key:"auth",title:tr("Account")},
-                authenticated ? el(ui.TableRow,{key:"logout",label:tr("Sign out of ReviewDB"),icon:rowIcon(13760,"DoorExitIcon"),variant:"danger",onPress:clearReviewAuth,
+                authenticated ? el(ui.TableRow,{key:"logout",label:tr("Sign out of ReviewDB"),icon:rowIcon(M.DoorExitIcon,"DoorExitIcon"),variant:"danger",onPress:clearReviewAuth,
                     subLabel:tr("ReviewDB stays in Discord's Authorized Apps until you remove it there.")}) :
-                el(ui.TableRow,{key:"login",label:tr(pending ? "Signing in…" : "Sign in to ReviewDB"),icon:rowIcon(7284,"KeyIcon"),
+                el(ui.TableRow,{key:"login",label:tr(pending ? "Signing in…" : "Sign in to ReviewDB"),icon:rowIcon(M.KeyIcon,"KeyIcon"),
                     arrow:true,disabled:!on || pending,onPress:authenticateReviews,subLabel:reviewAuthError || tr("Needed to post, delete or report reviews. Never uses your Discord token.")})),
             el(Group,{key:"settings",title:tr("Display")},
-                switchRow(Switch,"reviewWarning","Show the be-respectful note","ReviewDB's reminder to be kind, shown above reviews.",rowIcon(10799,"ShieldIcon"))),
+                switchRow(Switch,"reviewWarning","Show the be-respectful note","ReviewDB's reminder to be kind, shown above reviews.",rowIcon(M.ShieldIcon,"ShieldIcon"))),
             footnote("note","Reviews come from manti.vendicated.dev. Opening reviews sends that profile's or server's ID to ReviewDB.")];
         return settingsBody(ui,groups);
     }
@@ -9603,7 +10104,7 @@
                 previewMessage(s,"msg","Sam","#eb459e",tr("Today at 4:03 PM"),el(RN.View,null,
                     el(RN.Text,{style:s.text},tr("Oops, wrong chat. Deleting this.")),
                     el(RN.View,{style:{flexDirection:"row",alignItems:"center",gap:4,marginTop:4}},
-                        el(venusIcon(6931,"EyeIcon"),{size:"xxs",color:s.muted.color}),
+                        el(venusIcon(M.EyeIcon,"EyeIcon"),{size:"xxs",color:s.muted.color}),
                         el(RN.Text,{style:[s.muted,{flexShrink:1}]},tr("This message was deleted")+" \u2022 ",el(RN.Text,{style:s.link},tr("Dismiss message")))))))],
             {header:previewHeader(k,{title:"general"}),footer:previewInput(k,s,{placeholder:tr("Message {channel}",{channel:"#general"})})}));
     }
@@ -9623,21 +10124,21 @@
         const kept=deleted.size, changed=edits.size, hasKept=kept>0 || changed>0;
         const summary=hasKept ? tr(settings.noDeleteSave ? "{deleted} and {edited} kept, saved on this phone." : "{deleted} and {edited} kept until Discord restarts.",
             {deleted:count(kept,"deleted message"),edited:count(changed,"edited message")}) : "";
-        const choices=[["noDeleteLogDeleted",tr("Deleted messages"),tr("What they said, who sent them and where."),rowIcon(5926,"TrashIcon"),tr("Deletions")],
-            ["noDeleteLogEdits",tr("Edits"),tr("The text before and after each edit."),rowIcon(9990,"PencilIcon"),tr("Edits")],
-            ["noDeleteLogOwn",tr("Your own messages"),tr("Also log what you delete or edit yourself."),rowIcon(10612,"UserCircleIcon"),tr("Your own")],
-            ["noDeleteLogBots",tr("Bots"),tr("Also log messages from bots and apps."),rowIcon(19613,"PuzzlePieceIcon"),tr("Bots")]];
+        const choices=[["noDeleteLogDeleted",tr("Deleted messages"),tr("What they said, who sent them and where."),rowIcon(M.TrashIcon,"TrashIcon"),tr("Deletions")],
+            ["noDeleteLogEdits",tr("Edits"),tr("The text before and after each edit."),rowIcon(M.PencilIcon,"PencilIcon"),tr("Edits")],
+            ["noDeleteLogOwn",tr("Your own messages"),tr("Also log what you delete or edit yourself."),rowIcon(M.UserCircleIcon,"UserCircleIcon"),tr("Your own")],
+            ["noDeleteLogBots",tr("Bots"),tr("Also log messages from bots and apps."),rowIcon(M.PuzzlePieceIcon,"PuzzlePieceIcon"),tr("Bots")]];
         const groups=[
-            !settings.noDelete ? offCard("status",venusIcon(5926,"TrashIcon"), "noDelete") : hasKept ? statusCard("status",summary,{title:pl(kept+changed,"{n} message kept","{n} messages kept"),
-                IconComponent:venusIcon(5926,"TrashIcon")}) : null,
+            !settings.noDelete ? offCard("status",venusIcon(M.TrashIcon,"TrashIcon"), "noDelete") : hasKept ? statusCard("status",summary,{title:pl(kept+changed,"{n} message kept","{n} messages kept"),
+                IconComponent:venusIcon(M.TrashIcon,"TrashIcon")}) : null,
             el(NoDeletePreview,{key:"preview",edits:!!settings.noDeleteEdits,on:!!settings.noDelete}),
             el(Group,{key:"log",title:tr("Log")},
-                logOpenRow(ui,nav,"open",tr("Message log"),logs.messages,rowIcon(5928,"ClockIcon"),on),
+                logOpenRow(ui,nav,"open",tr("Message log"),logs.messages,rowIcon(M.ClockIcon,"ClockIcon"),on),
                 logChoicesRow(ui,"choices","noDelete",choices,on)),
             el(RulesList,{key:"places",feature:"noDelete",on}),
             el(Group,{key:"options",title:tr("In chat")},
-                toggle("noDeleteEdits","Show edit history","What a message said before it was edited, faded and crossed out above it. Up to 10 versions each.",rowIcon(9990,"PencilIcon")),
-                toggle("noDeleteSave","Keep after restarting","Deleted and edited messages survive closing Discord. Saved only on this phone, for this account.",rowIcon(5921,"DownloadIcon"))),
+                toggle("noDeleteEdits","Show edit history","What a message said before it was edited, faded and crossed out above it. Up to 10 versions each.",rowIcon(M.PencilIcon,"PencilIcon")),
+                toggle("noDeleteSave","Keep after restarting","Deleted and edited messages survive closing Discord. Saved only on this phone, for this account.",rowIcon(M.DownloadIcon,"DownloadIcon"))),
             el(RN.View,{key:"look",style:{gap:8}},
                 groupTitle("title","Look"),
                 el(RN.View,{style:card},
@@ -9662,12 +10163,12 @@
     }
     // Discord's settings stack, for opening a page from a row inside a page. Looked up once, so every render calls the same hooks.
     function useVenusNav() {
-        if (stackNavigation === undefined) stackNavigation = inspectedExport(1505, "useStackNavigation") || null;
+        if (stackNavigation === undefined) stackNavigation = inspectedExport(M.useStackNavigation, "useStackNavigation") || null;
         return stackNavigation ? stackNavigation() : null;
     }
     function openVenusScreen(navigation, screen) {
         if (!navigation || !screen) return;
-        try { global.__r(16612).onRouteSettingOnPress({navigation, screen}); }
+        try { global.__r(M.SettingScreens).onRouteSettingOnPress({navigation, screen}); }
         catch (_) { try { navigation.navigate(screen.route); } catch (__) {} }
     }
     // "Message log · 1,204 entries": the row that opens a log.
@@ -9681,12 +10182,12 @@
     function logChoicesRow(ui, key, feature, choices, on) {
         const picked = choices.filter(choice => settings[choice[0]]).map(choice => choice[4]);
         return ui.TableRow ? el(ui.TableRow, {key, label:tr("What to log"), subLabel:picked.length ? picked.join(", ") : tr("Nothing"),
-            icon:rowIcon(16948, "FiltersHorizontalIcon"), arrow:true, disabled:!on, onPress:() => openLogChoices(feature, choices)}) : null;
+            icon:rowIcon(M.FiltersHorizontalIcon, "FiltersHorizontalIcon"), arrow:true, disabled:!on, onPress:() => openLogChoices(feature, choices)}) : null;
     }
     const LOG_CHOICES_SHEET = "VenusLogChoices";
     function LogChoicesSheet(props) {
         useSettings(props.feature);
-        const ui = reviewUI(), Check = inspectedExport(6801, "TableCheckboxRow"), Group = ui.TableRowGroup || RN.View;
+        const ui = reviewUI(), Check = inspectedExport(M.TableCheckboxRow, "TableCheckboxRow"), Group = ui.TableRowGroup || RN.View;
         const flip = key => { haptic("SELECTION"); setSetting(key, !settings[key]); };
         return el(ui.ActionSheet, {header:ui.Header ? el(ui.Header, {title:tr("What to log"),
                 trailing:ui.Close ? el(ui.Close, {onPress:() => hideReviewSheet(ui, LOG_CHOICES_SHEET)}) : undefined}) : undefined},
@@ -9712,7 +10213,7 @@
             quote:Object.assign({}, LOG_DARK.quote, {borderColor:c.BORDER_STRONG}), pressed:{backgroundColor:c.BACKGROUND_MOD_SUBTLE}}), LOG_DARK);
     }
     function logLine(value, variant, color, lines, style) {
-        const Text = inspectedExport(5710, "Text");
+        const Text = inspectedExport(M.DesignText, "Text");
         return Text ? el(Text, {variant, color, lineClamp:lines, style}, value) :
             el(RN.Text, {numberOfLines:lines, style:[{color:color === "text-muted" ? "#949ba4" : "#dbdee1", fontSize:/text-xs/.test(variant) ? 12 : /text-sm/.test(variant) ? 14 : 16}, style]}, value);
     }
@@ -9785,12 +10286,12 @@
     }
     function logEntryMenu(log, entry) {
         const ui = reviewUI(), text = entry.x || entry.b || "", options = [];
-        if (text) options.push({label:tr("Copy Text"), IconComponent:venusIcon(5919, "CopyIcon"), onPress:() => {
+        if (text) options.push({label:tr("Copy Text"), IconComponent:venusIcon(M.CopyIcon, "CopyIcon"), onPress:() => {
             try { (ui.clipboard || RN.Clipboard).setString(text); } catch (_) {}
-            reviewToast(ui, "Message copied", venusIcon(5919, "CopyIcon"));
+            reviewToast(ui, "Message copied", venusIcon(M.CopyIcon, "CopyIcon"));
         }});
-        if (entry.c && entry.k !== "s") options.push({label:entry.m ? tr("Go to message") : tr("Go to chat"), IconComponent:venusIcon(10640, "ArrowSmallRightIcon"), onPress:() => logGo(entry)});
-        options.push({label:tr("Remove from log"), IconComponent:venusIcon(5926, "TrashIcon"), isDestructive:true, onPress:() => logRemove(log, entry)});
+        if (entry.c && entry.k !== "s") options.push({label:entry.m ? tr("Go to message") : tr("Go to chat"), IconComponent:venusIcon(M.ArrowSmallRightIcon, "ArrowSmallRightIcon"), onPress:() => logGo(entry)});
+        options.push({label:tr("Remove from log"), IconComponent:venusIcon(M.TrashIcon, "TrashIcon"), isDestructive:true, onPress:() => logRemove(log, entry)});
         const title = entry.u.n;
         if (typeof ui.simpleSheet === "function") try { ui.simpleSheet({key:"VenusLogEntry", header:{title, onClose:() => hideReviewSheet(ui, "VenusLogEntry")}, options}); return; } catch (_) {}
         if (RN.Alert) RN.Alert.alert(title, undefined, options.map(o => ({text:o.label, style:o.isDestructive ? "destructive" : "default", onPress:o.onPress})).concat([{text:tr("Cancel"), style:"cancel"}]));
@@ -9798,11 +10299,11 @@
     // Settings sits on top of the chat (the root "settings" screen openSettings opens), so it's closed first.
     function logGo(entry) {
         try {
-            const ref = inspectedExport(5365, "getRootNavigationRef"), nav = ref && ref();
+            const ref = inspectedExport(M.RootNavigationRef, "getRootNavigationRef"), nav = ref && ref();
             const state = nav && typeof nav.getRootState === "function" ? nav.getRootState() : null, top = state && state.routes && state.routes[state.index];
             if (top && top.name === "settings" && typeof nav.goBack === "function") nav.goBack();
         } catch (_) {}
-        const go = inspectedExport(1099, "transitionTo");
+        const go = inspectedExport(M.NavigationUtils, "transitionTo");
         if (typeof go === "function") later(() => { try { go("/channels/" + (entry.g || "@me") + "/" + entry.c + (entry.m ? "/" + entry.m : "")); } catch (_) {} }, 250);
     }
     function VenusLogPage(props) {
@@ -9812,7 +10313,7 @@
         React.useEffect(() => { logReady(log); }, []);
         const s = useLogStyles(), ui = reviewUI();
         if (!RN) return null;
-        const Group = ui.TableRowGroup || RN.View, SearchField = inspectedExport(7366, "SearchBar"), Button = inspectedExport(5724, "Button");
+        const Group = ui.TableRowGroup || RN.View, SearchField = inspectedExport(M.SearchBar, "SearchBar"), Button = inspectedExport(M.Button, "Button");
         const choice = props.filters.find(f => f[0] === filter) || props.filters[0], kinds = choice[2];
         const text = typeof query === "string" ? query.trim().toLowerCase() : "", entries = log.entries;
         // Newest first, only as many as are shown: a log of 100,000 entries costs the same to draw as one of 50.
@@ -9844,16 +10345,16 @@
                 Button ? el(Button, {text:tr("Show older"), variant:"secondary", size:"md", onPress:() => setLimit(limit + LOG_PAGE * 2)}) : null) : null,
             entries.length ? el(Group, {key:"manage", title:tr("Manage")},
                 actionRow(ui, "clear", "Clear log", props.clearHint,
-                    () => confirmAction("Clear the log?", "Every entry is removed from this phone. This can't be undone.", "Clear", () => { logClear(log); reviewToast(ui, "Log cleared", venusIcon(5926, "TrashIcon")); }), false, true)) : null,
+                    () => confirmAction("Clear the log?", "Every entry is removed from this phone. This can't be undone.", "Clear", () => { logClear(log); reviewToast(ui, "Log cleared", venusIcon(M.TrashIcon, "TrashIcon")); }), false, true)) : null,
             footnote("note", "Saved only on this phone, for this account. Nothing is uploaded. Tap an entry to copy it, open it or remove it.")];
         return settingsBody(ui, groups, {keyboardShouldPersistTaps:"handled"});
     }
     function MessageLogPage() {
-        return el(VenusLogPage, {log:logs.messages, icon:venusIcon(5928, "ClockIcon"), clearHint:tr("Removes every entry from this phone. Kept messages stay in chat."), empty:tr("Deleted and edited messages show up here as they happen."),
+        return el(VenusLogPage, {log:logs.messages, icon:venusIcon(M.ClockIcon, "ClockIcon"), clearHint:tr("Removes every entry from this phone. Kept messages stay in chat."), empty:tr("Deleted and edited messages show up here as they happen."),
             filters:[["all", tr("All"), null], ["d", tr("Deleted"), ["d"]], ["e", tr("Edited"), ["e"]]]});
     }
     function ActivityLogPage() {
-        return el(VenusLogPage, {log:logs.activity, icon:venusIcon(5928, "ClockIcon"), clearHint:tr("Removes every entry from this phone."), empty:tr("What the people you watch do shows up here as it happens."),
+        return el(VenusLogPage, {log:logs.activity, icon:venusIcon(M.ClockIcon, "ClockIcon"), clearHint:tr("Removes every entry from this phone."), empty:tr("What the people you watch do shows up here as it happens."),
             filters:[["all", tr("All"), null], ["s", tr("Status"), ["s"]], ["m", tr("Messages"), ["m"]], ["t", tr("Typing"), ["t"]]]});
     }
     // Clear kept messages: every kept deletion leaves chat and the saved file, and so does edit history.
@@ -9862,7 +10363,7 @@
         const events=Array.from(deleted.values());
         deleted.clear(); deletedByChannel.clear(); edits.clear(); invalidateDeleted();
         dispatchRemovals(events); persistDeleted(); notify("noDelete");
-        reviewToast(reviewUI(),"Kept messages cleared",venusIcon(5926,"TrashIcon"));
+        reviewToast(reviewUI(),"Kept messages cleared",venusIcon(M.TrashIcon,"TrashIcon"));
     }
     function authenticateReviews() {
         if (!enabled("reviewDB") || reviewAuthState==="exchanging") return;
@@ -9878,7 +10379,7 @@
         function fail(error) {
             if (!live()) return;
             reviewAuthState="idle";reviewAuthError=String(error && error.message || error);notify("reviewDB");
-            reviewToast(ui,tr("Couldn't sign in: {problem}",{problem:reviewAuthError}),venusIcon(6925,"CircleXIcon"));
+            reviewToast(ui,tr("Couldn't sign in: {problem}",{problem:reviewAuthError}),venusIcon(M.CircleXIcon,"CircleXIcon"));
         }
         ui.pushModal({key,modal:{key,modal:ui.OAuth,animation:"slide-up",shouldPersistUnderModals:false,closable:true,props:{
             clientId:"915703782174752809",redirectUri:REVIEW_API+"/auth",scopes:["identify"],responseType:"code",permissions:BigInt(0),cancelCompletesFlow:false,
@@ -9897,7 +10398,7 @@
                     if (!live()) return;
                     if (auth.success!==true || typeof auth.token!=="string" || !auth.token.trim() || auth.token.length>8192) throw new Error(auth.message || "ReviewDB did not return a token");
                     reviewToken=auth.token;reviewAccount=accountId;reviewAuthState="idle";reviewAuthError="";reviewCache.clear();
-                    save();notify("reviewDB");reviewToast(ui,"Signed in to ReviewDB",venusIcon(7628,"CircleCheckIcon"));
+                    save();notify("reviewDB");reviewToast(ui,"Signed in to ReviewDB",venusIcon(M.CircleCheckIcon,"CircleCheckIcon"));
                 }).catch(fail);
             }}}});
     }
@@ -9944,12 +10445,12 @@
             RN.Alert.alert(title,content,[{text:tr("No"),style:"cancel"},{text:tr("Yes"),style:"destructive",onPress:onConfirm}]);
         }
         function mutate(path, method, body, done) {
-            reviewRequest(path,method,body).then(result => {reviewCache.delete(owner);refetch();reviewToast(ui,result && result.message || done,venusIcon(7628,"CircleCheckIcon"));},
-                error => reviewToast(ui,String(error && error.message || error),venusIcon(6925,"CircleXIcon")));
+            reviewRequest(path,method,body).then(result => {reviewCache.delete(owner);refetch();reviewToast(ui,result && result.message || done,venusIcon(M.CircleCheckIcon,"CircleCheckIcon"));},
+                error => reviewToast(ui,String(error && error.message || error),venusIcon(M.CircleXIcon,"CircleXIcon")));
         }
         const options=[{label:tr("Copy Text"),onPress:() => {
             try { (ui.clipboard || RN.Clipboard).setString(review.comment); } catch (_) {}
-            reviewToast(ui,"Review copied",venusIcon(5919,"CopyIcon"));
+            reviewToast(ui,"Review copied",venusIcon(M.CopyIcon,"CopyIcon"));
         }}];
         if (reviewAuth() && !system) {
             if (sender.discordID===me || owner===me || reviewAdmins.has(me)) options.push({label:tr("Delete review"),isDestructive:true,
@@ -9977,7 +10478,7 @@
         // ReviewDB's be-respectful note is a quiet line above the reviews, not a review of its own.
         if (review.type===3) return el(RN.Pressable,{onLongPress:() => reviewActions(review,props.owner,ui,props.refetch),
             style:{flexDirection:"row",alignItems:"center",gap:8,paddingHorizontal:8,paddingVertical:4}},
-            el(venusIcon(10799,"ShieldIcon"),{size:"xs",color:styles.muted.color}),
+            el(venusIcon(M.ShieldIcon,"ShieldIcon"),{size:"xs",color:styles.muted.color}),
             el(RN.Text,{style:[styles.muted,{flex:1,fontSize:13}]},review.comment));
         // Every review is a row of one card, with the reviewer's picture (or first letter) like Discord's own lists.
         return el(ui.FormRow,{label,
@@ -10001,7 +10502,7 @@
         const authenticated=!!reviewAuth(), canSend=authenticated && !busy && text.trim().length>0;
         // Signed out, a button that signs in right here, instead of a box that can't be typed in and points to settings.
         if (!authenticated) {
-            const Button=inspectedExport(5724,"Button"), pending=reviewAuthState==="exchanging", label=tr(pending ? "Signing in…" : "Sign in to write a review");
+            const Button=inspectedExport(M.Button,"Button"), pending=reviewAuthState==="exchanging", label=tr(pending ? "Signing in…" : "Sign in to write a review");
             return el(RN.View,{style:{paddingHorizontal:8,paddingVertical:4}},Button ?
                 el(Button,{text:label,size:"md",variant:"secondary",disabled:pending,onPress:authenticateReviews}) :
                 el(RN.Pressable,{accessibilityRole:"button",accessibilityLabel:label,disabled:pending,onPress:authenticateReviews,
@@ -10013,8 +10514,8 @@
             if (!canSend || !text.trim()) return;
             setBusy(true);
             reviewRequest("/users/"+props.userId+"/reviews","PUT",{comment:text.trim()}).then(result => {
-                setText("");props.refetch();reviewToast(ui,result && result.message || "Review posted",venusIcon(7628,"CircleCheckIcon"));
-            },error => reviewToast(ui,String(error && error.message || error),venusIcon(6925,"CircleXIcon"))).then(() => setBusy(false));
+                setText("");props.refetch();reviewToast(ui,result && result.message || "Review posted",venusIcon(M.CircleCheckIcon,"CircleCheckIcon"));
+            },error => reviewToast(ui,String(error && error.message || error),venusIcon(M.CircleXIcon,"CircleXIcon"))).then(() => setBusy(false));
         }
         const input=ui.TextInput ?
             el(ui.TextInput,{style:[{flex:1,fontSize:16},styles.text],isDisabled:!authenticated,placeholder,placeholderTextColor:styles.placeholder.color,
@@ -10062,7 +10563,7 @@
     }
     // Discord's own small secondary button (Button 5282), or a themed pill if it hasn't loaded.
     function reviewRetry(onPress) {
-        const Button=inspectedExport(5724,"Button");
+        const Button=inspectedExport(M.Button,"Button");
         if (Button) return el(RN.View,{style:{alignSelf:"flex-start"}},
             el(Button,{text:tr("Retry"),size:"sm",variant:"secondary",accessibilityLabel:tr("Retry reviews"),onPress}));
         return el(RN.Pressable,{accessibilityRole:"button",accessibilityLabel:tr("Retry reviews"),onPress,
@@ -10077,14 +10578,14 @@
     function openReviewSheet(userId) {
         if (!enabled("reviewDB") || !React || !RN || typeof userId!=="string" || !/^\d{17,20}$/.test(userId)) return;
         const ui=reviewUI();
-        if (!ui.ActionSheet || typeof ui.showSheet!=="function") { reviewToast(ui,"Reviews are unavailable. Reopen the server menu and try again.",venusIcon(6925,"CircleXIcon")); return; }
+        if (!ui.ActionSheet || typeof ui.showSheet!=="function") { reviewToast(ui,"Reviews are unavailable. Reopen the server menu and try again.",venusIcon(M.CircleXIcon,"CircleXIcon")); return; }
         // 4801's NAMED showActionSheet (HBC fn32121) takes an already-created
         // element, then schedules SHOW_ACTION_SHEET through Dispatcher.wait.
         // Reviews are bundled, not lazy imports: avoid openLazy's detached Promise
         // chain entirely. The inspected store (fn31181) accepts "stack".
         const key="VenusReviews:"+userId;
         try { ui.showSheet({key,content:el(ReviewSheet,{userId,sheetKey:key}),stackingBehavior:"stack"}); }
-        catch (error) { reviewToast(ui,tr("Couldn't open reviews: {problem}",{problem:String(error && error.message || error)}),venusIcon(6925,"CircleXIcon")); }
+        catch (error) { reviewToast(ui,tr("Couldn't open reviews: {problem}",{problem:String(error && error.message || error)}),venusIcon(M.CircleXIcon,"CircleXIcon")); }
     }
     // Profiles: reviews go in as the LAST card of the profile card stack
     // (after the note). In 350.8 UserProfileNote (15734) is that last card in the normal, bot,
@@ -10103,7 +10604,7 @@
         React.useEffect(() => {setOpen(false);},[props.guildId]);
         if (!enabled("reviewDB") || !RN || !ui.TableRow) return null;
         return el(RN.View,null,
-            el(ui.TableRowGroup || RN.View,null,el(ui.TableRow,{label:tr("Reviews"),icon:rowIcon(11887,"ThumbsUpIcon"),arrow:!open,
+            el(ui.TableRowGroup || RN.View,null,el(ui.TableRow,{label:tr("Reviews"),icon:rowIcon(M.ThumbsUpIcon,"ThumbsUpIcon"),arrow:!open,
                 accessibilityState:{expanded:open},onPress:() => {if (enabled("reviewDB")) setOpen(value => !value);}})),
             open ? el(ReviewSection,{key:props.guildId,userId:props.guildId,standalone:true}) : null);
     }
@@ -10128,7 +10629,7 @@
     // (getGuildsBarGuildMenuItems 18518) gets a Server info row. It opens a sheet that reads everything from Discord's own
     // stores and redraws live: who's online, channels, roles, emojis, stickers, events, boost level with how far the next
     // one is, which friends are there (with their status), the owner, when you joined and copyable details.
-    const SERVER_INFO_STORES = [5059, 5570, 5100, 5094, 5118, 5130, 5571, 1389];
+    const SERVER_INFO_STORES = [M.GuildStore, M.GuildMemberCountStore, M.GuildMemberStore, M.GuildRoleStore, M.GuildChannelsStore, M.RelationshipStore, M.PresenceStore, M.UserStore];
     const SERVER_BOOST_LEVELS = [0, 2, 7, 14];
     // Discord's verification levels 0-4, as words.
     function serverVerification(level) { return [tr("None"), tr("Low"), tr("Medium"), tr("High"), tr("Highest")][Math.max(0, Math.min(4, level))]; }
@@ -10196,12 +10697,12 @@
     }
     // Everything the sheet shows, read once per render from Discord's stores. A store that isn't there leaves its part out.
     function serverSnapshot(guildId) {
-        const guild = serverCall(serverStore(5059), "getGuild", guildId);
+        const guild = serverCall(serverStore(M.GuildStore), "getGuild", guildId);
         if (!guild) return null;
-        const counts = serverStore(5570), members = serverStore(5100), channels = serverCall(serverStore(5118), "getChannels", guildId) || {};
+        const counts = serverStore(M.GuildMemberCountStore), members = serverStore(M.GuildMemberStore), channels = serverCall(serverStore(M.GuildChannelsStore), "getChannels", guildId) || {};
         const textCount = serverSize(channels.SELECTABLE), voiceCount = serverSize(channels.VOCAL);
-        const roles = serverCall(serverStore(5094), "getNumRoles", guildId);
-        const events = serverCall(serverStore(5820), "getGuildScheduledEventsForGuild", guildId);
+        const roles = serverCall(serverStore(M.GuildRoleStore), "getNumRoles", guildId);
+        const events = serverCall(serverStore(M.GuildScheduledEventStore), "getGuildScheduledEventsForGuild", guildId);
         const me = currentUser(), joined = serverCall(members, "getSelfMemberJoinedAt", guildId);
         const memberCount = serverCall(counts, "getMemberCount", guildId), online = serverCall(counts, "getOnlineCount", guildId);
         return {guild, id:guildId, name:guild.name || "", description:typeof guild.description === "string" ? guild.description.trim() : "",
@@ -10210,8 +10711,8 @@
             text:textCount, voice:voiceCount, channels:textCount + voiceCount,
             // Discord counts @everyone as a role; nobody thinks of it as one.
             roles:typeof roles === "number" ? Math.max(0, roles - 1) : null,
-            emojis:serverSize(serverCall(serverStore(6067), "getGuildEmojis", guildId)),
-            stickers:serverSize(serverCall(serverStore(6108), "getStickersByGuildId", guildId)),
+            emojis:serverSize(serverCall(serverStore(M.RawGuildEmojiStore), "getGuildEmojis", guildId)),
+            stickers:serverSize(serverCall(serverStore(M.GuildStickersStore), "getStickersByGuildId", guildId)),
             events:Array.isArray(events) ? events.length : 0,
             boost:serverBoost(guild), created:snowflakeMs(guildId),
             joined:joined && typeof joined.getTime === "function" ? joined.getTime() : typeof joined === "number" ? joined : NaN,
@@ -10226,7 +10727,7 @@
     // one of them changes; a presence tick (up to ~3/s) just re-reads their statuses and stable-sorts by rank
     // (1.63 ms -> 70 us for 300 friends, 60 here).
     function serverFriends(guildId) {
-        const ids = serverCall(serverStore(5130), "getFriendIDs") || [], members = serverStore(5100), presence = serverStore(5571);
+        const ids = serverCall(serverStore(M.RelationshipStore), "getFriendIDs") || [], members = serverStore(M.GuildMemberStore), presence = serverStore(M.PresenceStore);
         if (!members || !ids.length) return [];
         const key = guildId + ":" + ids.length + ":" + serverInfo.members;
         let list = serverInfo.friends;
@@ -10251,9 +10752,9 @@
     // Asks Discord once every few minutes which of your friends are members (the request its own member list makes).
     function serverAskFriends(guildId) {
         if (!settings.serverInfoFriends) return false;
-        const last = serverInfo.asked.get(guildId) || 0, ids = serverCall(serverStore(5130), "getFriendIDs") || [];
+        const last = serverInfo.asked.get(guildId) || 0, ids = serverCall(serverStore(M.RelationshipStore), "getFriendIDs") || [];
         if (!ids.length || Date.now() - last < 5 * 60000) return false;
-        const actions = serverStore(6582);
+        const actions = serverStore(M.GuildActionCreators);
         if (!actions || typeof actions.requestMembersById !== "function") return false;
         serverInfo.asked.set(guildId, Date.now());
         try { for (let i = 0; i < ids.length; i += 100) actions.requestMembersById(guildId, ids.slice(i, i + 100)); return true; } catch (_) { return false; }
@@ -10264,15 +10765,15 @@
         const user = userStore && serverCall(userStore, "getUser", snap.ownerId);
         if (!user && !serverInfo.fetched.has(snap.ownerId)) {
             serverInfo.fetched.add(snap.ownerId);
-            const getUser = inspectedExport(7799, "getUser");
+            const getUser = inspectedExport(M.UserActionCreators, "getUser");
             if (typeof getUser === "function") Promise.resolve().then(() => getUser(snap.ownerId)).catch(() => {});
         }
-        const member = serverCall(serverStore(5100), "getMember", snap.id, snap.ownerId);
+        const member = serverCall(serverStore(M.GuildMemberStore), "getMember", snap.id, snap.ownerId);
         return {id:snap.ownerId, user, name:member && member.nick || user && (user.globalName || user.global_name || user.username) || null,
-            handle:user && user.username ? "@" + user.username : "", status:serverCall(serverStore(5571), "getStatus", snap.ownerId) || null};
+            handle:user && user.username ? "@" + user.username : "", status:serverCall(serverStore(M.PresenceStore), "getStatus", snap.ownerId) || null};
     }
     function serverOpenProfile(userId, guildId) {
-        const show = inspectedExport(5761, "default");
+        const show = inspectedExport(M.showUserProfileActionSheet, "default");
         if (typeof show !== "function" || !userId) return;
         haptic("SELECTION");
         try { show({userId, guildId}); } catch (_) {}
@@ -10281,7 +10782,7 @@
         const ui = reviewUI();
         try { (ui.clipboard || RN.Clipboard).setString(text); } catch (_) { return; }
         haptic("SELECTION");
-        reviewToast(ui, toast, venusIcon(5919, "CopyIcon"));
+        reviewToast(ui, toast, venusIcon(M.CopyIcon, "CopyIcon"));
     }
     // Redraws when any store it reads changes, at most about three times a second (presence changes all the time).
     function useServerStores(guildId) {
@@ -10289,7 +10790,7 @@
         React.useEffect(() => {
             let pending, live = true;
             const bump = () => { if (pending !== undefined || !live) return; pending = later(() => { pending = undefined; if (live) tick(n => n + 1); }, 300, false); };
-            const changed = () => { serverInfo.members++; bump(); }, presence = serverStore(5571);
+            const changed = () => { serverInfo.members++; bump(); }, presence = serverStore(M.PresenceStore);
             const stores = SERVER_INFO_STORES.map(serverStore).filter(store => store && typeof store.addChangeListener === "function");
             const listen = store => store === presence ? bump : changed;
             stores.forEach(store => { try { store.addChangeListener(listen(store)); } catch (_) {} });
@@ -10313,11 +10814,11 @@
             acronym:{backgroundColor:c.BACKGROUND_BRAND || "#5865f2"}}), SERVER_INFO_DARK);
     }
     function serverText(value, variant, color, fallback, extra) {
-        const Text = inspectedExport(5710, "Text");
+        const Text = inspectedExport(M.DesignText, "Text");
         return Text ? el(Text, Object.assign({variant, color}, extra), value) : el(RN.Text, Object.assign({style:fallback}, extra), value);
     }
     function serverBoostIcon(level) {
-        return level >= 3 ? venusIcon(14089, "BoostTier3Icon") : level === 2 ? venusIcon(18368, "BoostTier2Icon") : venusIcon(13501, "BoostTier1Icon");
+        return level >= 3 ? venusIcon(M.BoostTier3Icon, "BoostTier3Icon") : level === 2 ? venusIcon(M.BoostTier2Icon, "BoostTier2Icon") : venusIcon(M.BoostTier1Icon, "BoostTier1Icon");
     }
     // The top of the sheet: banner, the server's icon over it, name, badges, description and who's online.
     function serverHero(s, snap) {
@@ -10337,7 +10838,7 @@
                             el(RN.Text, {style:{color:"#ffffff", fontSize:24, fontWeight:"700"}}, serverAcronym(snap.name))))),
                 serverText(snap.name, "heading-xl/bold", "text-strong", {color:"#f2f3f5", fontSize:22, fontWeight:"700"}, {numberOfLines:2, selectable:true}),
                 snap.badges.length ? el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:6}}, snap.badges.map(label =>
-                    el(RN.View, {key:label, style:s.chip}, el(venusIcon(7628, "CircleCheckIcon"), {size:"xxs"}),
+                    el(RN.View, {key:label, style:s.chip}, el(venusIcon(M.CircleCheckIcon, "CircleCheckIcon"), {size:"xxs"}),
                         serverText(label, "text-xs/semibold", "text-strong", {color:"#f2f3f5", fontSize:12, fontWeight:"600"})))) : null,
                 snap.description ? serverText(snap.description, "text-sm/medium", "text-default", {color:"#dbdee1", fontSize:14}, {selectable:true}) : null,
                 el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:16}},
@@ -10353,11 +10854,11 @@
             serverText(label, "text-xs/medium", "text-muted", {color:"#949ba4", fontSize:12}, {numberOfLines:1}),
             sub ? serverText(sub, "text-xxs/medium", "text-muted", {color:"#949ba4", fontSize:11}, {numberOfLines:1}) : null);
         const tiles = [
-            snap.channels ? tile("channels", venusIcon(17821, "HashmarkIcon"), snap.channels, tr("Channels"), tr("{text} text, {voice} voice", {text:snap.text, voice:snap.voice})) : null,
-            snap.roles != null ? tile("roles", venusIcon(9161, "ShieldUserIcon"), snap.roles, tr("Roles")) : null,
-            tile("emojis", venusIcon(9454, "ReactionIcon"), snap.emojis, tr("Emojis")),
-            tile("stickers", venusIcon(10871, "StickerIcon"), snap.stickers, tr("Stickers")),
-            snap.events ? tile("events", venusIcon(9204, "CalendarIcon"), snap.events, tr("Events")) : null];
+            snap.channels ? tile("channels", venusIcon(M.HashmarkIcon, "HashmarkIcon"), snap.channels, tr("Channels"), tr("{text} text, {voice} voice", {text:snap.text, voice:snap.voice})) : null,
+            snap.roles != null ? tile("roles", venusIcon(M.ShieldUserIcon, "ShieldUserIcon"), snap.roles, tr("Roles")) : null,
+            tile("emojis", venusIcon(M.ReactionIcon, "ReactionIcon"), snap.emojis, tr("Emojis")),
+            tile("stickers", venusIcon(M.StickerIcon, "StickerIcon"), snap.stickers, tr("Stickers")),
+            snap.events ? tile("events", venusIcon(M.CalendarIcon, "CalendarIcon"), snap.events, tr("Events")) : null];
         return el(RN.View, {key:"tiles", style:{flexDirection:"row", flexWrap:"wrap", gap:8}}, tiles.filter(Boolean));
     }
     // Boost level, with a bar to the next one.
@@ -10396,42 +10897,42 @@
             tr(looking ? "Looking for friends\u2026" : "None of your friends are here");
         // Rows you can tap to copy carry Discord's copy icon, so it shows without a note at the bottom.
         const detail = (key, label, value, id, name, onPress) => Row ? el(Row, {key, label:tr(label), subLabel:value, icon:rowIcon(id, name), onPress,
-            trailing:onPress ? el(venusIcon(5919, "CopyIcon"), {size:"sm"}) : undefined}) : null;
+            trailing:onPress ? el(venusIcon(M.CopyIcon, "CopyIcon"), {size:"sm"}) : undefined}) : null;
         const body = [
             serverHero(s, snap),
             serverTiles(s, snap),
             serverBoostCard(s, snap),
             // With friends here, the title counts them and the rows are them; the summary row only stays to say there are none.
             el(Group, {key:"friends", title:friends.length ? friendsTitle : tr("Friends")},
-                !friends.length && Row ? el(Row, {key:"summary", label:friendsTitle, icon:rowIcon(5904, "FriendsIcon"),
+                !friends.length && Row ? el(Row, {key:"summary", label:friendsTitle, icon:rowIcon(M.FriendsIcon, "FriendsIcon"),
                     subLabel:!settings.serverInfoFriends ? tr("Only friends Discord has already loaded show here.") : undefined}) : null,
                 shown.map(friendRow),
                 friends.length > 5 && Row ? el(Row, {key:"more", label:all ? tr("Show fewer") : tr("Show all {n}", {n:friends.length}), arrow:!all,
                     onPress:() => { animateLayout(); haptic("SELECTION"); setAll(v => !v); }}) : null),
             owner && Row ? el(Group, {key:"owner", title:tr("Owner")},
                 el(Row, {key:"owner", label:snap.mine ? tr("You own this server") : owner.name || tr("Loading\u2026"), subLabel:snap.mine ? undefined : owner.handle || undefined,
-                    icon:owner.user ? avatarBubble(owner.user, 32, owner.status, ring) : rowIcon(10582, "CrownIcon"), arrow:!snap.mine,
-                    trailing:el(venusIcon(10582, "CrownIcon"), {size:"sm", color:"#f0b232"}),
+                    icon:owner.user ? avatarBubble(owner.user, 32, owner.status, ring) : rowIcon(M.CrownIcon, "CrownIcon"), arrow:!snap.mine,
+                    trailing:el(venusIcon(M.CrownIcon, "CrownIcon"), {size:"sm", color:"#f0b232"}),
                     onPress:snap.mine ? undefined : () => serverOpenProfile(owner.id, guildId)})) : null,
             el(Group, {key:"details", title:tr("Details")},
-                detail("created", "Created", serverDate(snap.created) + " \u00b7 " + serverAge(snap.created), 9204, "CalendarIcon"),
-                isFinite(snap.joined) ? detail("joined", "You joined", serverDate(snap.joined) + " \u00b7 " + serverAge(snap.joined), 5909, "UserPlusIcon") : null,
-                snap.vanity ? detail("vanity", "Invite link", "discord.gg/" + snap.vanity, 5915, "LinkIcon", () => serverCopy("https://discord.gg/" + snap.vanity, "Link copied")) : null,
-                detail("verification", "Verification", serverVerification(snap.verification), 10799, "ShieldIcon"),
-                snap.locale ? detail("locale", "Language", languageName(snap.locale), 9151, "GlobeEarthIcon") : null,
-                detail("id", "Server ID", snap.id, 11388, "IdIcon", () => serverCopy(snap.id, "Server ID copied")))];
+                detail("created", "Created", serverDate(snap.created) + " \u00b7 " + serverAge(snap.created), M.CalendarIcon, "CalendarIcon"),
+                isFinite(snap.joined) ? detail("joined", "You joined", serverDate(snap.joined) + " \u00b7 " + serverAge(snap.joined), M.UserPlusIcon, "UserPlusIcon") : null,
+                snap.vanity ? detail("vanity", "Invite link", "discord.gg/" + snap.vanity, M.LinkIcon, "LinkIcon", () => serverCopy("https://discord.gg/" + snap.vanity, "Link copied")) : null,
+                detail("verification", "Verification", serverVerification(snap.verification), M.ShieldIcon, "ShieldIcon"),
+                snap.locale ? detail("locale", "Language", languageName(snap.locale), M.GlobeEarthIcon, "GlobeEarthIcon") : null,
+                detail("id", "Server ID", snap.id, M.IdIcon, "IdIcon", () => serverCopy(snap.id, "Server ID copied")))];
         const content = el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:20}}, body.filter(Boolean));
         // Discord's own long sheets (channel picker, forum tags) pass scrollable and scroll with the sheet's
         // BottomSheetScrollView (6941). A plain RN ScrollView fought the sheet's drag: swiping up either scrolled the
         // page or dragged the sheet, and the sheet couldn't be pulled down from the middle of the page.
-        const Scroll = inspectedExport(6941, "BottomSheetScrollView");
+        const Scroll = inspectedExport(M.GorhomBottomSheet, "BottomSheetScrollView");
         return Scroll ? el(ui.ActionSheet || RN.View, {header, scrollable:true}, el(Scroll, null, content)) :
             el(ui.ActionSheet || RN.View, {header}, RN.ScrollView ? el(RN.ScrollView, null, content) : content);
     }
     function openServerInfo(guildId) {
         if (!enabled("serverInfo") || !React || !RN || typeof guildId !== "string") return;
         const ui = reviewUI();
-        if (!ui.ActionSheet || typeof ui.showSheet !== "function") { reviewToast(ui, "Server info is unavailable right now.", venusIcon(6925, "CircleXIcon")); return; }
+        if (!ui.ActionSheet || typeof ui.showSheet !== "function") { reviewToast(ui, "Server info is unavailable right now.", venusIcon(M.CircleXIcon, "CircleXIcon")); return; }
         const key = "VenusServerInfo:" + guildId;
         try { ui.showSheet({key, content:el(ServerInfoSheet, {guildId, sheetKey:key}), stackingBehavior:"stack"}); } catch (_) {}
     }
@@ -10439,7 +10940,7 @@
     function serverInfoMenu(orig, self, args) {
         const items = orig.apply(self, args), guildId = args[0] == null ? null : String(args[0]);
         if (!enabled("serverInfo") || !Array.isArray(items) || !guildId || !/^\d{17,20}$/.test(guildId)) return items;
-        return items.concat([{IconComponent:venusIcon(5923, "CircleInformationIcon"), label:tr("Server info"), action:() => openServerInfo(guildId)}]);
+        return items.concat([{IconComponent:venusIcon(M.CircleInformationIcon, "CircleInformationIcon"), label:tr("Server info"), action:() => openServerInfo(guildId)}]);
     }
     // Edit servers locally (#114, based on EditServers by mwittrien): your own name and icon for any server, only on this
     // phone. GuildStore (5059) hands out a copy of the server's record with the name and icon swapped, so everywhere Discord
@@ -10590,11 +11091,11 @@
         return hooked === utils ? exports : replaceValue(exports, "default", hooked);
     }
     function serverEditReal(id) {
-        const o = serverEdit.orig, store = serverEdit.store || serverStore(5059);
+        const o = serverEdit.orig, store = serverEdit.store || serverStore(M.GuildStore);
         try { return o && store ? o.getGuild.call(store, id) : serverCall(store, "getGuild", id) || null; } catch (_) { return null; }
     }
     function serverEditRealList() {
-        const o = serverEdit.orig, store = serverEdit.store || serverStore(5059);
+        const o = serverEdit.orig, store = serverEdit.store || serverStore(M.GuildStore);
         let all = null;
         try { all = o && store && typeof o.getGuilds === "function" ? o.getGuilds.call(store) : serverCall(store, "getGuilds"); } catch (_) {}
         return all && typeof all === "object" ? Object.keys(all).map(id => all[id]).filter(g => g && typeof g.id === "string") : [];
@@ -10607,7 +11108,7 @@
     }
     // Android's picker, then a copy in Discord's own files (keepLocalCopy), so the icon stays when the original is deleted.
     function serverEditPick(guildId) {
-        const pick = inspectedExport(10931, "pick"), keep = inspectedExport(10931, "keepLocalCopy"), types = inspectedExport(10931, "types");
+        const pick = inspectedExport(M.DocumentPicker, "pick"), keep = inspectedExport(M.DocumentPicker, "keepLocalCopy"), types = inspectedExport(M.DocumentPicker, "types");
         if (!files || typeof pick !== "function" || typeof keep !== "function") return Promise.reject(new Error("unreadable"));
         return Promise.resolve().then(() => pick({type:[types && types.images || "image/*"], allowMultiSelection:false, mode:"import"})).then(picked => {
             const file = Array.isArray(picked) ? picked[0] : picked;
@@ -10643,7 +11144,7 @@
             el(RN.View, {style:[box, s.acronym]}, el(RN.Text, {style:{color:"#ffffff", fontSize:Math.round(size * 0.34), fontWeight:"700"}, numberOfLines:1}, serverAcronym(props.name)));
     }
     function serverEditScroll(ui, header, content) {
-        const Scroll = inspectedExport(6941, "BottomSheetScrollView");
+        const Scroll = inspectedExport(M.GorhomBottomSheet, "BottomSheetScrollView");
         return Scroll ? el(ui.ActionSheet || RN.View, {header, scrollable:true}, el(Scroll, null, content)) :
             el(ui.ActionSheet || RN.View, {header}, RN.ScrollView ? el(RN.ScrollView, {keyboardShouldPersistTaps:"handled"}, content) : content);
     }
@@ -10662,7 +11163,7 @@
         const header = ui.Header ? el(ui.Header, {title:tr("Edit locally"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : undefined;
         if (!real) return el(ui.ActionSheet || RN.View, {header}, el(RN.View, {style:{padding:24}},
             serverText(tr("This server isn't available right now."), "text-md/medium", "text-muted", {color:"#949ba4", fontSize:16})));
-        const Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Button = inspectedExport(5724, "Button");
+        const Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Button = inspectedExport(M.Button, "Button");
         const draft = {name:serverEditName(name), icon}, realName = real.name || "", shown = draft.name || realName;
         const uri = serverEditIconUri(real, draft, 160), failed = !!uri && broken === uri;
         const changed = draft.name !== saved.name || draft.icon !== saved.icon, edited = !!(saved.name || saved.icon);
@@ -10683,7 +11184,7 @@
             if (!serverEditLink(value)) { showProblem("Couldn't use that link", tr("That isn't a picture link. Picture links start with https://.")); return; }
             animateLayout(); haptic("SELECTION"); setIcon(value); setBroken(""); setLink(null);
         };
-        const commit = next => { serverEditSet(guildId, next); haptic("SELECTION"); reviewToast(ui, next ? "Saved on this phone" : "Back to the real name and icon", venusIcon(7628, "CircleCheckIcon")); close(); };
+        const commit = next => { serverEditSet(guildId, next); haptic("SELECTION"); reviewToast(ui, next ? "Saved on this phone" : "Back to the real name and icon", venusIcon(M.CircleCheckIcon, "CircleCheckIcon")); close(); };
         const button = (key, text, onPress, variant, disabled) => Button ? el(Button, {key, text, size:"lg", variant, disabled:!!disabled, onPress}) :
             el(RN.Pressable || RN.View, {key, onPress:disabled ? undefined : onPress, accessibilityRole:"button", accessibilityLabel:text,
                 style:{height:48, borderRadius:24, alignItems:"center", justifyContent:"center", backgroundColor:variant === "primary" ? "#5865f2" : "#4e5058", opacity:disabled ? 0.5 : 1}},
@@ -10695,7 +11196,7 @@
                 serverText(shown, "heading-lg/bold", "text-strong", {color:"#f2f3f5", fontSize:20, fontWeight:"700", textAlign:"center"}, {numberOfLines:2, style:{textAlign:"center"}}),
                 draft.name && draft.name !== realName ? serverText(tr("Real name: {name}", {name:realName}), "text-sm/medium", "text-muted", {color:"#949ba4", fontSize:14}, {numberOfLines:1}) : null,
                 failed ? serverText(tr("Couldn't load that picture."), "text-sm/semibold", "text-feedback-critical", Object.assign({fontSize:14, fontWeight:"600"}, s.error)) :
-                    el(RN.View, {style:s.chip}, el(venusIcon(6765, "LockIcon"), {size:"xxs"}),
+                    el(RN.View, {style:s.chip}, el(venusIcon(M.LockIcon, "LockIcon"), {size:"xxs"}),
                         serverText(tr("Only you see this"), "text-xs/semibold", "text-default", {color:"#dbdee1", fontSize:12, fontWeight:"600"}))),
             el(RN.View, {key:"name", style:{gap:8}},
                 groupTitle("nameTitle", "Name"),
@@ -10705,10 +11206,10 @@
             el(RN.View, {key:"icon", style:{gap:8}},
                 el(Group, {key:"iconRows", title:tr("Icon")},
                     Row ? el(Row, {key:"phone", label:tr(busy ? "Opening\u2026" : "Choose from your phone"), subLabel:serverEditFile(icon) ? tr("Using a picture from your phone") : tr("PNG, JPG, WebP or GIF, up to 8 MB."),
-                        icon:rowIcon(18943, "ImagePlusIcon"), arrow:true, disabled:busy, onPress:pickPhone}) : null,
-                    Row ? el(Row, {key:"link", label:tr("Use a link"), subLabel:linkShown || undefined, icon:rowIcon(5915, "LinkIcon"), arrow:link == null,
+                        icon:rowIcon(M.ImagePlusIcon, "ImagePlusIcon"), arrow:true, disabled:busy, onPress:pickPhone}) : null,
+                    Row ? el(Row, {key:"link", label:tr("Use a link"), subLabel:linkShown || undefined, icon:rowIcon(M.LinkIcon, "LinkIcon"), arrow:link == null,
                         onPress:() => { animateLayout(); haptic("SELECTION"); setLink(link == null ? (serverEditLink(icon) ? icon : "") : null); }}) : null,
-                    icon && Row ? el(Row, {key:"real", label:tr("Use the server's icon"), icon:rowIcon(13821, "RefreshIcon"),
+                    icon && Row ? el(Row, {key:"real", label:tr("Use the server's icon"), icon:rowIcon(M.RefreshIcon, "RefreshIcon"),
                         onPress:() => { animateLayout(); haptic("SELECTION"); setIcon(""); setBroken(""); setLink(null); }}) : null),
                 link != null ? inputWithButton(ui, "linkInput", {value:link, placeholder:"https://", autoCapitalize:"none", autoCorrect:false, keyboardType:"url",
                     autoFocus:true, returnKeyType:"done", onSubmitEditing:useLink, accessibilityLabel:tr("Use a link")}, text => setLink(String(text || "")), "Use", useLink, !String(link).trim()) : null),
@@ -10754,7 +11255,7 @@
     function serverEditMenu(orig, self, args) {
         const items = orig.apply(self, args), guildId = args[0] == null ? null : String(args[0]);
         if (!enabled("serverEdit") || !Array.isArray(items) || !guildId || !/^\d{17,20}$/.test(guildId)) return items;
-        return items.concat([{IconComponent:venusIcon(9990, "PencilIcon"), label:tr("Edit locally"), action:() => openServerEdit(guildId)}]);
+        return items.concat([{IconComponent:venusIcon(M.PencilIcon, "PencilIcon"), label:tr("Edit locally"), action:() => openServerEdit(guildId)}]);
     }
     // Rewrites a component's props before Discord's own render, through memo and forwardRef wrappers.
     // The change runs inside the render, so it may use hooks, and it always runs, so the hook count never changes.
@@ -10952,7 +11453,7 @@
     // Discord drops a gradient from accounts without Nitro, so for those it's left out of what is sent.
     function nitroThemeStrips(user) { return !!user && enabled("nitroThemes") && !nitroThemeHasNitro(user); }
     function nitroThemeProtoTypes() {
-        const A = inspectedExport(1197, "AppearanceSettings"), C = inspectedExport(1197, "ClientThemeSettings"), U = inspectedExport(1228, "UInt32Value");
+        const A = inspectedExport(M.PreloadedUserSettingsProto, "AppearanceSettings"), C = inspectedExport(M.PreloadedUserSettingsProto, "ClientThemeSettings"), U = inspectedExport(M.ProtobufWrappers, "UInt32Value");
         return A && C && U && typeof A.create === "function" && typeof C.create === "function" && typeof U.create === "function" ? {A, C, U} : null;
     }
     // A new appearance message: everything the given one had, plus the gradient and theme kept for this account.
@@ -10968,7 +11469,7 @@
         try { return types.A.create(fields); } catch (_) { return null; }
     }
     function nitroThemeSettingsType() {
-        const types = inspectedExport(1081, "UserSettingsTypes");
+        const types = inspectedExport(M.UserSettingsConstants, "UserSettingsTypes");
         return types && typeof types.PRELOADED_USER_SETTINGS === "number" ? types.PRELOADED_USER_SETTINGS : 1;
     }
     // Flux interceptor (Dispatcher 572): runs before every store, so ThemeStore and ClientThemesBackgroundStore only ever
@@ -10993,7 +11494,7 @@
             const appearance = nitroThemeAppearance(proto.appearance, currentUser());
             if (!appearance) return false;
             // Never change the proto object itself: for a local edit it is also what gets sent to Discord.
-            const PreloadedUserSettings = inspectedExport(1197, "PreloadedUserSettings");
+            const PreloadedUserSettings = inspectedExport(M.PreloadedUserSettingsProto, "PreloadedUserSettings");
             let copy = null;
             try { copy = PreloadedUserSettings && typeof PreloadedUserSettings.create === "function" ? PreloadedUserSettings.create(Object.assign({}, proto, {appearance})) : null; } catch (_) { copy = null; }
             if (!copy) copy = Object.assign(Object.create(Object.getPrototypeOf(proto)), proto, {appearance});
@@ -11043,10 +11544,10 @@
         const me = currentUser();
         if (!nitroTheme.attached || !me || !nitroThemeKeeps(me) || !nitroThemeEntry(me.id)) return;
         try {
-            const creators = inspectedExport(5018, "PreloadedUserSettingsActionCreators");
+            const creators = inspectedExport(M.UserSettingsProtoActionCreators, "PreloadedUserSettingsActionCreators");
             const current = creators && typeof creators.getCurrentValue === "function" ? creators.getCurrentValue() : null;
-            const PreloadedUserSettings = inspectedExport(1197, "PreloadedUserSettings");
-            const dispatcher = inspectedExport(572, "default");
+            const PreloadedUserSettings = inspectedExport(M.PreloadedUserSettingsProto, "PreloadedUserSettings");
+            const dispatcher = inspectedExport(M.Dispatcher, "default");
             if (!current || !PreloadedUserSettings || !dispatcher) return;
             const proto = PreloadedUserSettings.create({appearance:current.appearance});
             dispatcher.dispatch({type:"USER_SETTINGS_PROTO_UPDATE", local:true, partial:true, settings:{type:nitroThemeSettingsType(), proto}});
@@ -11062,7 +11563,7 @@
         if (sharedGradient) nitroTheme.shared = nitroThemeClean({preset:null, theme:nitroTheme.shared.theme});
         save();
         try {
-            const reset = inspectedExport(17043, "resetBackgroundGradientPreset");
+            const reset = inspectedExport(M.ClientThemesBackgroundActionCreators, "resetBackgroundGradientPreset");
             if (typeof reset === "function") reset();
         } catch (_) {}
     }
@@ -11073,7 +11574,7 @@
         const me = currentUser();
         let preset = null, theme = null;
         try {
-            const creators = inspectedExport(5018, "PreloadedUserSettingsActionCreators");
+            const creators = inspectedExport(M.UserSettingsProtoActionCreators, "PreloadedUserSettingsActionCreators");
             const current = creators && typeof creators.getCurrentValue === "function" ? creators.getCurrentValue() : null;
             const appearance = current && current.appearance;
             if (appearance) { preset = nitroThemePresetOf(appearance); theme = typeof appearance.theme === "number" ? appearance.theme : null; }
@@ -11093,58 +11594,58 @@
     function appIconsScreen(orig, self, args) {
         useSettings("appIcons");
         const rendered = orig.apply(self, args);
-        return enabled("appIcons") && React ? withoutAppIconUpsell(rendered, 0, inspectedExport(10006, "default"), inspectedExport(6802, "TableRow") || null) : rendered;
+        return enabled("appIcons") && React ? withoutAppIconUpsell(rendered, 0, inspectedExport(M.NitroUpsellButton, "default"), inspectedExport(M.TableRow, "TableRow") || null) : rendered;
     }
     // Remove anything: buttons you never use, removed right where they are. Each removable button is a "spot". Removal mode
     // (hideEdit.on, never saved) marks every spot on screen with a dashed outline and a red X; a tap on the X asks first, then the
     // spot is added to hideAnythingSpots and disappears at once. Venus -> Remove anything lists them to bring back.
     // Spots are matched by Discord's own components and icons, never by translated text.
     const HIDE_SPOTS = [
-        ["chat.voice", "chat", 12553, "MicrophoneIcon"], ["chat.attach", "chat", 9984, "AttachmentIcon"], ["chat.apps", "chat", 6776, "AppsIcon"],
-        ["chat.gift", "chat", 12505, "GiftIcon"], ["dm.call", "dm", 9041, "PhoneCallIcon"], ["dm.video", "dm", 10869, "VideoIcon"],
-        ["dm.search", "dm", 7367, "MagnifyingGlassIcon"], ["messages.search", "messages", 7367, "MagnifyingGlassIcon"],
-        ["messages.requests", "messages", 7396, "EnvelopeIcon"], ["messages.addFriend", "messages", 5909, "UserPlusIcon"],
-        ["messages.newDM", "messages", 10001, "PlusLargeIcon"], ["profile.call", "profile", 9041, "PhoneCallIcon"],
-        ["attach.apps", "attach", 6776, "AppsIcon"], ["attach.polls", "attach", 11397, "PollsIcon"], ["attach.photos", "attach", 6757, "ImageIcon"],
-        ["you.quests", "you", 14540, "QuestsIcon"], ["you.shop", "you", 13028, "ShopIcon"], ["you.nitro", "you", 8690, "NitroWheelIcon"],
-        ["you.questBanner", "you", 6929, "EyeSlashIcon"], ["sheets.nitro", "sheets", 8690, "NitroWheelIcon"],
-        ["menu.mainProfile", "menu", 7851, "MoreHorizontalIcon"], ["menu.serverProfile", "menu", 7851, "MoreHorizontalIcon"],
-        ["menu.nickname", "menu", 7851, "MoreHorizontalIcon"], ["menu.invite", "menu", 7851, "MoreHorizontalIcon"],
-        ["menu.ring", "menu", 7851, "MoreHorizontalIcon"], ["menu.copyUsername", "menu", 7851, "MoreHorizontalIcon"],
-        ["menu.copyLink", "menu", 7851, "MoreHorizontalIcon"], ["menu.copyId", "menu", 7851, "MoreHorizontalIcon"],
-        ["menu.copyInfo", "menu", 7851, "MoreHorizontalIcon"], ["menu.apps", "menu", 7851, "MoreHorizontalIcon"],
-        ["menu.shopLook", "menu", 7851, "MoreHorizontalIcon"], ["menu.removeFromGroup", "menu", 7851, "MoreHorizontalIcon"],
-        ["menu.ignore", "menu", 7851, "MoreHorizontalIcon"], ["menu.block", "menu", 7851, "MoreHorizontalIcon"],
-        ["menu.report", "menu", 7851, "MoreHorizontalIcon"],
-        ["profile.guildTag", "profile", 8800, "TagIcon"], ["profile.addFriend", "profile", 5909, "UserPlusIcon"], ["profile.message", "profile", 6741, "ChatIcon"],
-        ["profile.activity", "profile", 7862, "GameControllerIcon"], ["profile.wishlist", "profile", 12505, "GiftIcon"],
-        ["profile.more", "profile", 7851, "MoreHorizontalIcon"], ["profile.badges", "profile", 9818, "StarIcon"], ["profile.mutuals", "profile", 10725, "ServerIcon"],
-        ["profile.discordJoined", "profile", 10495, "ClydeIcon"], ["profile.serverJoined", "profile", 9204, "CalendarIcon"], ["profile.roles", "profile", 9161, "ShieldUserIcon"],
-        ["profile.connections", "profile", 19613, "PuzzlePieceIcon"], ["profile.note", "profile", 14603, "PaperIcon"],
-        ["server.search", "server", 7367, "MagnifyingGlassIcon"], ["server.invite", "server", 5909, "UserPlusIcon"], ["server.events", "server", 9204, "CalendarIcon"],
-        ["guild.community", "guild", 9151, "GlobeEarthIcon"], ["guild.boost", "guild", 10072, "BoostGemIcon"], ["guild.invite", "guild", 5909, "UserPlusIcon"],
-        ["guild.notifications", "guild", 9195, "BellIcon"], ["guild.markRead", "guild", 15933, "ChatCheckIcon"], ["guild.channelsRoles", "guild", 20436, "ListBulletsIcon"],
-        ["guild.serverProfile", "guild", 9990, "PencilIcon"], ["guild.showAll", "guild", 6931, "EyeIcon"], ["guild.hideMuted", "guild", 6929, "EyeSlashIcon"],
-        ["guild.dms", "guild", 7396, "EnvelopeIcon"], ["guild.requests", "guild", 6741, "ChatIcon"], ["guild.report", "guild", 11096, "FlagIcon"],
-        ["guild.leave", "guild", 13760, "DoorExitIcon"], ["guild.emoji", "guild", 9454, "ReactionIcon"],
-        ["chat.emoji", "chat", 9454, "ReactionIcon"], ["dm.options", "dm", 10676, "SettingsIcon"], ["dm.mute", "dm", 9195, "BellIcon"],
-        ["dm.deauthorize", "dm", 13760, "DoorExitIcon"], ["dm.reportSpam", "dm", 11096, "FlagIcon"],
-        ["details.search", "details", 7367, "MagnifyingGlassIcon"], ["details.mute", "details", 9195, "BellIcon"], ["details.settings", "details", 10676, "SettingsIcon"],
-        ["details.more", "details", 7851, "MoreHorizontalIcon"], ["details.members", "details", 6759, "GroupIcon"], ["details.media", "details", 6757, "ImageIcon"],
-        ["details.pins", "details", 10805, "PinIcon"], ["details.links", "details", 5915, "LinkIcon"], ["details.files", "details", 6744, "FolderIcon"],
-        ["details.newGroup", "details", 12071, "ChatPlusIcon"], ["profile.pronouns", "profile", 6750, "TextIcon"],
-        ["server.memberCount", "server", 6759, "GroupIcon"], ["server.community", "server", 9151, "GlobeEarthIcon"],
-        ["guild.icon", "guild", 10725, "ServerIcon"], ["guild.online", "guild", 10612, "UserCircleIcon"], ["guild.members", "guild", 6759, "GroupIcon"],
-        ["guild.reviews", "guild", 9818, "StarIcon"], ["guild.serverTag", "guild", 8800, "TagIcon"],
-        ["you.status", "you", 6741, "ChatIcon"], ["you.friends", "you", 6759, "GroupIcon"], ["you.orbs", "you", 8694, "OrbsIcon"],
-        ["message.reactions", "message", 9454, "ReactionIcon"], ["message.edit", "message", 9990, "PencilIcon"], ["message.reply", "message", 12018, "ArrowAngleLeftUpIcon"],
-        ["message.forward", "message", 9012, "ArrowAngleRightUpIcon"], ["message.thread", "message", 6743, "ThreadIcon"], ["message.translate", "message", 9555, "LanguageIcon"], ["message.localEdit", "message", 9990, "PencilIcon"], ["message.viewRaw", "message", 10890, "FileIcon"],
-        ["message.copyText", "message", 5919, "CopyIcon"], ["message.markUnread", "message", 10814, "ChatMarkUnreadIcon"], ["message.pin", "message", 10805, "PinIcon"],
-        ["message.bookmark", "message", 12026, "BookmarkOutlineIcon"], ["message.reminder", "message", 5928, "ClockIcon"], ["message.apps", "message", 6776, "AppsIcon"],
-        ["message.mention", "message", 6760, "AtIcon"], ["message.copyLink", "message", 5915, "LinkIcon"], ["message.copyId", "message", 11388, "IdIcon"],
-        ["message.save", "message", 5921, "DownloadIcon"], ["message.copyMedia", "message", 5915, "LinkIcon"], ["message.publish", "message", 6764, "AnnouncementsIcon"],
-        ["message.removeEmbeds", "message", 11734, "XSmallBoldIcon"], ["message.removeReactions", "message", 9454, "ReactionIcon"], ["message.report", "message", 11096, "FlagIcon"],
-        ["message.delete", "message", 5926, "TrashIcon"], ["message.select", "message", 7628, "CircleCheckIcon"]];
+        ["chat.voice", "chat", M.MicrophoneIcon, "MicrophoneIcon"], ["chat.attach", "chat", M.AttachmentIcon, "AttachmentIcon"], ["chat.apps", "chat", M.AppsIcon, "AppsIcon"],
+        ["chat.gift", "chat", M.GiftIcon, "GiftIcon"], ["dm.call", "dm", M.PhoneCallIcon, "PhoneCallIcon"], ["dm.video", "dm", M.VideoIcon, "VideoIcon"],
+        ["dm.search", "dm", M.MagnifyingGlassIcon, "MagnifyingGlassIcon"], ["messages.search", "messages", M.MagnifyingGlassIcon, "MagnifyingGlassIcon"],
+        ["messages.requests", "messages", M.EnvelopeIcon, "EnvelopeIcon"], ["messages.addFriend", "messages", M.UserPlusIcon, "UserPlusIcon"],
+        ["messages.newDM", "messages", M.PlusLargeIcon, "PlusLargeIcon"], ["profile.call", "profile", M.PhoneCallIcon, "PhoneCallIcon"],
+        ["attach.apps", "attach", M.AppsIcon, "AppsIcon"], ["attach.polls", "attach", M.PollsIcon, "PollsIcon"], ["attach.photos", "attach", M.ImageIcon, "ImageIcon"],
+        ["you.quests", "you", M.QuestsIcon, "QuestsIcon"], ["you.shop", "you", M.ShopIcon, "ShopIcon"], ["you.nitro", "you", M.NitroWheelIcon, "NitroWheelIcon"],
+        ["you.questBanner", "you", M.EyeSlashIcon, "EyeSlashIcon"], ["sheets.nitro", "sheets", M.NitroWheelIcon, "NitroWheelIcon"],
+        ["menu.mainProfile", "menu", M.MoreHorizontalIcon, "MoreHorizontalIcon"], ["menu.serverProfile", "menu", M.MoreHorizontalIcon, "MoreHorizontalIcon"],
+        ["menu.nickname", "menu", M.MoreHorizontalIcon, "MoreHorizontalIcon"], ["menu.invite", "menu", M.MoreHorizontalIcon, "MoreHorizontalIcon"],
+        ["menu.ring", "menu", M.MoreHorizontalIcon, "MoreHorizontalIcon"], ["menu.copyUsername", "menu", M.MoreHorizontalIcon, "MoreHorizontalIcon"],
+        ["menu.copyLink", "menu", M.MoreHorizontalIcon, "MoreHorizontalIcon"], ["menu.copyId", "menu", M.MoreHorizontalIcon, "MoreHorizontalIcon"],
+        ["menu.copyInfo", "menu", M.MoreHorizontalIcon, "MoreHorizontalIcon"], ["menu.apps", "menu", M.MoreHorizontalIcon, "MoreHorizontalIcon"],
+        ["menu.shopLook", "menu", M.MoreHorizontalIcon, "MoreHorizontalIcon"], ["menu.removeFromGroup", "menu", M.MoreHorizontalIcon, "MoreHorizontalIcon"],
+        ["menu.ignore", "menu", M.MoreHorizontalIcon, "MoreHorizontalIcon"], ["menu.block", "menu", M.MoreHorizontalIcon, "MoreHorizontalIcon"],
+        ["menu.report", "menu", M.MoreHorizontalIcon, "MoreHorizontalIcon"],
+        ["profile.guildTag", "profile", M.TagIcon, "TagIcon"], ["profile.addFriend", "profile", M.UserPlusIcon, "UserPlusIcon"], ["profile.message", "profile", M.ChatIcon, "ChatIcon"],
+        ["profile.activity", "profile", M.GameControllerIcon, "GameControllerIcon"], ["profile.wishlist", "profile", M.GiftIcon, "GiftIcon"],
+        ["profile.more", "profile", M.MoreHorizontalIcon, "MoreHorizontalIcon"], ["profile.badges", "profile", M.StarIcon, "StarIcon"], ["profile.mutuals", "profile", M.ServerIcon, "ServerIcon"],
+        ["profile.discordJoined", "profile", M.ClydeIcon, "ClydeIcon"], ["profile.serverJoined", "profile", M.CalendarIcon, "CalendarIcon"], ["profile.roles", "profile", M.ShieldUserIcon, "ShieldUserIcon"],
+        ["profile.connections", "profile", M.PuzzlePieceIcon, "PuzzlePieceIcon"], ["profile.note", "profile", M.PaperIcon, "PaperIcon"],
+        ["server.search", "server", M.MagnifyingGlassIcon, "MagnifyingGlassIcon"], ["server.invite", "server", M.UserPlusIcon, "UserPlusIcon"], ["server.events", "server", M.CalendarIcon, "CalendarIcon"],
+        ["guild.community", "guild", M.GlobeEarthIcon, "GlobeEarthIcon"], ["guild.boost", "guild", M.BoostGemIcon, "BoostGemIcon"], ["guild.invite", "guild", M.UserPlusIcon, "UserPlusIcon"],
+        ["guild.notifications", "guild", M.BellIcon, "BellIcon"], ["guild.markRead", "guild", 15933, "ChatCheckIcon"], ["guild.channelsRoles", "guild", M.ListBulletsIcon, "ListBulletsIcon"],
+        ["guild.serverProfile", "guild", M.PencilIcon, "PencilIcon"], ["guild.showAll", "guild", M.EyeIcon, "EyeIcon"], ["guild.hideMuted", "guild", M.EyeSlashIcon, "EyeSlashIcon"],
+        ["guild.dms", "guild", M.EnvelopeIcon, "EnvelopeIcon"], ["guild.requests", "guild", M.ChatIcon, "ChatIcon"], ["guild.report", "guild", M.FlagIcon, "FlagIcon"],
+        ["guild.leave", "guild", M.DoorExitIcon, "DoorExitIcon"], ["guild.emoji", "guild", M.ReactionIcon, "ReactionIcon"],
+        ["chat.emoji", "chat", M.ReactionIcon, "ReactionIcon"], ["dm.options", "dm", M.SettingsIcon, "SettingsIcon"], ["dm.mute", "dm", M.BellIcon, "BellIcon"],
+        ["dm.deauthorize", "dm", M.DoorExitIcon, "DoorExitIcon"], ["dm.reportSpam", "dm", M.FlagIcon, "FlagIcon"],
+        ["details.search", "details", M.MagnifyingGlassIcon, "MagnifyingGlassIcon"], ["details.mute", "details", M.BellIcon, "BellIcon"], ["details.settings", "details", M.SettingsIcon, "SettingsIcon"],
+        ["details.more", "details", M.MoreHorizontalIcon, "MoreHorizontalIcon"], ["details.members", "details", M.GroupIcon, "GroupIcon"], ["details.media", "details", M.ImageIcon, "ImageIcon"],
+        ["details.pins", "details", M.PinIcon, "PinIcon"], ["details.links", "details", M.LinkIcon, "LinkIcon"], ["details.files", "details", M.FolderIcon, "FolderIcon"],
+        ["details.newGroup", "details", M.ChatPlusIcon, "ChatPlusIcon"], ["profile.pronouns", "profile", M.TextIcon, "TextIcon"],
+        ["server.memberCount", "server", M.GroupIcon, "GroupIcon"], ["server.community", "server", M.GlobeEarthIcon, "GlobeEarthIcon"],
+        ["guild.icon", "guild", M.ServerIcon, "ServerIcon"], ["guild.online", "guild", M.UserCircleIcon, "UserCircleIcon"], ["guild.members", "guild", M.GroupIcon, "GroupIcon"],
+        ["guild.reviews", "guild", M.StarIcon, "StarIcon"], ["guild.serverTag", "guild", M.TagIcon, "TagIcon"],
+        ["you.status", "you", M.ChatIcon, "ChatIcon"], ["you.friends", "you", M.GroupIcon, "GroupIcon"], ["you.orbs", "you", M.OrbsIcon, "OrbsIcon"],
+        ["message.reactions", "message", M.ReactionIcon, "ReactionIcon"], ["message.edit", "message", M.PencilIcon, "PencilIcon"], ["message.reply", "message", M.ArrowAngleLeftUpIcon, "ArrowAngleLeftUpIcon"],
+        ["message.forward", "message", M.ArrowAngleRightUpIcon, "ArrowAngleRightUpIcon"], ["message.thread", "message", M.ThreadIcon, "ThreadIcon"], ["message.translate", "message", M.LanguageIcon, "LanguageIcon"], ["message.localEdit", "message", M.PencilIcon, "PencilIcon"], ["message.viewRaw", "message", M.FileIcon, "FileIcon"],
+        ["message.copyText", "message", M.CopyIcon, "CopyIcon"], ["message.markUnread", "message", M.ChatMarkUnreadIcon, "ChatMarkUnreadIcon"], ["message.pin", "message", M.PinIcon, "PinIcon"],
+        ["message.bookmark", "message", M.BookmarkOutlineIcon, "BookmarkOutlineIcon"], ["message.reminder", "message", M.ClockIcon, "ClockIcon"], ["message.apps", "message", M.AppsIcon, "AppsIcon"],
+        ["message.mention", "message", M.AtIcon, "AtIcon"], ["message.copyLink", "message", M.LinkIcon, "LinkIcon"], ["message.copyId", "message", M.IdIcon, "IdIcon"],
+        ["message.save", "message", M.DownloadIcon, "DownloadIcon"], ["message.copyMedia", "message", M.LinkIcon, "LinkIcon"], ["message.publish", "message", M.AnnouncementsIcon, "AnnouncementsIcon"],
+        ["message.removeEmbeds", "message", M.XSmallBoldIcon, "XSmallBoldIcon"], ["message.removeReactions", "message", M.ReactionIcon, "ReactionIcon"], ["message.report", "message", M.FlagIcon, "FlagIcon"],
+        ["message.delete", "message", M.TrashIcon, "TrashIcon"], ["message.select", "message", M.CircleCheckIcon, "CircleCheckIcon"]];
     // Spots that are Discord's own buttons and rows are named with Discord's own message (any language); English if it's missing.
     const DISCORD_SPOTS = {"profile.guildTag":["2QmKZ2", "Server Tag"], "profile.addFriend":["7815ae", "Add Friend"], "profile.message":["zROXEV", "Message"],
         "profile.activity":["chq59f", "Activity"], "profile.wishlist":["7lZ31J", "Wishlist"], "profile.badges":["l6w3Vj", "Badges"],
@@ -11186,7 +11687,7 @@
     const MESSAGE_VENUS_ROWS = {"venus-translate":"message.translate", "venus-local-edit":"message.localEdit", "venus-bulk-delete":"message.select", "venus-view-raw":"message.viewRaw"};
     // A message in Discord's language (intl 1126), or "" when it isn't there.
     function discordText(hash) {
-        try { const m = global.__r(1113), msg = m && m.t && m.t[hash]; return msg != null && m.intl ? String(m.intl.string(msg) || "") : ""; } catch (_) { return ""; }
+        try { const m = global.__r(M.Intl), msg = m && m.t && m.t[hash]; return msg != null && m.intl ? String(m.intl.string(msg) || "") : ""; } catch (_) { return ""; }
     }
     // Rows on Discord's Settings screen and Venus's lists (settings.KEY) and switches on Venus option pages (row.key) are spots too.
     // Features and Remove anything themselves can't be removed, so there is always a way back.
@@ -11207,10 +11708,10 @@
     const HIDE_SPOT_KEYS = Object.create(null);
     HIDE_SPOTS.forEach(spot => { HIDE_SPOT_KEYS[spot[0]] = spot; });
     // Modules hooked for it (also selected in targetModules).
-    const HIDE_HOOKED = {11075:1, 11148:1, 15639:1, 16611:1, 16612:1, 11401:1, 17108:1, 17203:1, 13115:1, 13121:1, 13125:1, 13138:1, 13139:1, 14622:1, 15855:1, 16408:1, 18181:1, 9559:1,
-        15417:1, 9212:1, 9214:1, 14721:1, 13172:1, 15338:1, 15344:1, 15268:1, 15352:1,
-        13541:1, 13542:1, 15848:1, 14731:1, 7642:1, 15820:1, 15734:1, 18180:1, 18285:1,
-        13382:1, 13067:1, 14708:1, 19593:1, 17764:1, 18287:1, 19512:1, 19500:1, 12051:1, 11974:1, 12014:1};
+    const HIDE_HOOKED = {[M.CustomEmojiContent]:1, [M.StickerDetailActionSheet]:1, [M.UserProfileOverflowMenu]:1, [M.SettingRenderer]:1, [M.SettingScreens]:1, [M.MediaKeyboardBottomSheetActions]:1, [M.useMobileQuestDock]:1, [M.QuestDock]:1, [M.ChatInputSendAndGiftButton]:1, [M.ChatInputActionButtonApps]:1, [M.ChatInputActionButtonGiftOrThread]:1, [M.ChatInputSendButton]:1, [M.VoiceMessageButton]:1, [M.PrivateChannelButtons]:1, [M.UserProfileContactButtons]:1, [M.AppContainer]:1, [M.MessagesHeader]:1, [M.YouBannerDecorations]:1,
+        [M.ContextMenuItem]:1, [M.SegmentedControlState]:1, [M.SegmentedControlItem]:1, [M.UserProfileHeaderName]:1, [M.GuildSearchAndInvite]:1, [M.GuildActionSheetHeader]:1, [M.GuildActionSheetTabItems]:1, [M.GuildActionSheetActions]:1, [M.GuildActionSheetEmojiSection]:1,
+        [M.Tabs]:1, [M.TabItem]:1, [M.UserProfileMutuals]:1, [M.UserProfileAboutMeCard]:1, [M.UserProfileRolesCard]:1, [M.UserProfileConnections]:1, [M.UserProfileNote]:1, [M.useMessagesSpecs]:1, [M.RedesignGuildHeader]:1,
+        [M.ChatBeginningRow]:1, [M.ChatInputExpressionButton]:1, [M.UserProfileCustomStatusBubble]:1, [M.UserProfileYourFriendsCard]:1, [M.BalanceWidgetMenu]:1, [M.ChannelListStickyHeader]:1, [M.ChannelDetailsNavigationBar]:1, [M.useSearchSegmentedControlState]:1, [M.useMemberListAction]:1, [M.LongPressMessageActionSheet]:1, [M.EmojiRow]:1};
     const hideEdit = {on:false, top:false, last:null};
     // Labels of the profile menu's removable items while removal mode draws them (ContextMenuItem only gets the label).
     const hideMenuLabels = new Map();
@@ -11299,7 +11800,7 @@
         const name = hideSpotTitle(key), title = tr("Remove this button?");
         const body = tr("{name} disappears right away. You can bring it back any time in Neptune, under Remove anything.", {name});
         const confirm = () => { setSpotHidden(key, true); haptic("IMPACT_MEDIUM"); };
-        const alerts = inspectedExport(5618, "default");
+        const alerts = inspectedExport(M.AlertActionCreators, "default");
         if (alerts && typeof alerts.show === "function") {
             try { alerts.show({title, body, confirmText:tr("Remove"), cancelText:tr("Cancel"), onConfirm:confirm}); return; } catch (_) {}
         }
@@ -11322,7 +11823,7 @@
             backgroundColor:"#f23f43", borderWidth:2, borderColor:"#ffffff", elevation:6}};
     // The red X on its own: the one place a tap asks to remove the spot. before() runs first (the profile menu closes itself).
     function HideBadge(props) {
-        const Press = RN.Pressable || RN.TouchableOpacity || RN.View, X = inspectedExport(11734, "XSmallBoldIcon");
+        const Press = RN.Pressable || RN.TouchableOpacity || RN.View, X = inspectedExport(M.XSmallBoldIcon, "XSmallBoldIcon");
         const ask = () => { if (props.before) try { props.before(); } catch (_) {} askRemoveSpot(props.spot); };
         return el(Press, {style:props.style, onPress:ask, hitSlop:{top:12, bottom:12, left:12, right:12}, accessibilityRole:"button",
             accessibilityLabel:tr("Remove: {name}", {name:hideSpotTitle(props.spot)})},
@@ -11387,13 +11888,13 @@
     // Discord's Settings list (SettingsList 16609) reads its rows through toSettingListItems (16612) and redraws when its
     // blocklist (SettingBlocklistStore 16433) changes, so removed rows are left out there and a fresh blocklist redraws it.
     function settingTitle(key) {
-        try { const get = inspectedExport(16432, "getCachedSettingTitle"), title = typeof get === "function" ? get(key) : null; if (typeof title === "string" && title) return title; } catch (_) {}
+        try { const get = inspectedExport(M.SettingHookHarness, "getCachedSettingTitle"), title = typeof get === "function" ? get(key) : null; if (typeof title === "string" && title) return title; } catch (_) {}
         const words = key.replace(/^VENUS_/, "").replace(/_ROW$/, "").toLowerCase().replace(/_/g, " ");
         return words.charAt(0).toUpperCase() + words.slice(1);
     }
     function pokeSettingsList() {
         try {
-            const store = inspectedExport(16433, "default"), state = store && typeof store.getState === "function" ? store.getState() : null;
+            const store = inspectedExport(M.SettingBlocklistStore, "default"), state = store && typeof store.getState === "function" ? store.getState() : null;
             if (state && typeof store.setState === "function") store.setState({blocklist:new Set(state.blocklist || [])});
         } catch (_) {}
     }
@@ -11469,7 +11970,7 @@
         if (spotHidden("profile.more")) return null;
         const edit = hideEditing();
         if (!edit && !settings.hideAnythingSpots) return rendered;
-        const Menu = inspectedExport(9991, "ContextMenu");
+        const Menu = inspectedExport(M.ContextMenu, "ContextMenu");
         if (!Menu) return rendered;
         const labels = profileMenuLabels();
         if (edit) hideMenuLabels.clear();
@@ -11589,8 +12090,8 @@
     function dmIconSpots() {
         if (hideDmIcons && hideDmIcons.size >= 7) return hideDmIcons;
         const map = new Map();
-        [[9041, "PhoneCallIcon", "dm.call"], [9623, "PhoneHangUpIcon", "dm.call"], [6771, "VoiceNormalIcon", "dm.call"], [10869, "VideoIcon", "dm.video"],
-            [13804, "VideoDenyIcon", "dm.video"], [7367, "MagnifyingGlassIcon", "dm.search"], [10676, "SettingsIcon", "dm.options"]].forEach(([id, name, key]) => { const Icon = inspectedExport(id, name); if (Icon) map.set(Icon, key); });
+        [[M.PhoneCallIcon, "PhoneCallIcon", "dm.call"], [9623, "PhoneHangUpIcon", "dm.call"], [M.VoiceNormalIcon, "VoiceNormalIcon", "dm.call"], [M.VideoIcon, "VideoIcon", "dm.video"],
+            [13804, "VideoDenyIcon", "dm.video"], [M.MagnifyingGlassIcon, "MagnifyingGlassIcon", "dm.search"], [M.SettingsIcon, "SettingsIcon", "dm.options"]].forEach(([id, name, key]) => { const Icon = inspectedExport(id, name); if (Icon) map.set(Icon, key); });
         return hideDmIcons = map;
     }
     function iconSpot(node, depth, icons) {
@@ -11604,8 +12105,8 @@
     // IconButton), and Add Friend is the FriendRequestButton, the one element given a ButtonComponent.
     function profileSpot(node) {
         const props = node.props, icon = props.icon, type = icon && typeof icon === "object" ? icon.type : null;
-        if (type && type === inspectedExport(9041, "PhoneCallIcon")) return "profile.call";
-        if (type && type === inspectedExport(6741, "ChatIcon")) return "profile.message";
+        if (type && type === inspectedExport(M.PhoneCallIcon, "PhoneCallIcon")) return "profile.call";
+        if (type && type === inspectedExport(M.ChatIcon, "ChatIcon")) return "profile.message";
         return props.ButtonComponent && props.user && "hasCustomProfileTheme" in props ? "profile.addFriend" : null;
     }
     // The Messages tab header (MessagesHeader 18181): search and new message are IconButtons (new message's icon is
@@ -11613,12 +12114,12 @@
     function messagesSpot(node) {
         const type = node.type;
         if (!type || typeof type === "string") return null;
-        if (type === inspectedExport(8041, "IconButton")) {
+        if (type === inspectedExport(M.IconButton, "IconButton")) {
             const icon = node.props.icon;
-            return icon && typeof icon === "object" && icon.type === inspectedExport(10001, "PlusLargeIcon") ? "messages.newDM" : "messages.search";
+            return icon && typeof icon === "object" && icon.type === inspectedExport(M.PlusLargeIcon, "PlusLargeIcon") ? "messages.newDM" : "messages.search";
         }
-        if (type === inspectedExport(5724, "Button")) return "messages.addFriend";
-        if (type === inspectedExport(18182, "default")) return "messages.requests";
+        if (type === inspectedExport(M.Button, "Button")) return "messages.addFriend";
+        if (type === inspectedExport(M.MessageRequestsButton, "default")) return "messages.requests";
         return null;
     }
     // The message bar's actions (ChatInputActions 13115) hold the attach button next to Apps and gift/thread, which are
@@ -11627,15 +12128,15 @@
     function chatAttachSpot(node) {
         const type = node.type;
         if (!type || typeof type === "string") return null;
-        if (type === inspectedExport(9991, "ContextMenu")) return "chat.attach";
+        if (type === inspectedExport(M.ContextMenu, "ContextMenu")) return "chat.attach";
         const Icon = node.props.IconComponent;
-        return Icon && (Icon === inspectedExport(13120, "MediaKeyboardButtonIcon") || Icon === inspectedExport(6757, "ImageIcon")) ? "chat.attach" : null;
+        return Icon && (Icon === inspectedExport(M.MediaKeyboardButtonIcon, "MediaKeyboardButtonIcon") || Icon === inspectedExport(M.ImageIcon, "ImageIcon")) ? "chat.attach" : null;
     }
     // Your profile's floating pill (YouBannerDecorations 9559) keys its buttons by name, like Hide extra buttons reads them.
     function youSpot(node) { const k = node.key; return k === "quests" || k === "shop" || k === "nitro" ? "you." + k : null; }
     // The ⋯ menu's rows are drawn by ContextMenuItem (14279), which only gets each item's label: the ones profileMenu marked
     // get the dashed outline and the X. Tapping the X closes the menu first, so the "Remove this button?" alert is on top.
-    function closeContextMenu() { try { const hide = inspectedExport(9993, "hideContextMenu"); if (typeof hide === "function") hide(); } catch (_) {} }
+    function closeContextMenu() { try { const hide = inspectedExport(M.ContextMenuState, "hideContextMenu"); if (typeof hide === "function") hide(); } catch (_) {} }
     // Every row of every context menu renders through this: (props) and (props, ref) calls skip the arguments object and
     // apply (Hermes HBC98: 38.1 -> 20.5 us per 100 rows, 1.86x).
     function menuItemMarked(rendered, props) {
@@ -11709,7 +12210,7 @@
     // Message requests (MessageRequestsButton 18182) only draws while there are some, so the header counts them too.
     function messageRequestCount() {
         try {
-            const a = inspectedExport(5379, "default"), b = inspectedExport(5380, "default");
+            const a = inspectedExport(M.MessageRequestStore, "default"), b = inspectedExport(M.SpamMessageRequestStore, "default");
             return (a && typeof a.getMessageRequestsCount === "function" ? a.getMessageRequestsCount() || 0 : 0) +
                 (b && typeof b.getSpamChannelsCount === "function" ? b.getSpamChannelsCount() || 0 : 0);
         } catch (_) { return 0; }
@@ -11717,7 +12218,7 @@
     function useMessageRequestCount() {
         const [count, setCount] = React.useState(messageRequestCount);
         React.useEffect(() => {
-            const stores = [inspectedExport(5379, "default"), inspectedExport(5380, "default")].filter(store => store && typeof store.addChangeListener === "function");
+            const stores = [inspectedExport(M.MessageRequestStore, "default"), inspectedExport(M.SpamMessageRequestStore, "default")].filter(store => store && typeof store.addChangeListener === "function");
             const update = () => setCount(messageRequestCount());
             stores.forEach(store => store.addChangeListener(update));
             update();
@@ -11745,7 +12246,7 @@
         if (!specs || typeof specs !== "object" || typeof specs.headerSize !== "number" || !enabled("hideAnything") || !messagesHeaderEmpty(count)) return specs;
         let entry = specsCache.get(specs);
         if (!entry) {
-            const button = inspectedExport(5729, "SMALL_BUTTON_HEIGHT"), row = typeof button === "number" ? button : 32;
+            const button = inspectedExport(M.ButtonConstants, "SMALL_BUTTON_HEIGHT"), row = typeof button === "number" ? button : 32;
             entry = Object.assign({}, specs, {headerSize:Math.max(0, specs.headerSize - row)});
             if (typeof specs.listTop === "number") entry.listTop = Math.max(0, specs.listTop - row);
             specsCache.set(specs, entry);
@@ -11762,7 +12263,7 @@
         if (typeof height !== "number" || !enabled("hideAnything") || !serverHeaderEmpty()) return height;
         // Only real servers have the row (not Favorites).
         if (!guild || typeof guild.id !== "string" || !SNOWFLAKE_15.test(guild.id)) return height;
-        const button = inspectedExport(5729, "SMALL_BUTTON_HEIGHT"), margin = inspectedExport(5747, "SEARCH_BAR_MARGIN_BOTTOM");
+        const button = inspectedExport(M.ButtonConstants, "SMALL_BUTTON_HEIGHT"), margin = inspectedExport(M.RedesignChannelListConstants, "SEARCH_BAR_MARGIN_BOTTOM");
         return Math.max(0, height - (typeof button === "number" ? button : 32) - (typeof margin === "number" ? margin : 0));
     }
     function guildHeaderHeight(orig, self, args) {
@@ -11788,7 +12289,7 @@
     function joinDateSpot(node) {
         const props = node.props, icon = props.icon;
         if (!icon || typeof icon !== "object" || !("themeType" in props) || !("accessibilityLabel" in props)) return null;
-        if (icon.type && icon.type === inspectedExport(10495, "ClydeIcon")) return "profile.discordJoined";
+        if (icon.type && icon.type === inspectedExport(M.ClydeIcon, "ClydeIcon")) return "profile.discordJoined";
         return icon.props && "guild" in icon.props ? "profile.serverJoined" : null;
     }
     function isBullet(node) { return !!node && !!node.props && node.props.accessibilityElementsHidden === true && typeof node.props.children === "string" && node.props.children.trim().length <= 2; }
@@ -11903,8 +12404,8 @@
     function serverHeaderSpot(node) {
         const type = node.type, props = node.props;
         if (!type || typeof type === "string") return null;
-        if (type === inspectedExport(8041, "IconButton")) return "onPressDisabled" in props ? "server.invite" : "server.events";
-        if (type === inspectedExport(5724, "Button")) return "server.search";
+        if (type === inspectedExport(M.IconButton, "IconButton")) return "onPressDisabled" in props ? "server.invite" : "server.events";
+        if (type === inspectedExport(M.Button, "Button")) return "server.search";
         return typeof props.onPressIn === "function" && typeof props.onPressOut === "function" ? "server.search" : null;
     }
     // GuildSearchAndInvite's default is a memo of a connector that only draws the module's own (local) GuildSearchAndInvite,
@@ -11943,9 +12444,9 @@
     // Boost, Invite and Notifications (GuildActionSheetTabItems 15344) are IconButtons: Boost by its gem icon (its label can be
     // a count), the others by Discord's own label.
     function guildTabSpot(node) {
-        if (node.type !== inspectedExport(8041, "IconButton")) return null;
+        if (node.type !== inspectedExport(M.IconButton, "IconButton")) return null;
         const icon = node.props.icon, label = node.props.label;
-        if (icon && typeof icon === "object" && icon.type && icon.type === inspectedExport(10072, "BoostGemIcon")) return "guild.boost";
+        if (icon && typeof icon === "object" && icon.type && icon.type === inspectedExport(M.BoostGemIcon, "BoostGemIcon")) return "guild.boost";
         if (typeof label !== "string" || !label) return null;
         // One probe lookup per button instead of up to three intl lookups; the table is rebuilt only when Discord's language
         // changes, and the first entry wins like the old ternary chain (Hermes HBC98 6.10 -> 4.39 us per 6 buttons, 1.39x).
@@ -12104,7 +12605,7 @@
         if (!out || !React || !enabled("hideAnything")) return out;
         const edit = hideEditing();
         if (!edit && !spotHidden("server.memberCount") && !spotHidden("server.community")) return out;
-        const Text = inspectedExport(5710, "Text"), community = discordText("1g9A/f");
+        const Text = inspectedExport(M.DesignText, "Text"), community = discordText("1g9A/f");
         return Text && community ? stickySubheader(out, 0, Text, community, edit) : out;
     }
     // A channel's details (ChannelDetailsNavigationBar 19512): its TransitionGroup draws NavigationHeader through renderItem,
@@ -12195,7 +12696,7 @@
     // The attach menu's buttons (MediaKeyboardBottomSheetActions 11401) are {text, IconComponent, onPress} in a row where each
     // grows to fill it, so the ones left share the width. In removal mode a marked button's icon carries the red X and a tap
     // asks to remove it. Matched by Discord's own icon, never by translated text; Files always stays, so the row is never empty.
-    const ATTACH_SPOTS = [[6776, "AppsIcon", "attach.apps"], [11397, "PollsIcon", "attach.polls"], [6757, "ImageIcon", "attach.photos"]];
+    const ATTACH_SPOTS = [[M.AppsIcon, "AppsIcon", "attach.apps"], [M.PollsIcon, "PollsIcon", "attach.polls"], [M.ImageIcon, "ImageIcon", "attach.photos"]];
     const attachMarks = new Map();
     function attachMarked(Icon, key) {
         let Marked = attachMarks.get(key);
@@ -12290,7 +12791,7 @@
     function sheetNitroSpot(node) {
         const type = node.type, props = node.props;
         if (!type || typeof type === "string" || typeof props.onPress !== "function") return null;
-        const icon = props.icon, wheel = inspectedExport(1188, "NitroWheel");
+        const icon = props.icon, wheel = inspectedExport(M.DesignVoid, "NitroWheel");
         if (wheel && icon && typeof icon === "object" && icon.type === wheel) return "sheets.nitro";
         if (typeof props.text === "string" && props.text && props.text === discordText("gl/XHJ")) return "sheets.nitro";
         return null;
@@ -12333,54 +12834,54 @@
     function hideAnythingHooks(id, exports) {
         if (!exports) return exports;
         switch (id) {
-            case 13115: return hookComponent(exports, hideTree(chatAttachSpot));
+            case M.ChatInputSendAndGiftButton: return hookComponent(exports, hideTree(chatAttachSpot));
             // The Get Nitro buttons in the emoji sheet (CustomEmojiContent 11075) and the sticker sheet (StickerDetailActionSheet 11148).
-            case 11075: return hookComponent(exports, hideTree(sheetNitroSpot));
-            case 11148: return hookComponent(exports, hideStickerSheet);
-            case 13121: return hookComponent(exports, hideWhole("chat.apps"));
-            case 13125: return hookComponent(exports, hideWhole("chat.gift"));
-            case 13139: return hookComponent(exports, hideWhole("chat.voice"));
-            case 13138: return exports.default ? replaceValue(exports, "default", propsComponent(exports.default, withoutVoiceButton)) : exports;
-            case 14622: return hookComponent(exports, hideTree(dmSpot));
-            case 15855: return hookComponent(exports, hideTree(profileSpot));
-            case 18181: return hookComponent(exports, hideTree(messagesSpot, messagesGone));
-            case 18180: return hookExport(exports, "default", messagesSpecs);
-            case 18285: return hookExport(exports, "useRedesignGuildHeaderHeight", guildHeaderHeight);
-            case 13541: return hookComponent(exports, profileTabsBar, "Tabs");
-            case 13542: return hookComponent(exports, segmentedItemMark, "TabItem");
-            case 15848: return hookComponent(exports, hideWhole("profile.mutuals"));
-            case 14731: return hookComponent(exports, aboutMeCard);
-            case 7642: return hookComponent(exports, rolesCard);
-            case 15820: return hookComponent(exports, hideWhole("profile.connections"), "UserProfileAccountConnectionsCard");
-            case 15734: return hookComponent(exports, noteSpot);
-            case 9559: return hookComponent(exports, hideTree(youSpot));
-            case 16408: return hookComponent(exports, appWithHideBar);
-            case 15639: return hookComponent(exports, profileMenu);
-            case 16611: return hookExport(exports, "renderSettingItem", settingItemMark);
-            case 16612: return hookExport(exports, "toSettingListItems", settingListItems);
-            case 11401: return exports.default ? replaceValue(exports, "default", propsComponent(exports.default, attachMenuSpots)) : exports;
-            case 15417: return hookComponent(exports, menuItemMark, "ContextMenuItem");
-            case 9212: return hookExport(exports, "useSegmentedControlState", segmentedState);
-            case 9214: return hookComponent(exports, segmentedItemMark, "SegmentedControlItem");
-            case 14721: return hookComponent(exports, primaryInfo);
-            case 13172: return hookComponent(exports, serverHeaderOuter);
-            case 15338: return hookComponent(exports, hideTree(guildHeaderSpot));
-            case 15344: return hookComponent(exports, hideTree(guildTabSpot));
-            case 15268: return hookComponent(hookComponent(exports, hideTree(guildRowSpot), "GuildUnreadAction"), hideTree(guildRowSpot), "GuildActionSheetSecondaryActions");
-            case 15352: return hookComponent(exports, hideWhole("guild.emoji"));
-            case 13382: return hookComponent(exports, chatBeginning);
-            case 13067: return hookComponent(exports, hideWhole("chat.emoji"));
-            case 14708: return hookComponent(exports, statusBubble);
-            case 19593: return hookComponent(exports, hideWhole("you.friends"));
-            case 17764: return hookComponent(exports, hideWhole("you.orbs"));
-            case 18287: return hookComponent(exports, channelStickyHeader);
-            case 19512: return hookComponent(exports, detailsBar);
-            case 19500: return hookExport(exports, "useSearchSegmentedControlState", searchTabsState);
-            case 12051: return hookExport(exports, "default", memberListAction);
-            case 11974: return hookComponent(exports, messageMenu);
-            case 12014: return hookComponent(exports, quickReactions);
-            case 17108: return hideQuestHooks(exports);
-            case 17203: return hideQuestDock(exports);
+            case M.CustomEmojiContent: return hookComponent(exports, hideTree(sheetNitroSpot));
+            case M.StickerDetailActionSheet: return hookComponent(exports, hideStickerSheet);
+            case M.ChatInputActionButtonApps: return hookComponent(exports, hideWhole("chat.apps"));
+            case M.ChatInputActionButtonGiftOrThread: return hookComponent(exports, hideWhole("chat.gift"));
+            case M.VoiceMessageButton: return hookComponent(exports, hideWhole("chat.voice"));
+            case M.ChatInputSendButton: return exports.default ? replaceValue(exports, "default", propsComponent(exports.default, withoutVoiceButton)) : exports;
+            case M.PrivateChannelButtons: return hookComponent(exports, hideTree(dmSpot));
+            case M.UserProfileContactButtons: return hookComponent(exports, hideTree(profileSpot));
+            case M.MessagesHeader: return hookComponent(exports, hideTree(messagesSpot, messagesGone));
+            case M.useMessagesSpecs: return hookExport(exports, "default", messagesSpecs);
+            case M.RedesignGuildHeader: return hookExport(exports, "useRedesignGuildHeaderHeight", guildHeaderHeight);
+            case M.Tabs: return hookComponent(exports, profileTabsBar, "Tabs");
+            case M.TabItem: return hookComponent(exports, segmentedItemMark, "TabItem");
+            case M.UserProfileMutuals: return hookComponent(exports, hideWhole("profile.mutuals"));
+            case M.UserProfileAboutMeCard: return hookComponent(exports, aboutMeCard);
+            case M.UserProfileRolesCard: return hookComponent(exports, rolesCard);
+            case M.UserProfileConnections: return hookComponent(exports, hideWhole("profile.connections"), "UserProfileAccountConnectionsCard");
+            case M.UserProfileNote: return hookComponent(exports, noteSpot);
+            case M.YouBannerDecorations: return hookComponent(exports, hideTree(youSpot));
+            case M.AppContainer: return hookComponent(exports, appWithHideBar);
+            case M.UserProfileOverflowMenu: return hookComponent(exports, profileMenu);
+            case M.SettingRenderer: return hookExport(exports, "renderSettingItem", settingItemMark);
+            case M.SettingScreens: return hookExport(exports, "toSettingListItems", settingListItems);
+            case M.MediaKeyboardBottomSheetActions: return exports.default ? replaceValue(exports, "default", propsComponent(exports.default, attachMenuSpots)) : exports;
+            case M.ContextMenuItem: return hookComponent(exports, menuItemMark, "ContextMenuItem");
+            case M.SegmentedControlState: return hookExport(exports, "useSegmentedControlState", segmentedState);
+            case M.SegmentedControlItem: return hookComponent(exports, segmentedItemMark, "SegmentedControlItem");
+            case M.UserProfileHeaderName: return hookComponent(exports, primaryInfo);
+            case M.GuildSearchAndInvite: return hookComponent(exports, serverHeaderOuter);
+            case M.GuildActionSheetHeader: return hookComponent(exports, hideTree(guildHeaderSpot));
+            case M.GuildActionSheetTabItems: return hookComponent(exports, hideTree(guildTabSpot));
+            case M.GuildActionSheetActions: return hookComponent(hookComponent(exports, hideTree(guildRowSpot), "GuildUnreadAction"), hideTree(guildRowSpot), "GuildActionSheetSecondaryActions");
+            case M.GuildActionSheetEmojiSection: return hookComponent(exports, hideWhole("guild.emoji"));
+            case M.ChatBeginningRow: return hookComponent(exports, chatBeginning);
+            case M.ChatInputExpressionButton: return hookComponent(exports, hideWhole("chat.emoji"));
+            case M.UserProfileCustomStatusBubble: return hookComponent(exports, statusBubble);
+            case M.UserProfileYourFriendsCard: return hookComponent(exports, hideWhole("you.friends"));
+            case M.BalanceWidgetMenu: return hookComponent(exports, hideWhole("you.orbs"));
+            case M.ChannelListStickyHeader: return hookComponent(exports, channelStickyHeader);
+            case M.ChannelDetailsNavigationBar: return hookComponent(exports, detailsBar);
+            case M.useSearchSegmentedControlState: return hookExport(exports, "useSearchSegmentedControlState", searchTabsState);
+            case M.useMemberListAction: return hookExport(exports, "default", memberListAction);
+            case M.LongPressMessageActionSheet: return hookComponent(exports, messageMenu);
+            case M.EmojiRow: return hookComponent(exports, quickReactions);
+            case M.useMobileQuestDock: return hideQuestHooks(exports);
+            case M.QuestDock: return hideQuestDock(exports);
         }
         return exports;
     }
@@ -12389,7 +12890,7 @@
         haptic("SELECTION");
         setHideEdit(true);
         try {
-            const ref = inspectedExport(5365, "getRootNavigationRef"), nav = ref && ref();
+            const ref = inspectedExport(M.RootNavigationRef, "getRootNavigationRef"), nav = ref && ref();
             const state = nav && typeof nav.getRootState === "function" ? nav.getRootState() : null, route = state && state.routes && state.routes[state.index];
             if (route && /settings/i.test(String(route.name))) nav.dispatch({type:"POP", payload:{count:1}, target:state.key});
         } catch (_) {}
@@ -12399,7 +12900,7 @@
     function HideAnythingHero(props) {
         const s = useThemed("hideHero", c => ({card:Object.assign({}, HIDE_HERO_DARK.card, {backgroundColor:c.CARD_BACKGROUND_DEFAULT}),
             badge:HIDE_HERO_DARK.badge, icon:HIDE_HERO_DARK.icon}), HIDE_HERO_DARK);
-        const Text = inspectedExport(5710, "Text"), Button = inspectedExport(5724, "Button"), X = venusIcon(10579, "XLargeIcon"), editing = hideEditing();
+        const Text = inspectedExport(M.DesignText, "Text"), Button = inspectedExport(M.Button, "Button"), X = venusIcon(M.XLargeIcon, "XLargeIcon"), editing = hideEditing();
         const line = (value, variant, color, fallback) => Text ? el(Text, {variant, color}, value) : el(RN.Text, {style:fallback}, value);
         const press = editing ? () => { haptic("SELECTION"); setHideEdit(false); } : startRemoving;
         const label = editing ? tr("Stop removing") : tr("Start removing");
@@ -12417,18 +12918,18 @@
         useSettings("hideAnything");
         const ui = reviewUI();
         if (!React || !RN) return null;
-        const on = enabled("hideAnything"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Row = ui.TableRow, Button = inspectedExport(5724, "Button");
+        const on = enabled("hideAnything"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Row = ui.TableRow, Button = inspectedExport(M.Button, "Button");
         const hidden = hiddenSpots(), removed = HIDE_SPOTS.filter(spot => hidden.has(spot[0])).concat(Array.from(hidden).filter(key => !HIDE_SPOT_KEYS[key])
-            .map(key => [key, /^settings\./.test(key) ? "settings" : "options", 10676, "SettingsIcon"]));
+            .map(key => [key, /^settings\./.test(key) ? "settings" : "options", M.SettingsIcon, "SettingsIcon"]));
         const icon = spot => rowIcon(spot[2], spot[3]);
         const groups = [
-            on ? null : offCard("status", venusIcon(10579, "XLargeIcon"), "hideAnything"),
+            on ? null : offCard("status", venusIcon(M.XLargeIcon, "XLargeIcon"), "hideAnything"),
             el(HideAnythingHero, {key:"hero", on}),
             removed.length && Row ? el(Group, {key:"removed", title:pl(removed.length, "{n} button removed", "{n} buttons removed")},
                 removed.map(spot => el(Row, {key:spot[0], label:hideSpotTitle(spot[0]), subLabel:hidePlaceTitle(spot[1]), icon:icon(spot), disabled:!on,
                     trailing:Button ? el(Button, {text:tr("Bring back"), size:"sm", variant:"secondary", disabled:!on, onPress:() => { haptic("SELECTION"); setSpotHidden(spot[0], false); }}) : undefined,
                     onPress:() => { haptic("SELECTION"); setSpotHidden(spot[0], false); }})).concat(removed.length > 1 ? [el(Row, {key:"all", label:tr("Bring everything back"),
-                    icon:rowIcon(17129, "UndoIcon"), disabled:!on, onPress:restoreAllSpots})] : [])) : null]
+                    icon:rowIcon(M.UndoIcon, "UndoIcon"), disabled:!on, onPress:restoreAllSpots})] : [])) : null]
             .concat(HIDE_PLACES.map(place => el(Group, {key:"place:" + place, title:hidePlaceTitle(place)},
                 HIDE_SPOTS.filter(spot => spot[1] === place).map(spot => Switch ? el(Switch, {key:spot[0], label:hideSpotTitle(spot[0]), icon:icon(spot),
                     value:hidden.has(spot[0]), disabled:!on, onValueChange:value => setSpotHidden(spot[0], value)}) : null))))
@@ -12439,7 +12940,7 @@
     let noQuestDock = null;
     function questDockHidden() { useSettings("hideAnything"); return spotHidden("you.questBanner"); }
     function hideQuestHooks(exports) {
-        const types = inspectedExport(6061, "AdCreativeType");
+        const types = inspectedExport(M.AdCreativeType, "AdCreativeType");
         if (!types || types.NO_FILL === undefined) return exports;
         noQuestDock = Object.freeze({type:types.NO_FILL});
         // These hooks take no argument and run on every render of the dock: the no-argument call skips the arguments
@@ -12484,7 +12985,7 @@
     // with Discord's own styles (useSharedMessageEmojiStyles 11068), which the phone's or the imported font draws.
     const sheetEmoji = {useStyles:undefined};
     function SystemSheetEmoji(props) {
-        if (sheetEmoji.useStyles === undefined) sheetEmoji.useStyles = inspectedExport(11068, "useSharedMessageEmojiStyles") || null;
+        if (sheetEmoji.useStyles === undefined) sheetEmoji.useStyles = inspectedExport(M.useSharedMessageEmojiStyles, "useSharedMessageEmojiStyles") || null;
         // Always called when found (it's a hook), so the hook count never changes between renders.
         const styles = typeof sheetEmoji.useStyles === "function" ? sheetEmoji.useStyles() || {} : {};
         const font = emojiSourceInUse === "file" ? {fontFamily:"VenusEmoji"} : null;
@@ -12721,7 +13222,7 @@
         valid.queued.delete(id);
         if (valid.tried.size >= 5000) valid.tried.delete(valid.tried.values().next().value);
         valid.tried.add(id);
-        const getUser = inspectedExport(7799, "getUser");
+        const getUser = inspectedExport(M.UserActionCreators, "getUser");
         let wait = 400;
         Promise.resolve().then(() => {
             if (knownUser(id)) return;
@@ -12789,7 +13290,7 @@
     const BACKGROUND_SERVICE_KEY = "venus-background";
     const bgKeepAlive = {active:false, title:"", content:"", socketHooked:false, pauseHooked:false, fg:null, setIsPaused:null};
     function isAppActive() {
-        const store = inspectedExport(2123, "default");
+        const store = inspectedExport(M.AppStateStore, "default");
         try {
             if (store && typeof store.getState === "function") return store.getState() === "active";
         } catch (_) {}
@@ -12813,10 +13314,10 @@
     function unpauseGateway() {
         let fn = bgKeepAlive.setIsPaused;
         if (typeof fn !== "function") {
-            const named = inspectedExport(15491, "setIsPaused");
+            const named = inspectedExport(M.PauseGatewaySocket, "setIsPaused");
             if (typeof named === "function") fn = named;
             else {
-                const def = inspectedExport(15491, "default");
+                const def = inspectedExport(M.PauseGatewaySocket, "default");
                 if (def && typeof def.setIsPaused === "function") fn = def.setIsPaused.bind(def);
             }
         }
@@ -12828,7 +13329,7 @@
         const pushListening = !!(settings.userNotifPush && userNotifHasTargets()) || removedPushing();
         const needed = questBusy || badgeBusy || pushListening;
         if (needed) unpauseGateway();
-        const fg = bgKeepAlive.fg || inspectedExport(10983, "default");
+        const fg = bgKeepAlive.fg || inspectedExport(M.ForegroundServiceManager, "default");
         if (!needed) {
             if (!bgKeepAlive.active) return;
             bgKeepAlive.active = false; bgKeepAlive.title = ""; bgKeepAlive.content = "";
@@ -12892,7 +13393,7 @@
     // NativeModules. Looking it up there found nothing and every check reported "allowed", even with
     // Android's notifications switched off for Discord, so the pushes were lost without any warning.
     function userNotifNativePerm() {
-        const turbo = inspectedExport(6543, "default");
+        const turbo = inspectedExport(M.NativePermissionManagerModule, "default");
         if (turbo && typeof turbo.getNotificationAuthorizationStatus === "function") return turbo;
         const native = RN && RN.NativeModules;
         return native && (native.NativePermissionManagerModule || native.NativePermissionManager) || null;
@@ -12924,7 +13425,7 @@
         return Promise.resolve(true);
     }
     function userNotifRequestPermissions(showFeedback) {
-        const ui = reviewUI(), pushMod = inspectedExport(13307, "default"), perm = userNotifNativePerm();
+        const ui = reviewUI(), pushMod = inspectedExport(M.PushNotification, "default"), perm = userNotifNativePerm();
         const openSystemSettings = () => {
             try { if (pushMod && typeof pushMod.openNotificationSettings === "function") { pushMod.openNotificationSettings(); return; } } catch (_) {}
             try { if (perm && typeof perm.openSettings === "function") perm.openSettings(); } catch (_) {}
@@ -12937,7 +13438,7 @@
         };
         const checkStatus = () => userNotifCheckPermissions().then(ok => {
             if (!ok) askEnableInSystem();
-            else if (showFeedback) reviewToast(ui, "Notification permission granted", venusIcon(7628,"CircleCheckIcon"));
+            else if (showFeedback) reviewToast(ui, "Notification permission granted", venusIcon(M.CircleCheckIcon,"CircleCheckIcon"));
             return ok;
         });
         if (perm && typeof perm.requestNotificationAuthorization === "function") {
@@ -12950,7 +13451,7 @@
                 const granted = !res || res === "granted" || (permsAndroid.RESULTS && res === permsAndroid.RESULTS.GRANTED);
                 userNotif.permissionGranted = granted; notify("userNotif");
                 if (!granted) askEnableInSystem();
-                else if (showFeedback) reviewToast(ui, "Notification permission granted", venusIcon(7628,"CircleCheckIcon"));
+                else if (showFeedback) reviewToast(ui, "Notification permission granted", venusIcon(M.CircleCheckIcon,"CircleCheckIcon"));
                 return granted;
             }, () => checkStatus());
         }
@@ -12962,7 +13463,7 @@
     // one silently replaced the one before it. A unique message_id inside userInfo keeps them all.
     let pushCounter = 0;
     function venusPush(title, body) {
-        const pushMod = inspectedExport(13307, "default");
+        const pushMod = inspectedExport(M.PushNotification, "default");
         if (!pushMod || typeof pushMod.presentLocalNotification !== "function") return false;
         const mid = "venus-" + Date.now().toString(36) + "-" + (++pushCounter);
         try {
@@ -12975,14 +13476,14 @@
         venusPush(title || tr("Activity notifications"), content);
     }
     function userNotifFriendIds() {
-        const store = userNotif.relationships || (userNotif.relationships = inspectedExport(5130, "default"));
+        const store = userNotif.relationships || (userNotif.relationships = inspectedExport(M.RelationshipStore, "default"));
         try {
             const list = store && typeof store.getFriendIDs === "function" ? store.getFriendIDs() : null;
             return Array.isArray(list) ? list.filter(id => typeof id === "string" && /^\d{17,20}$/.test(id)) : [];
         } catch (_) { return []; }
     }
     function userNotifIsFriend(id) {
-        const store = userNotif.relationships || (userNotif.relationships = inspectedExport(5130, "default"));
+        const store = userNotif.relationships || (userNotif.relationships = inspectedExport(M.RelationshipStore, "default"));
         try {
             if (store && typeof store.isFriend === "function") return !!store.isFriend(id);
             if (store && typeof store.getFriendIDs === "function") {
@@ -13002,7 +13503,7 @@
     // The chat you're looking at right now, while Discord is open: its messages and typing are already on screen.
     function userNotifInView(channelId) {
         if (!channelId || !isAppActive()) return false;
-        const store = inspectedExport(5091, "default");
+        const store = inspectedExport(M.SelectedChannelStore, "default");
         try {
             const current = store && (typeof store.getCurrentlySelectedChannelId === "function" ? store.getCurrentlySelectedChannelId() :
                 typeof store.getChannelId === "function" ? store.getChannelId() : null);
@@ -13010,7 +13511,7 @@
         } catch (_) { return false; }
     }
     function userNotifPersonName(id, fallbackUser) {
-        const store = userNotif.relationships || (userNotif.relationships = inspectedExport(5130, "default"));
+        const store = userNotif.relationships || (userNotif.relationships = inspectedExport(M.RelationshipStore, "default"));
         try {
             const nick = store && typeof store.getNickname === "function" && store.getNickname(id);
             if (typeof nick === "string" && nick.trim()) return nick.trim();
@@ -13027,7 +13528,7 @@
     function userNotifPlace(channelId, guildId) {
         const channel = channelId ? receivedChannel(channelId) : null;
         const gId = guildId || channel && (channel.guild_id || channel.guildId);
-        const guilds = userNotif.guilds || (userNotif.guilds = inspectedExport(5059, "default"));
+        const guilds = userNotif.guilds || (userNotif.guilds = inspectedExport(M.GuildStore, "default"));
         const guild = guilds && gId && typeof guilds.getGuild === "function" ? guilds.getGuild(gId) : null;
         const raw = channel && typeof channel.name === "string" ? channel.name : "";
         const shownName = raw && features.cleanChannels ? channelNameFormat(channel, raw) : raw;
@@ -13039,7 +13540,7 @@
     function userNotifSubscribeGuild(guildId, subFn) {
         if (typeof guildId !== "string" || !/^\d{17,20}$/.test(guildId) || userNotif.subscribedGuilds.has(guildId)) return;
         userNotif.subscribedGuilds.add(guildId);
-        const sub = subFn !== undefined ? subFn : inspectedExport(12049, "subscribeGuild");
+        const sub = subFn !== undefined ? subFn : inspectedExport(M.GuildSubscriptionsActionCreators, "subscribeGuild");
         try {
             if (typeof sub === "function") { sub(guildId); return; }
         } catch (_) {}
@@ -13062,8 +13563,8 @@
         if (!userNotifHasTargets()) return;
         const strangers = userNotifStrangers();
         if (!strangers.length) return;
-        const members = inspectedExport(5100, "default"), isMember = members && typeof members.isMember === "function" ? members : null;
-        const guilds = userNotif.guilds || (userNotif.guilds = inspectedExport(5059, "default"));
+        const members = inspectedExport(M.GuildMemberStore, "default"), isMember = members && typeof members.isMember === "function" ? members : null;
+        const guilds = userNotif.guilds || (userNotif.guilds = inspectedExport(M.GuildStore, "default"));
         if (!guilds) return;
         let ids = null;
         try {
@@ -13074,7 +13575,7 @@
             }
         } catch (_) {}
         if (!Array.isArray(ids)) return;
-        const sub = inspectedExport(12049, "subscribeGuild");
+        const sub = inspectedExport(M.GuildSubscriptionsActionCreators, "subscribeGuild");
         let asked = 0;
         for (let i = 0; i < ids.length && asked < 200; i++) {
             const guildId = ids[i];
@@ -13102,7 +13603,7 @@
         userNotif.shown++;
         userNotif.last = {text, vars};
         const content = tr(text, vars);
-        const ui = reviewUI(), Icon = venusIcon(9195, "BellIcon");
+        const ui = reviewUI(), Icon = venusIcon(M.BellIcon, "BellIcon");
         try {
             showToast(ui, "venus-user-notif:" + userNotif.shown, content, Icon);
         } catch (_) {}
@@ -13136,7 +13637,7 @@
         };
         userNotif.ids.forEach(seedId);
         if (!settings.userNotifFriends) return;
-        const store = userNotif.relationships || (userNotif.relationships = inspectedExport(5130, "default"));
+        const store = userNotif.relationships || (userNotif.relationships = inspectedExport(M.RelationshipStore, "default"));
         try {
             const list = store && typeof store.getFriendIDs === "function" ? store.getFriendIDs() : null;
             if (Array.isArray(list)) for (let i = 0; i < list.length; i++) {
@@ -13290,12 +13791,12 @@
         if (enabled("userNotif")) userNotifSubscribeGuilds();
         backgroundSync();
         notify("userNotif");
-        reviewToast(reviewUI(), "People list reset", venusIcon(7628,"CircleCheckIcon"));
+        reviewToast(reviewUI(), "People list reset", venusIcon(M.CircleCheckIcon,"CircleCheckIcon"));
     }
     function userNotifAvatarUri(user, size) {
         if (!user) return null;
         let uri = null;
-        const avatars = inspectedExport(1416, "default");
+        const avatars = inspectedExport(M.AvatarUtils, "default");
         try { if (avatars && typeof avatars.getUserAvatarURL === "function") uri = avatars.getUserAvatarURL(user, false, size || 64); } catch (_) {}
         if ((typeof uri !== "string" || !/^https?:\/\//.test(uri)) && typeof user.id === "string" && typeof user.avatar === "string" && user.avatar)
             uri = "https://cdn.discordapp.com/avatars/" + user.id + "/" + user.avatar + ".png?size=" + (size || 64);
@@ -13364,7 +13865,7 @@
         const ui = reviewUI();
         const [query, setQuery] = React.useState(""), [idDraft, setIdDraft] = React.useState(""), [, redraw] = React.useState(0);
         React.useEffect(() => {
-            const stores = [userStore, presenceStore, userNotif.relationships || (userNotif.relationships = inspectedExport(5130, "default"))].filter(Boolean);
+            const stores = [userStore, presenceStore, userNotif.relationships || (userNotif.relationships = inspectedExport(M.RelationshipStore, "default"))].filter(Boolean);
             const wake = () => redraw(n => n + 1);
             stores.forEach(s => { try { if (typeof s.addChangeListener === "function") s.addChangeListener(wake); } catch (_) {} });
             return () => stores.forEach(s => { try { if (typeof s.removeChangeListener === "function") s.removeChangeListener(wake); } catch (_) {} });
@@ -13374,7 +13875,7 @@
             button:Object.assign({}, USER_NOTIF_DARK.button, {backgroundColor:c.BACKGROUND_MOD_SUBTLE})}), USER_NOTIF_DARK);
         const ringColor = theme.ring && theme.ring.backgroundColor, rowColor = theme.row && theme.row.backgroundColor;
         const Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Row = ui.TableRow, Press = RN.Pressable || RN.View;
-        const CheckboxRow = inspectedExport(6801, "TableCheckboxRow"), SearchField = inspectedExport(7366, "SearchBar");
+        const CheckboxRow = inspectedExport(M.TableCheckboxRow, "TableCheckboxRow"), SearchField = inspectedExport(M.SearchBar, "SearchBar");
         const on = enabled("userNotif"), allFriends = !!settings.userNotifFriends;
         const friends = userNotifFriendIds(), friendSet = new Set(friends);
         const lookup = id => {
@@ -13441,16 +13942,16 @@
         const addById = () => {
             if (!on || !validDraft) return;
             const me = currentUser();
-            if (me && me.id === idText) { reviewToast(ui, "That's your own user ID", venusIcon(5923,"CircleInformationIcon")); return; }
+            if (me && me.id === idText) { reviewToast(ui, "That's your own user ID", venusIcon(M.CircleInformationIcon,"CircleInformationIcon")); return; }
             userNotifSetId(idText, true);
-            const getUser = inspectedExport(7799, "getUser");
+            const getUser = inspectedExport(M.UserActionCreators, "getUser");
             if (!knownUser(idText) && typeof getUser === "function") try { Promise.resolve(getUser(idText)).catch(() => {}); } catch (_) {}
             setIdDraft("");
         };
         const idInput = inputWithButton(ui, "input", {value:idText, keyboardType:"number-pad", maxLength:20, placeholder:tr("User ID"),
             onSubmitEditing:addById, returnKeyType:"done", editable:on, isDisabled:!on}, onIdText, "Add", addById, !on || !validDraft);
         const removeButton = id => el(Press, {style:[theme.button, {opacity:on ? 1 : 0.5}], accessibilityRole:"button", accessibilityLabel:tr("Stop watching"),
-            disabled:!on, hitSlop:{top:6, bottom:6, left:6, right:6}, onPress:on ? () => userNotifSetId(id, false) : undefined}, el(venusIcon(6886, "XSmallIcon"), {size:"sm"}));
+            disabled:!on, hitSlop:{top:6, bottom:6, left:6, right:6}, onPress:on ? () => userNotifSetId(id, false) : undefined}, el(venusIcon(M.XSmallIcon, "XSmallIcon"), {size:"sm"}));
         const customRows = customIds.map(id => {
             const entry = lookup(id), known = entry.name !== id;
             const sub = known ? [handle(entry), userNotifStatusName(entry.status)].filter(Boolean).join(" \u00b7 ") : tr("Not loaded yet");
@@ -13460,24 +13961,24 @@
         // Someone added by ID who hasn't loaded yet is a "#" here too, like their own row, not the first digit of the ID.
         const watchedUsers = userNotifWatchedIds().slice(0, 4).map(lookup).map(e => e.user || {id:e.id, username:e.name !== e.id ? e.name : "#"});
         const groups = [
-            on ? VenusStatusCard({key:"status", title:userNotifSummaryTitle(), IconComponent:venusIcon(9195, "BellIcon"),
+            on ? VenusStatusCard({key:"status", title:userNotifSummaryTitle(), IconComponent:venusIcon(M.BellIcon, "BellIcon"),
                 leading:userNotifAnyEvent() && watchedUsers.length ? avatarPile(watchedUsers, ringColor) : null, body:userNotifSummary()}) :
-                offCard("status", venusIcon(9195, "BellIcon"), "userNotif"),
+                offCard("status", venusIcon(M.BellIcon, "BellIcon"), "userNotif"),
             el(Group, {key:"events", title:tr("Notify me when they")},
-                switchRow(Switch, "userNotifStatus", "Change status", "Online, Idle, Do Not Disturb or Offline.", rowIcon(10612, "UserCircleIcon")),
-                switchRow(Switch, "userNotifMessages", "Send a message", "In DMs or in any server channel your client receives.", rowIcon(6741, "ChatIcon")),
-                switchRow(Switch, "userNotifTyping", "Start typing", "In DMs or in a channel you have open.", rowIcon(11435, "KeyboardIcon"))),
+                switchRow(Switch, "userNotifStatus", "Change status", "Online, Idle, Do Not Disturb or Offline.", rowIcon(M.UserCircleIcon, "UserCircleIcon")),
+                switchRow(Switch, "userNotifMessages", "Send a message", "In DMs or in any server channel your client receives.", rowIcon(M.ChatIcon, "ChatIcon")),
+                switchRow(Switch, "userNotifTyping", "Start typing", "In DMs or in a channel you have open.", rowIcon(M.KeyboardIcon, "KeyboardIcon"))),
             el(Group, {key:"push", title:tr("Outside Discord")},
-                switchRow(Switch, "userNotifPush", "Phone notifications", "Also notify you while Discord is closed. Keeps Discord connected, which uses more battery.", rowIcon(7286, "MobilePhoneIcon")),
+                switchRow(Switch, "userNotifPush", "Phone notifications", "Also notify you while Discord is closed. Keeps Discord connected, which uses more battery.", rowIcon(M.MobilePhoneIcon, "MobilePhoneIcon")),
                 settings.userNotifPush && userNotif.permissionGranted === false && Row ?
                     el(Row, {key:"perm", label:tr("Allow notification permission"), subLabel:tr("Android notifications are turned off for Discord. Tap to check or open system settings."),
-                        icon:rowIcon(10818, "BellSlashIcon"), variant:"danger", arrow:true, disabled:!on, onPress:() => userNotifRequestPermissions(true)}) : null),
+                        icon:rowIcon(M.BellSlashIcon, "BellSlashIcon"), variant:"danger", arrow:true, disabled:!on, onPress:() => userNotifRequestPermissions(true)}) : null),
             el(Group, {key:"log", title:tr("Log")},
-                logOpenRow(ui, nav, "open", tr("Activity log"), logs.activity, rowIcon(5928, "ClockIcon"), on),
+                logOpenRow(ui, nav, "open", tr("Activity log"), logs.activity, rowIcon(M.ClockIcon, "ClockIcon"), on),
                 logChoicesRow(ui, "choices", "userNotif", [
-                    ["userNotifLogStatus", tr("Status changes"), tr("Online, Idle, Do Not Disturb or Offline."), rowIcon(10612, "UserCircleIcon"), tr("Status")],
-                    ["userNotifLogMessages", tr("Messages"), tr("What they send, and where."), rowIcon(6741, "ChatIcon"), tr("Messages")],
-                    ["userNotifLogTyping", tr("Typing"), tr("Once a minute per person and chat."), rowIcon(11435, "KeyboardIcon"), tr("Typing")]], on)),
+                    ["userNotifLogStatus", tr("Status changes"), tr("Online, Idle, Do Not Disturb or Offline."), rowIcon(M.UserCircleIcon, "UserCircleIcon"), tr("Status")],
+                    ["userNotifLogMessages", tr("Messages"), tr("What they send, and where."), rowIcon(M.ChatIcon, "ChatIcon"), tr("Messages")],
+                    ["userNotifLogTyping", tr("Typing"), tr("Once a minute per person and chat."), rowIcon(M.KeyboardIcon, "KeyboardIcon"), tr("Typing")]], on)),
             el(RN.View, {key:"who", style:{gap:8}},
                 groupTitle("title", "Who to watch"),
                 venusSegmented({key:"choice", value:allFriends ? "all" : "picked", disabled:!on, onChange:setWho,
@@ -13512,9 +14013,9 @@
         if (!enabled("youBarSettings") || !RN) return null;
         // Looked up once they've all loaded, not on every render of the bar.
         if (!youBarParts) {
-            const Button = inspectedExport(18628, "default"), Icon = inspectedExport(10676, "SettingsIcon");
+            const Button = inspectedExport(M.YouBarButton, "default"), Icon = inspectedExport(M.SettingsIcon, "SettingsIcon");
             if (!Button || !Icon) return null;
-            const size = inspectedExport(17117, "YOU_BAR_BUTTON_ICON_SIZE") || 20;
+            const size = inspectedExport(M.YouBarConstants, "YOU_BAR_BUTTON_ICON_SIZE") || 20;
             youBarParts = {Button, Icon, style:{width:size, height:size}};
         }
         const nameplate = !!(props && props.hasNameplate);
@@ -13528,12 +14029,12 @@
         // Ensure SettingsRendererConfig (16434) and SettingListRenderer (16609) are initialized before
         // opening SettingsNavigator so VENUS_PLUGINS is registered even on first tap after app restart
         // and SettingsList is non-null so the page never renders a blank black screen (#58).
-        if (!status.menu) inspectedExport(16434, "SETTING_RENDERER_CONFIG");
-        if (!SettingsList) SettingsList = inspectedExport(16609, "SettingsList");
+        if (!status.menu) inspectedExport(M.SettingRendererConfig, "SETTING_RENDERER_CONFIG");
+        if (!SettingsList) SettingsList = inspectedExport(M.SettingsList, "SettingsList");
         const screen = status.menu ? (typeof target === "string" ? target : "VENUS_PLUGINS") : undefined;
-        const open = inspectedExport(8206, "openUserSettings");
+        const open = inspectedExport(M.UserSettingsActionCreators, "openUserSettings");
         try { if (typeof open === "function") { open(screen ? {screen} : undefined); return; } } catch (_) {}
-        try { const ref = inspectedExport(5365, "getRootNavigationRef"); const nav = ref && ref(); if (nav) nav.navigate("settings", screen ? {screen} : undefined); } catch (_) {}
+        try { const ref = inspectedExport(M.RootNavigationRef, "getRootNavigationRef"); const nav = ref && ref(); if (nav) nav.navigate("settings", screen ? {screen} : undefined); } catch (_) {}
     }
     function youBarButtons(orig, self, args) {
         // Always the same shape, so switching it on or off never remounts the bell.
@@ -13571,7 +14072,7 @@
     function accountSwitcherCurrentEntry() {
         const me = currentUser();
         if (!me || !me.id) return null;
-        const statuses = inspectedExport(13314, "MultiAccountTokenStatus");
+        const statuses = inspectedExport(M.MultiAccountStore, "MultiAccountTokenStatus");
         const validStatus = statuses && typeof statuses.VALID === "number" ? statuses.VALID : 2;
         return {id:me.id, avatar:me.avatar || null, username:me.username || "", discriminator:me.discriminator || "0", tokenStatus:validStatus};
     }
@@ -13580,14 +14081,14 @@
         if (!enabled("accountSwitcher")) return base;
         const entry = accountSwitcherCurrentEntry();
         if (!entry) return base;
-        const statuses = inspectedExport(13314, "MultiAccountTokenStatus");
+        const statuses = inspectedExport(M.MultiAccountStore, "MultiAccountTokenStatus");
         const invalidStatus = statuses && typeof statuses.INVALID === "number" ? statuses.INVALID : 0;
         const filtered = validOnly ? base.filter(u => u && u.tokenStatus !== invalidStatus) : base;
         if (filtered.some(u => u && u.id === entry.id)) return filtered;
         return [entry].concat(filtered);
     }
     function accountSwitcherStore() {
-        return accountSwitcher.store || (accountSwitcher.store = inspectedExport(13314, "default"));
+        return accountSwitcher.store || (accountSwitcher.store = inspectedExport(M.MultiAccountStore, "default"));
     }
     function accountSwitcherUsers() {
         const store = accountSwitcherStore();
@@ -13601,7 +14102,7 @@
     // Discord's saved data (Storage 510/511) is read asynchronously at startup. Until it has loaded, the saved
     // account list and tokens look empty, so nothing may be written yet.
     function accountSwitcherStorageReady() {
-        const storage = inspectedExport(510, "Storage");
+        const storage = inspectedExport(M.Storage, "Storage");
         return !storage || storage.hasLoaded !== false;
     }
     function accountSwitcherSync() {
@@ -13617,7 +14118,7 @@
         const storeReady = !!store && store._isInitialized === true && accountSwitcherStorageReady();
         const me = enabled("accountSwitcher") && storeReady ? currentUser() : null;
         if (me && me.id) {
-            const rawTokenMod = global.__r && global.__r(1098);
+            const rawTokenMod = global.__r && global.__r(M.TokenManager);
             const tokenMgr = rawTokenMod && typeof rawTokenMod.setToken === "function" ? rawTokenMod :
                 rawTokenMod && rawTokenMod.default && typeof rawTokenMod.default.setToken === "function" ? rawTokenMod.default : null;
             try {
@@ -13633,7 +14134,7 @@
                     // the gateway answered: the switch's LOGOUT clears its id, CONNECTION_OPEN sets the new one. Saving
                     // only when that id is the account UserStore shows keeps the next account's token from being filed
                     // under the last one, which made switching back connect as the wrong account and marked it expired.
-                    const auth = inspectedExport(502, "default");
+                    const auth = inspectedExport(M.AuthenticationStore, "default");
                     let session = null;
                     try { session = auth && typeof auth.getId === "function" ? auth.getId() : null; } catch (_) {}
                     if (typeof activeToken === "string" && activeToken && session === me.id && !tokenMgr.getToken(me.id) && !usedByOther)
@@ -13718,7 +14219,7 @@
     // refuses is marked expired (Discord's own MULTI_ACCOUNT_VALIDATE_TOKEN_FAILURE) and Add account opens to sign in
     // again; no answer at all (offline) switches as before.
     function accountSwitchCheck(userId, token) {
-        const http = inspectedExport(1287, "HTTP"), endpoints = inspectedExport(1071, "Endpoints");
+        const http = inspectedExport(M.HTTPUtils, "HTTP"), endpoints = inspectedExport(M.DiscordConstants, "Endpoints");
         if (!http || typeof http.get !== "function") return Promise.resolve("unknown");
         let status = 0;
         // Its own interceptResponse: Discord's global one (captcha, MFA screens) never sees this check.
@@ -13754,7 +14255,7 @@
             try { still = tokens.getToken(userId); } catch (_) {}
             // Signed in to it again while the check ran: switch with the new token.
             if (result !== "invalid" || still !== token) return orig.apply(self, args);
-            const d = inspectedExport(572, "default");
+            const d = inspectedExport(M.Dispatcher, "default");
             try { if (d && typeof d.dispatch === "function") d.dispatch({type:"MULTI_ACCOUNT_VALIDATE_TOKEN_FAILURE", userId}); } catch (_) {}
             notify("accountSwitcher");
             openAddAccountModal();
@@ -13795,12 +14296,12 @@
     // whenever it connects or changes, and when Discord comes back to the front.
     function accountSwitcherNativeUser(user) {
         if (!enabled("accountSwitcher")) return;
-        const me = user && typeof user.id === "string" && user.id ? user : currentUser(), push = inspectedExport(13307, "default");
+        const me = user && typeof user.id === "string" && user.id ? user : currentUser(), push = inspectedExport(M.PushNotification, "default");
         if (!me || typeof me.id !== "string" || !me.id || !push || typeof push.setCurrentUser !== "function") return;
         try { push.setCurrentUser(typeof me.username === "string" ? me.username : "", me.id); } catch (_) {}
     }
     function accountSwitcherNativeWatch() {
-        const d = inspectedExport(572, "default");
+        const d = inspectedExport(M.Dispatcher, "default");
         if (accountSwitcher.nativeWatch || !d || typeof d.subscribe !== "function") return;
         accountSwitcher.nativeWatch = true;
         // CONNECTION_OPEN carries the account that just signed in; the second write lands after Discord's own handlers.
@@ -13810,7 +14311,7 @@
     }
     // Sync again right away when the switch changes, instead of at Discord's next start.
     function accountSwitcherPushResync() {
-        const manager = inspectedExport(16255, "default");
+        const manager = inspectedExport(M.NotificationTokenManager, "default");
         try { if (manager && manager.token && manager.canSync && typeof manager.registerToken === "function") manager.registerToken(); } catch (_) {}
     }
     function hookIsStaffForMultiAccount(exports) {
@@ -13833,21 +14334,21 @@
     }
     function openAccountSwitcherSheet() {
         accountSwitcherSync();
-        const showSheet = inspectedExport(18606, "showYouAccountActionSheet");
+        const showSheet = inspectedExport(M.showYouAccountActionSheet, "showYouAccountActionSheet");
         try { if (typeof showSheet === "function") { showSheet(false); return; } } catch (_) {}
         openManageAccounts();
     }
     function openManageAccounts(screen) {
         accountSwitcherSync();
         if (!screen) {
-            const screens = inspectedExport(18613, "ManageAccountsScreens") || inspectedExport(18613, "ManageAccountsModalRoutes");
+            const screens = inspectedExport(M.ManageAccountsConstants, "ManageAccountsScreens") || inspectedExport(M.ManageAccountsConstants, "ManageAccountsModalRoutes");
             screen = screens && screens.MANAGE_ACCOUNTS || "manage_accounts";
         }
-        const openModal = inspectedExport(18611, "default");
+        const openModal = inspectedExport(M.openManageAccountsModal, "default");
         try { if (typeof openModal === "function") { openModal(screen); return; } } catch (_) {}
     }
     function openAddAccountModal() {
-        const screens = inspectedExport(18613, "ManageAccountsScreens") || inspectedExport(18613, "ManageAccountsModalRoutes");
+        const screens = inspectedExport(M.ManageAccountsConstants, "ManageAccountsScreens") || inspectedExport(M.ManageAccountsConstants, "ManageAccountsModalRoutes");
         const loginRoute = screens && screens.LOGIN || "login";
         openManageAccounts(loginRoute);
     }
@@ -13864,23 +14365,23 @@
     const REGISTRATION_ROUTES = ["REGISTER_IDENTITY", "REGISTER_DISPLAY_NAME", "REGISTER_ACCOUNT_INFORMATION", "VERIFY_PHONE",
         "AGE_GATE", "AGE_GATE_UNDERAGE", "COUNTRY_SELECT", "EXTERNAL_LINK"];
     function resetMultiAccountRegistration() {
-        const resetReg = inspectedExport(18085, "resetRegistration");
+        const resetReg = inspectedExport(M.RegistrationUIStore, "resetRegistration");
         try { if (typeof resetReg === "function") resetReg(); } catch (_) {}
     }
     function registerIdentityRoute() {
-        const auth = inspectedExport(1071, "AuthStates");
+        const auth = inspectedExport(M.DiscordConstants, "AuthStates");
         return auth && auth.REGISTER_IDENTITY || "register_identity";
     }
     function addAccountLogin(orig, self, args) {
         // Login itself calls useNavigation; calling it here too, before any early return, keeps the hook order
         // stable when Account switcher is toggled. Inside the Add account modal it's the modal's own stack.
-        const useNav = inspectedExport(1505, "useNavigation");
+        const useNav = inspectedExport(M.useStackNavigation, "useNavigation");
         let nav = null;
         try { if (typeof useNav === "function") nav = useNav(); } catch (_) {}
         const rendered = orig.apply(self, args);
         const props = args[0];
         if (!enabled("accountSwitcher") || !props || !props.isMultiAccount || !React) return rendered;
-        const LinkButton = inspectedExport(7268, "LinkButton");
+        const LinkButton = inspectedExport(M.Login, "LinkButton");
         if (typeof LinkButton !== "function" && !(LinkButton && LinkButton.$$typeof)) return rendered;
         const onRegister = () => {
             resetMultiAccountRegistration();
@@ -13929,14 +14430,14 @@
     function manageAccountsModalWithRegister(orig, self, args) {
         const rendered = orig.apply(self, args);
         if (!enabled("accountSwitcher") || !rendered || !React) return rendered;
-        const getAllAuthScreens = inspectedExport(18084, "getAllAuthScreens");
+        const getAllAuthScreens = inspectedExport(M.RegistrationStepsUtils, "getAllAuthScreens");
         if (typeof getAllAuthScreens !== "function") return rendered;
         let authScreens = null;
         try { authScreens = getAllAuthScreens(); } catch (_) {}
         if (!authScreens || typeof authScreens !== "object") return rendered;
-        const parts = {BackButtonWithTracking:inspectedExport(18092, "BackButtonWithTracking"), HeaderBackImage:inspectedExport(6830, "HeaderBackImage")};
-        const TrackRegistrationContext = inspectedExport(18082, "TrackRegistrationContext");
-        const getTrackRegTransition = inspectedExport(18092, "getTrackRegTransition");
+        const parts = {BackButtonWithTracking:inspectedExport(M.RegistrationUtils, "BackButtonWithTracking"), HeaderBackImage:inspectedExport(M.NavigatorHeader, "HeaderBackImage")};
+        const TrackRegistrationContext = inspectedExport(M.Auth, "TrackRegistrationContext");
+        const getTrackRegTransition = inspectedExport(M.RegistrationUtils, "getTrackRegTransition");
         let patched = false;
         const tree = cloneTree(rendered, function (node, nodeProps) {
             if (patched) return nodeProps;
@@ -13977,8 +14478,8 @@
         const wrapRegister = function (orig, self, args) {
             if (!enabled("accountSwitcher") || !currentUser() || accountSwitcher.registering) return orig.apply(self, args);
             accountSwitcherSync();
-            const d = inspectedExport(572, "default");
-            const authActions = inspectedExport(5858, "default");
+            const d = inspectedExport(M.Dispatcher, "default");
+            const authActions = inspectedExport(M.AuthenticationActionCreators, "default");
             if (!d || typeof d.dispatch !== "function" || !authActions || typeof authActions.switchAccountToken !== "function") {
                 return orig.apply(self, args);
             }
@@ -14005,7 +14506,7 @@
             return Promise.resolve(res).then(val => {
                 restore();
                 // A token equal to the signed-in one would only reconnect to the same account; never switch to it.
-                const tokenMgr = inspectedExport(1098, "getToken") ? global.__r(1098) : null;
+                const tokenMgr = inspectedExport(M.TokenManager, "getToken") ? global.__r(M.TokenManager) : null;
                 let activeToken = null;
                 try { activeToken = tokenMgr ? tokenMgr.getToken() : null; } catch (_) {}
                 if (capturedToken && capturedToken !== activeToken) {
@@ -14028,7 +14529,7 @@
     // requests made while signed in now go out signed out, like the Add account login.
     function isSignUpUrl(url) {
         if (typeof url !== "string") return false;
-        const endpoints = inspectedExport(1071, "Endpoints");
+        const endpoints = inspectedExport(M.DiscordConstants, "Endpoints");
         const register = endpoints && endpoints.REGISTER || "/auth/register";
         const registerPhone = endpoints && endpoints.REGISTER_PHONE || "/auth/register/phone";
         return url === register || url === registerPhone;
@@ -14051,9 +14552,9 @@
         const me = currentUser();
         if (me && me.id === userId) return;
         accountSwitcherSync();
-        const rawActions = global.__r && global.__r(13318);
+        const rawActions = global.__r && global.__r(M.MultiAccountActionCreators);
         const actions = rawActions && typeof rawActions.switchAccount === "function" ? rawActions : rawActions && rawActions.default;
-        const locs = inspectedExport(13315, "MultiAccountSwitchLocation");
+        const locs = inspectedExport(M.MultiAccountConstants, "MultiAccountSwitchLocation");
         const location = locs && (locs.MANAGE_ACCOUNTS_MODAL || locs.YOU_ACCOUNT_ACTION_SHEET) || "manage_accounts_modal";
         try {
             if (actions && typeof actions.switchAccount === "function") {
@@ -14066,7 +14567,7 @@
         if (typeof userId !== "string" || !userId) return;
         const me = currentUser();
         if (me && me.id === userId) return;
-        const rawActions = global.__r && global.__r(13318);
+        const rawActions = global.__r && global.__r(M.MultiAccountActionCreators);
         const actions = rawActions && typeof rawActions.removeAccount === "function" ? rawActions : rawActions && rawActions.default;
         try { if (actions && typeof actions.removeAccount === "function") actions.removeAccount(userId); } catch (_) {}
         notify("accountSwitcher");
@@ -14076,9 +14577,9 @@
         useSettings("accountSwitcherYouBar");
         if (!enabled("accountSwitcher") || !settings.accountSwitcherYouBar || !RN) return null;
         if (!accountSwitcher.youBarParts) {
-            const Button = inspectedExport(18628, "default"), Icon = inspectedExport(6759, "GroupIcon") || inspectedExport(10612, "UserCircleIcon");
+            const Button = inspectedExport(M.YouBarButton, "default"), Icon = inspectedExport(M.GroupIcon, "GroupIcon") || inspectedExport(M.UserCircleIcon, "UserCircleIcon");
             if (!Button || !Icon) return null;
-            const size = inspectedExport(17117, "YOU_BAR_BUTTON_ICON_SIZE") || 20;
+            const size = inspectedExport(M.YouBarConstants, "YOU_BAR_BUTTON_ICON_SIZE") || 20;
             accountSwitcher.youBarParts = {Button, Icon, style:{width:size, height:size}};
         }
         const nameplate = !!(props && props.hasNameplate);
@@ -14093,7 +14594,7 @@
     // left alone, and Discord's own validateMultiAccountTokens then checks every new sign-in.
     const ACCOUNTS_KIND = "venus-accounts", ACCOUNTS_FORMAT = 1, ACCOUNT_ID = /^\d{17,20}$/;
     function accountTokens() {
-        const raw = global.__r && global.__r(1098);
+        const raw = global.__r && global.__r(M.TokenManager);
         return raw && typeof raw.setToken === "function" ? raw : raw && raw.default && typeof raw.default.setToken === "function" ? raw.default : null;
     }
     function accountsReady() {
@@ -14121,9 +14622,9 @@
             const toClipboard = () => {
                 const clip = reviewUI().clipboard || RN && RN.Clipboard;
                 try { clip.setString(text); } catch (_) { showProblem("Couldn't export accounts", tr("Try again in a moment.")); return; }
-                reviewToast(reviewUI(), "Accounts copied", venusIcon(5919, "CopyIcon"));
+                reviewToast(reviewUI(), "Accounts copied", venusIcon(M.CopyIcon, "CopyIcon"));
             };
-            const saveDocuments = inspectedExport(10931, "saveDocuments"), dir = cacheDir();
+            const saveDocuments = inspectedExport(M.DocumentPicker, "saveDocuments"), dir = cacheDir();
             if (!files || typeof saveDocuments !== "function" || !dir) { toClipboard(); return; }
             const name = "venus-accounts-" + backupDate(Date.now()) + ".json", path = dir + "/" + name;
             const cleanup = () => { try { if (typeof files.removeFile === "function") files.removeFile(path); else files.writeFile("cache", name, "", "utf8"); } catch (_) {} };
@@ -14133,7 +14634,7 @@
                     const first = Array.isArray(result) ? result[0] : result;
                     if (first && first.error) throw new Error(String(first.error));
                     cleanup();
-                    reviewToast(reviewUI(), "Accounts exported", venusIcon(7628, "CircleCheckIcon"));
+                    reviewToast(reviewUI(), "Accounts exported", venusIcon(M.CircleCheckIcon, "CircleCheckIcon"));
                 }).catch(error => { cleanup(); if (!pickerCancelled(error)) showProblem("Couldn't export accounts", tr("Try again in a moment.")); });
         });
     }
@@ -14146,7 +14647,7 @@
         const store = accountsReady(), tokens = accountTokens();
         if (!store || !tokens || typeof store.initialize !== "function") return {error:tr("Try again in a moment.")};
         const state = store.getState() || {}, saved = Array.isArray(state.users) ? state.users.slice() : [];
-        const me = currentUser(), statuses = inspectedExport(13314, "MultiAccountTokenStatus");
+        const me = currentUser(), statuses = inspectedExport(M.MultiAccountStore, "MultiAccountTokenStatus");
         const checking = statuses && typeof statuses.VALIDATING === "number" ? statuses.VALIDATING : 1;
         // TokenManager.setToken(token, userId) makes that token the active sign-in too (it sets the main token before
         // saving the per-account copy), and saves it. Importing used to leave the last imported account's token as the
@@ -14175,7 +14676,7 @@
             if (typeof store.asyncPersist === "function") store.asyncPersist();
             if (typeof store.emitChange === "function") store.emitChange();
         } catch (_) { return {error:tr("Try again in a moment.")}; }
-        const validate = inspectedExport(13318, "validateMultiAccountTokens");
+        const validate = inspectedExport(M.MultiAccountActionCreators, "validateMultiAccountTokens");
         try { if (typeof validate === "function") validate(); } catch (_) {}
         notify("accountSwitcher");
         return {added};
@@ -14183,10 +14684,10 @@
     function accountsImportDone(text) {
         const result = accountsImportText(text);
         if (result.error) showProblem("Couldn't import accounts", result.error);
-        else reviewToast(reviewUI(), pl(result.added, "{n} account added", "{n} accounts added"), venusIcon(7628, "CircleCheckIcon"));
+        else reviewToast(reviewUI(), pl(result.added, "{n} account added", "{n} accounts added"), venusIcon(M.CircleCheckIcon, "CircleCheckIcon"));
     }
     function accountsImport() {
-        const pick = inspectedExport(10931, "pick"), keep = inspectedExport(10931, "keepLocalCopy"), types = inspectedExport(10931, "types");
+        const pick = inspectedExport(M.DocumentPicker, "pick"), keep = inspectedExport(M.DocumentPicker, "keepLocalCopy"), types = inspectedExport(M.DocumentPicker, "types");
         if (!files || typeof pick !== "function" || typeof keep !== "function") {
             const clip = reviewUI().clipboard || RN && RN.Clipboard;
             if (!clip || typeof clip.getString !== "function") return;
@@ -14226,7 +14727,7 @@
         const ui = reviewUI();
         React.useEffect(() => {
             accountSwitcherSync();
-            const validate = inspectedExport(13318, "validateMultiAccountTokens");
+            const validate = inspectedExport(M.MultiAccountActionCreators, "validateMultiAccountTokens");
             try { if (enabled("accountSwitcher") && typeof validate === "function") validate(); } catch (_) {}
             const wake = () => forceUpdate(n => n + 1);
             const stores = [userStore, accountSwitcherStore()].filter(Boolean);
@@ -14238,7 +14739,7 @@
         const on = enabled("accountSwitcher");
         const me = currentUser(), myId = me && me.id;
         const accounts = accountSwitcherUsers();
-        const statuses = inspectedExport(13314, "MultiAccountTokenStatus");
+        const statuses = inspectedExport(M.MultiAccountStore, "MultiAccountTokenStatus");
         const invalidStatus = statuses && typeof statuses.INVALID === "number" ? statuses.INVALID : 0;
         const validatingStatus = statuses && typeof statuses.VALIDATING === "number" ? statuses.VALIDATING : 1;
         const accountRows = accounts.length ? accounts.map(acc => {
@@ -14252,7 +14753,7 @@
                 acc.tokenStatus === validatingStatus ? tr("Checking session…") : tr("Tap to switch");
             return el(Row, {key:"acc:" + acc.id, label:displayName, subLabel:handle + statusText,
                 icon:avatarBubble(fullUser, 32, active ? "online" : acc.tokenStatus === invalidStatus ? "dnd" : null), disabled:!on,
-                trailing:active ? popIn("on:" + acc.id, el(venusIcon(7581, "CheckmarkSmallIcon"), {size:"md"})) : undefined,
+                trailing:active ? popIn("on:" + acc.id, el(venusIcon(M.CheckmarkSmallIcon, "CheckmarkSmallIcon"), {size:"md"})) : undefined,
                 onPress:() => {
                     if (active) { openAccountSwitcherSheet(); return; }
                     if (acc.tokenStatus === invalidStatus) { openAddAccountModal(); return; }
@@ -14264,26 +14765,26 @@
         }) : [];
         const groups = [
             on ? statusCard("status", accountSwitcherSummary(), {title:accounts.length > 1 ? pl(accounts.length, "{n} account", "{n} accounts") : accounts.length ? tr("One account so far") : tr("No saved accounts yet"),
-                IconComponent:venusIcon(6759, "GroupIcon"), leading:accounts.length ? avatarPile(accounts.slice(0, 4).map(acc => (myId && acc.id === myId ? me : userStore && userStore.getUser(acc.id)) || acc)) : null}) :
-                offCard("status", venusIcon(6759, "GroupIcon"), "accountSwitcher"),
+                IconComponent:venusIcon(M.GroupIcon, "GroupIcon"), leading:accounts.length ? avatarPile(accounts.slice(0, 4).map(acc => (myId && acc.id === myId ? me : userStore && userStore.getUser(acc.id)) || acc)) : null}) :
+                offCard("status", venusIcon(M.GroupIcon, "GroupIcon"), "accountSwitcher"),
             el(Group, {key:"accounts", title:tr("Accounts")},
                 accountRows,
-                Row ? el(Row, {key:"add", label:tr("Add account"), subLabel:tr("Sign in to another Discord account on this phone."), icon:rowIcon(5909, "UserPlusIcon"),
+                Row ? el(Row, {key:"add", label:tr("Add account"), subLabel:tr("Sign in to another Discord account on this phone."), icon:rowIcon(M.UserPlusIcon, "UserPlusIcon"),
                     arrow:true, disabled:!on || accounts.length >= multiAccountLimit(), onPress:openAddAccountModal}) : null,
-                Row ? el(Row, {key:"export", label:tr("Export accounts"), subLabel:tr("Save your accounts and their sign-ins to a file, for another phone or a fresh install."), icon:rowIcon(5921, "DownloadIcon"),
+                Row ? el(Row, {key:"export", label:tr("Export accounts"), subLabel:tr("Save your accounts and their sign-ins to a file, for another phone or a fresh install."), icon:rowIcon(M.DownloadIcon, "DownloadIcon"),
                     arrow:true, disabled:!on || !accounts.length, onPress:accountsExport}) : null,
-                Row ? el(Row, {key:"import", label:tr("Import accounts"), subLabel:tr("Add accounts from an export, without signing in again."), icon:rowIcon(10068, "UploadIcon"),
+                Row ? el(Row, {key:"import", label:tr("Import accounts"), subLabel:tr("Add accounts from an export, without signing in again."), icon:rowIcon(M.UploadIcon, "UploadIcon"),
                     arrow:true, disabled:!on || accounts.length >= multiAccountLimit(), onPress:accountsImport}) : null,
-                Row ? el(Row, {key:"manage", label:tr("Manage accounts"), subLabel:tr("Open Discord's account manager to reorder or remove accounts."), icon:rowIcon(10676, "SettingsIcon"),
+                Row ? el(Row, {key:"manage", label:tr("Manage accounts"), subLabel:tr("Open Discord's account manager to reorder or remove accounts."), icon:rowIcon(M.SettingsIcon, "SettingsIcon"),
                     arrow:true, disabled:!on, onPress:() => openManageAccounts()}) : null,
                 null),
             el(Group, {key:"notify", title:tr("Notifications")},
-                switchRow(Switch, "accountSwitcherNotify", "Notifications from every account", "Get notifications for all your saved accounts, not just the one you're using. Each one shows which account it's for.", rowIcon(9195, "BellIcon")),
-                settings.accountSwitcherNotify ? switchRow(Switch, "accountSwitcherNotifyOpen", "While Discord is open", "Also show your other accounts' notifications while you're using Discord. The account you're on keeps its in-app banners.", rowIcon(7286, "MobilePhoneIcon")) : null),
+                switchRow(Switch, "accountSwitcherNotify", "Notifications from every account", "Get notifications for all your saved accounts, not just the one you're using. Each one shows which account it's for.", rowIcon(M.BellIcon, "BellIcon")),
+                settings.accountSwitcherNotify ? switchRow(Switch, "accountSwitcherNotifyOpen", "While Discord is open", "Also show your other accounts' notifications while you're using Discord. The account you're on keeps its in-app banners.", rowIcon(M.MobilePhoneIcon, "MobilePhoneIcon")) : null),
             el(Group, {key:"shortcuts", title:tr("Shortcuts")},
-                switchRow(Switch, "accountSwitcherYouBar", "Button on the profile bar", "Shows a Switch accounts button next to the notifications bell on the bottom bar.", rowIcon(10612, "UserCircleIcon"))),
+                switchRow(Switch, "accountSwitcherYouBar", "Button on the profile bar", "Shows a Switch accounts button next to the notifications bell on the bottom bar.", rowIcon(M.UserCircleIcon, "UserCircleIcon"))),
             el(Group, {key:"shared", title:tr("Every account")},
-                switchRow(Switch, "accountSwitcherShare", "Same theme on every account", "Your theme and Nitro theme follow you when you switch. Neptune settings are always shared.", rowIcon(17306, "PaintPaletteIcon"))),
+                switchRow(Switch, "accountSwitcherShare", "Same theme on every account", "Your theme and Nitro theme follow you when you switch. Neptune settings are always shared.", rowIcon(M.PaintPaletteIcon, "PaintPaletteIcon"))),
             footnote("note", "Tap your avatar on the You tab, or hold the You tab, to switch from anywhere. Hold an account above to remove it.")];
         return settingsBody(ui, groups);
     }
@@ -14297,7 +14798,7 @@
         const user = currentUser();
         if (!user) return realLimits.normal;
         try {
-            const premium = split.premium || (split.premium = inspectedExport(2179, "default"));
+            const premium = split.premium || (split.premium = inspectedExport(M.PremiumUtils, "default"));
             const check = premium && premium.canUseIncreasedMessageLength;
             if (typeof check === "function") return check.call(premium, user) ? realLimits.premium : realLimits.normal;
         } catch (_) {}
@@ -14407,7 +14908,7 @@
         const channel = receivedChannel(channelId);
         const slowmode = channel && Number(channel.rateLimitPerUser) || 0;
         if (slowmode <= 0) return 1000;
-        const canBypass = split.canBypassSlowmode || (split.canBypassSlowmode = inspectedExport(8974, "canBypassSlowmode"));
+        const canBypass = split.canBypassSlowmode || (split.canBypassSlowmode = inspectedExport(M.SlowmodeUtils, "canBypassSlowmode"));
         try { if (typeof canBypass === "function" && canBypass(channel)) return 1000; } catch (_) {}
         return Math.max(1000, slowmode * 1000 + 500);
     }
@@ -14525,7 +15026,7 @@
         const text = edit.content, ui = reviewUI();
         const copy = () => {
             try { (ui.clipboard || RN.Clipboard).setString(text); } catch (_) { return; }
-            reviewToast(ui, "Copied your edit", venusIcon(5919, "CopyIcon"));
+            reviewToast(ui, "Copied your edit", venusIcon(M.CopyIcon, "CopyIcon"));
         };
         const title = tr("This edit is too long");
         const body = tr("Edits can't be sent in parts, so they have to fit in one message: {count} of {limit} characters. Copy your edit to shorten it or send it as a new message.",
@@ -14543,7 +15044,7 @@
         const text = rest.join("\n"), ui = reviewUI();
         const copy = () => {
             try { (ui.clipboard || RN.Clipboard).setString(text); } catch (_) { return; }
-            reviewToast(ui, "Copied the rest of your message", venusIcon(5919, "CopyIcon"));
+            reviewToast(ui, "Copied the rest of your message", venusIcon(M.CopyIcon, "CopyIcon"));
         };
         const title = tr("Your long message didn't finish sending");
         const body = pl(rest.length, "{n} part wasn't sent. Copy it to paste it into the message box and send it again.",
@@ -14590,7 +15091,7 @@
         if (typeof importer !== "function") return importer;
         return function () {
             const result = importer.apply(this, arguments);
-            if (arguments[0] !== 9911 || !result || typeof result !== "object") return result;
+            if (arguments[0] !== M.useMessageMaxLength || !result || typeof result !== "object") return result;
             if (splitRealSource !== result) {
                 splitRealSource = result;
                 // Read at call time: the hooks on 9911 are only added once Discord's environment is ready.
@@ -14647,22 +15148,22 @@
         return [
             // FxTwitter and vxTwitter translate a post when its link ends in a language (/status/20/ja), and FxTwitter can show
             // just the media (g.), just the text (t.) or the file itself (d.).
-            ["x", "X (Twitter)", "#000000", [8514, "XNeutralIcon"], ["x.com", "twitter.com", "nitter.net", "xcancel.com", "nitter.poast.org", "nitter.privacyredirect.com",
+            ["x", "X (Twitter)", "#000000", [M.XNeutralIcon, "XNeutralIcon"], ["x.com", "twitter.com", "nitter.net", "xcancel.com", "nitter.poast.org", "nitter.privacyredirect.com",
                 "nitter.space", "nitter.tiekoetter.com", "lightbrd.com"], /^\/(?:[A-Za-z0-9_]{1,15}|i(?:\/web)?)\/status(?:es)?\/\d+/,
                 [["fxtwitter", "FxTwitter", fixMirror("fixupx.com", "fxtwitter.com"), {styles:{gallery:"g.", text:"t.", media:"d."}, lang:"fx", at:FIX_X_POST}],
                  ["vxtwitter", "vxTwitter", fixMirror("fixvx.com", "vxtwitter.com"), {styles:{media:"d."}, lang:"vx", at:FIX_X_POST}], FIXEMBED], {group:"social"}],
-            ["instagram", "Instagram", "#e1306c", [8518, "InstagramNeutralIcon"], ["instagram.com"], /^\/(?:(?:[\w.]+\/)?(?:p|reels?|tv|share(?:\/(?:p|reels?))?)\/[\w-]+|stories\/[\w.]+\/\d+)/,
+            ["instagram", "Instagram", "#e1306c", [M.InstagramNeutralIcon, "InstagramNeutralIcon"], ["instagram.com"], /^\/(?:(?:[\w.]+\/)?(?:p|reels?|tv|share(?:\/(?:p|reels?))?)\/[\w-]+|stories\/[\w.]+\/\d+)/,
                 [["oginstagram", "OGInstagram", {"instagram.com":"oginstagram.com"}], ["instafix", "InstaFix", {"instagram.com":"eeinstagram.com"}],
                  ["kkinstagram", "KKInstagram", {"instagram.com":"kkinstagram.com"}], ["vxinstagram", "vxInstagram", {"instagram.com":"vxinstagram.com"}], FIXEMBED], {group:"social"}],
-            ["tiktok", "TikTok", "#ee1d52", [13232, "TiktokNeutralIcon"], ["tiktok.com", "vm.tiktok.com", "vt.tiktok.com"],
+            ["tiktok", "TikTok", "#ee1d52", [M.TiktokNeutralIcon, "TiktokNeutralIcon"], ["tiktok.com", "vm.tiktok.com", "vt.tiktok.com"],
                 {"tiktok.com":/^\/(?:@[\w.-]+\/(?:video|photo)\/\d+|t\/\w+)/, "vm.tiktok.com":/^\/\w+/, "vt.tiktok.com":/^\/\w+/},
                 [["fxtiktok", "fxTikTok", {"tiktok.com":"tnktok.com", "vm.tiktok.com":"vm.tnktok.com", "vt.tiktok.com":"vt.tnktok.com"}, {styles:{full:"a.", gallery:"", media:"d."}}],
                  ["tiktxk", "tiktxk", {"tiktok.com":"tiktxk.com", "vm.tiktok.com":"vm.tiktxk.com", "vt.tiktok.com":"vt.tiktxk.com"}], FIXEMBED], {group:"video"}],
-            ["reddit", "Reddit", "#ff4500", [9530, "RedditNeutralIcon"], ["reddit.com", "redd.it"], {"reddit.com":/^\/(?:r|u|user)\/[\w-]+\/(?:comments|s)\/\w+/, "redd.it":/^\/\w{5,10}(?:$|[\/?#])/},
+            ["reddit", "Reddit", "#ff4500", [M.RedditNeutralIcon, "RedditNeutralIcon"], ["reddit.com", "redd.it"], {"reddit.com":/^\/(?:r|u|user)\/[\w-]+\/(?:comments|s)\/\w+/, "redd.it":/^\/\w{5,10}(?:$|[\/?#])/},
                 [["vxreddit", "vxReddit", {"reddit.com":"vxreddit.com", "redd.it":"vxreddit.com"}], ["fixreddit", "FixReddit", {"reddit.com":"fxreddit.seria.moe", "redd.it":"fxreddit.seria.moe"}],
                  ["rxddit", "rxddit", {"reddit.com":"rxddit.com", "redd.it":"rxddit.com"}], FIXEMBED],
                 {group:"social"}],
-            ["bluesky", "Bluesky", "#1185fe", [9528, "BlueskyNeutralIcon"], ["bsky.app"], /^\/profile\/[^\/\s]+\/post\/\w+/,
+            ["bluesky", "Bluesky", "#1185fe", [M.BlueskyNeutralIcon, "BlueskyNeutralIcon"], ["bsky.app"], /^\/profile\/[^\/\s]+\/post\/\w+/,
                 [["fxbsky", "FxBluesky", {"bsky.app":"fxbsky.app"}, {styles:{gallery:"g.", text:"t.", media:"d."}, lang:"bsky", at:/^\/profile\/[^\/\s?#]+\/post\/\w+(?:\/photo\/\d+)?\/?$/}],
                  ["vixbluesky", "VixBluesky", {"bsky.app":"bskx.app"}, {styles:{media:"r."}}], ["fixbluesky", "FixBluesky", {"bsky.app":"bsyy.app"}],
                  ["bskye", "bskye", {"bsky.app":"bskye.app"}]], {group:"social"}],
@@ -14671,7 +15172,7 @@
             // Tumblr (#87): fxtumblr shows the whole post, drawn as a picture, and can draw it dark.
             ["tumblr", "Tumblr", "#001935", "t", ["tumblr.com"], {"tumblr.com":/^\/[\w-]+\/\d+/, "*.tumblr.com":/^\/post\/\d+/},
                 [["fxtumblr", "fxtumblr", {"tumblr.com":"tpmblr.com", "*.tumblr.com":"*.tpmblr.com"}, {dark:"dark"}], FIXEMBED], {group:"social", sub:true}],
-            ["facebook", "Facebook", "#0866ff", [8516, "FacebookNeutralIcon"], ["facebook.com"],
+            ["facebook", "Facebook", "#0866ff", [M.FacebookNeutralIcon, "FacebookNeutralIcon"], ["facebook.com"],
                 /^\/(?:reel\/\d+|watch\/?\?|share\/[rvp]\/\w+|[\w.]+\/(?:videos|posts)\/[\w.-]+|story\.php|permalink\.php|groups\/[\w.]+\/(?:posts|permalink)\/\w+)/,
                 [["facebed", "facebed", {"facebook.com":"facebed.com"}]], {group:"social"}],
             ["mastodon", "Mastodon", "#6364ff", "M", ["mastodon.social", "mstdn.social", "mastodon.online", "mastodon.world", "mas.to", "mstdn.jp", "fosstodon.org",
@@ -14679,16 +15180,16 @@
                 [["fxmastodon", "FxMastodon", "https://fxmas.to/{host}{path}"]], {group:"social", off:true}],
             ["ptt", "PTT", "#1f1f1f", "PTT", ["ptt.cc"], /^\/bbs\/\w+\/M\.\d+\.A\.\w+\.html/,
                 [["fxptt", "fxptt", {"ptt.cc":"fxptt.seria.moe"}]], {group:"social"}],
-            ["youtube", "YouTube", "#ff0033", [9526, "YoutubeNeutralIcon"], ["youtube.com", "youtu.be", "music.youtube.com"],
+            ["youtube", "YouTube", "#ff0033", [M.YoutubeNeutralIcon, "YoutubeNeutralIcon"], ["youtube.com", "youtu.be", "music.youtube.com"],
                 {"youtube.com":/^\/(?:watch\?(?:[^#]*&)?v=[\w-]{11}|shorts\/[\w-]{11}|live\/[\w-]{11})/, "youtu.be":/^\/[\w-]{11}/, "music.youtube.com":/^\/watch\?(?:[^#]*&)?v=[\w-]{11}/},
                 [["koutube", "Koutube", {"youtube.com":"koutube.com", "youtu.be":"koutu.be", "music.youtube.com":"music.koutube.com"}], FIXEMBED], {group:"video", off:true}],
-            ["twitch", "Twitch clips", "#9146ff", [9532, "TwitchNeutralIcon"], ["twitch.tv", "clips.twitch.tv"],
+            ["twitch", "Twitch clips", "#9146ff", [M.TwitchNeutralIcon, "TwitchNeutralIcon"], ["twitch.tv", "clips.twitch.tv"],
                 {"twitch.tv":/^\/(?:[\w-]+\/)?clip\/[\w-]+/, "clips.twitch.tv":/^\/(?!embed\b)[\w-]{3,}/},
                 [["fxtwitch", "fxtwitch", {"twitch.tv":"fxtwitch.seria.moe", "clips.twitch.tv":"fxtwitch.seria.moe/clip"}], FIXEMBED], {group:"video"}],
             ["bilibili", "Bilibili", "#fb7299", "B", ["bilibili.com", "b23.tv"], {"bilibili.com":/^\/video\/\w+/, "b23.tv":/^\/\w+/},
                 [["bilifix", "BiliFix", {"bilibili.com":"vxbilibili.com", "b23.tv":"vxb23.tv"}], ["fxbilibili", "fxbilibili", {"bilibili.com":"fxbilibili.seria.moe", "b23.tv":"fxbilibili.seria.moe/b23"}],
                  FIXEMBED], {group:"video"}],
-            ["spotify", "Spotify", "#1db954", [18236, "SpotifyNeutralIcon"], ["open.spotify.com"], /^\/(?:intl-[\w-]+\/)?track\/\w+/,
+            ["spotify", "Spotify", "#1db954", [M.SpotifyNeutralIcon, "SpotifyNeutralIcon"], ["open.spotify.com"], /^\/(?:intl-[\w-]+\/)?track\/\w+/,
                 [["fxspotify", "FxSpotify", {"open.spotify.com":"fxspotify.com"}]], {group:"video", off:true}],
             // phixiv shows the title and tags in English, Chinese or Korean when the link starts with the language (/en/artworks/...).
             ["pixiv", "pixiv", "#0096fa", "P", ["pixiv.net"], /^\/(?:(?:[a-z]{2}(?:_[a-z]{2})?\/)?artworks\/\d+|member_illust\.php\?(?:[^#]*&)?illust_id=\d+)/,
@@ -15018,14 +15519,14 @@
         const target = voiceRejoin.pending;
         voiceRejoin.pending = null;
         if (!target || !enabled("voiceOptions") || !settings.voiceOptionsRejoin || Date.now() - target.at > VOICE_REJOIN_MS) return;
-        const actions = inspectedExport(6022, "default"), selected = inspectedExport(5091, "default"), store = channelStore || inspectedExport(5037, "default");
+        const actions = inspectedExport(M.SelectedChannelActionCreators, "default"), selected = inspectedExport(M.SelectedChannelStore, "default"), store = channelStore || inspectedExport(M.ChannelStore, "default");
         if (!actions || typeof actions.selectVoiceChannel !== "function" || !store) return;
         try { if (selected && typeof selected.getVoiceChannelId === "function" && selected.getVoiceChannelId()) return; } catch (_) {}
         let channel = null;
         try { channel = store.getChannel(target.channelId); } catch (_) {}
         if (!channel) return;
         if (!channel.guild_id) {
-            const calls = inspectedExport(7972, "default");
+            const calls = inspectedExport(M.CallStore, "default");
             let call = null;
             try { call = calls && typeof calls.getCall === "function" ? calls.getCall(target.channelId) : null; } catch (_) {}
             if (!call) return;
@@ -15035,18 +15536,18 @@
     }
     function voiceVolumeApply() {
         if (!enabled("voiceOptions") || !settings.voiceOptionsVolume) return;
-        const audio = inspectedExport(5550, "default");
+        const audio = inspectedExport(M.AudioActionCreators, "default");
         if (audio && typeof audio.setOutputVolume === "function") try { audio.setOutputVolume(settings.voiceOptionsVolumeLevel); } catch (_) {}
     }
     function voiceOptionsState(event) {
         if (!event || !enabled("voiceOptions") || settings.voiceOptionsOutput === "default") return;
-        const states = inspectedExport(1071, "RTCConnectionStates"), contexts = inspectedExport(5400, "MediaEngineContextTypes");
+        const states = inspectedExport(M.DiscordConstants, "RTCConnectionStates"), contexts = inspectedExport(M.MediaEngineContextTypes, "MediaEngineContextTypes");
         if (!states || event.state !== states.CONNECTED || contexts && event.context !== contexts.DEFAULT) return;
         later(voiceOutputApply, 0);
     }
     function voiceOutputApply() {
         if (!enabled("voiceOptions") || settings.voiceOptionsOutput === "default") return;
-        const store = inspectedExport(9232, "default"), choose = inspectedExport(9241, "setAudioOutputDevice"), types = inspectedExport(9233, "AudioDeviceType");
+        const store = inspectedExport(M.AudioManagerStore, "default"), choose = inspectedExport(M.AudioManagerActionCreator, "setAudioOutputDevice"), types = inspectedExport(M.NativeAudioManagerModule, "AudioDeviceType");
         if (!store || typeof choose !== "function" || !types || typeof store.getAudioDevices !== "function") return;
         try {
             const devices = store.getAudioDevices(), wanted = types[VOICE_OUTPUT_TYPES[settings.voiceOptionsOutput]];
@@ -15072,7 +15573,7 @@
     }
     function voiceSoundPatch() {
         if (voiceSoundPatched) return true;
-        const Sound = inspectedExport(10860, "MobileAudioSound"), proto = Sound && Sound.prototype;
+        const Sound = inspectedExport(M.MobileAudioSound, "MobileAudioSound"), proto = Sound && Sound.prototype;
         if (!proto || typeof proto.play !== "function" || typeof proto.playWithListener !== "function") return false;
         ["play", "playWithListener"].forEach(name => {
             const orig = proto[name];
@@ -15094,10 +15595,10 @@
     function voiceLeave(orig, self, args) {
         const channelId = voiceOptions.channelId, saved = settings.voiceOptionsExitSound;
         if (!channelId || voiceOptions.leaving || !enabled("voiceOptions") || !settings.voiceOptionsExit || !VOICE_SOUND_ID.test(saved) || !voiceNitro()) return orig.apply(self, args);
-        const http = inspectedExport(1287, "HTTP"), endpoints = inspectedExport(1071, "Endpoints");
+        const http = inspectedExport(M.HTTPUtils, "HTTP"), endpoints = inspectedExport(M.DiscordConstants, "Endpoints");
         if (!http || typeof http.post !== "function" || !endpoints || typeof endpoints.SEND_SOUNDBOARD_SOUND !== "function") return orig.apply(self, args);
         const cut = saved.indexOf(":"), guildId = saved.slice(0, cut), body = {sound_id:saved.slice(cut + 1)};
-        if (guildId !== String(inspectedExport(6690, "DEFAULT_SOUND_GUILD_ID"))) body.source_guild_id = guildId;
+        if (guildId !== String(inspectedExport(M.SoundboardConstants, "DEFAULT_SOUND_GUILD_ID"))) body.source_guild_id = guildId;
         let sent = null;
         try { sent = http.post({url:endpoints.SEND_SOUNDBOARD_SOUND(channelId), body}); } catch (_) {}
         if (!sent || typeof sent.then !== "function") return orig.apply(self, args);
@@ -15119,7 +15620,7 @@
         head:{flexDirection:"row", alignItems:"center", gap:4, paddingVertical:2}};
     // Every sound the store has loaded, one list per server with Discord's own first. Each is {id, name, emojiId, emojiName}.
     function voiceSoundLists() {
-        const store = inspectedExport(5397, "default"), defaultId = String(inspectedExport(6690, "DEFAULT_SOUND_GUILD_ID")), guilds = inspectedExport(5059, "default");
+        const store = inspectedExport(M.SoundboardStore, "default"), defaultId = String(inspectedExport(M.SoundboardConstants, "DEFAULT_SOUND_GUILD_ID")), guilds = inspectedExport(M.GuildStore, "default");
         let raw = null;
         try { raw = store && typeof store.getSounds === "function" ? store.getSounds() : null; } catch (_) {}
         const lists = new Map();
@@ -15146,7 +15647,7 @@
     function useVoiceSounds() {
         const [, refresh] = React.useState(0);
         React.useEffect(() => {
-            const store = inspectedExport(5397, "default"), fetchSounds = inspectedExport(11758, "maybeFetchSoundboardSounds");
+            const store = inspectedExport(M.SoundboardStore, "default"), fetchSounds = inspectedExport(M.SoundboardActionCreators, "maybeFetchSoundboardSounds");
             if (!voiceOptions.asked && typeof fetchSounds === "function") { voiceOptions.asked = true; try { fetchSounds(); } catch (_) {} }
             if (!store || typeof store.addChangeListener !== "function") return undefined;
             const fn = () => refresh(n => n + 1);
@@ -15157,7 +15658,7 @@
     }
     // The sound's own emoji (a custom one is an image, a standard one is text), or Discord's soundboard icon.
     function VoiceSoundEmoji(props) {
-        const Icon = venusIcon(13444, "SoundboardIcon"), sound = props.sound;
+        const Icon = venusIcon(M.SoundboardIcon, "SoundboardIcon"), sound = props.sound;
         if (sound.emojiId) return el(RN.Image, {style:{width:24, height:24}, source:{uri:"https://cdn.discordapp.com/emojis/" + sound.emojiId + ".webp?size=64&quality=lossless"}, accessible:false});
         if (sound.emojiName) return el(RN.Text, {style:{fontSize:20, width:24, textAlign:"center"}, accessible:false}, sound.emojiName);
         return el(RN.View, {style:{width:24, alignItems:"center"}}, el(Icon, {size:"sm", color:props.color}));
@@ -15169,17 +15670,17 @@
     }
     // On the page: one row with the picked sound (its emoji, name and server). It opens the sheet.
     function VoiceSoundPicker(props) {
-        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Chevron = venusIcon(7664, "ChevronSmallRightIcon"), data = useVoiceSounds(), saved = settings.voiceOptionsExitSound;
+        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Chevron = venusIcon(M.ChevronSmallRightIcon, "ChevronSmallRightIcon"), data = useVoiceSounds(), saved = settings.voiceOptionsExitSound;
         let current = null, currentGuild = "";
         data.lists.forEach((list, guild) => { const found = list.find(sound => sound.id === saved); if (found) { current = found; currentGuild = guild; } });
         return el(Group, {key:"sound"}, ui.TableRow ? el(ui.TableRow, {key:"current", label:current ? current.name : tr("Choose a sound"), subLabel:current ? data.name(currentGuild) : undefined,
-            icon:current && (current.emojiId || current.emojiName) ? el(VoiceSoundEmoji, {sound:current}) : rowIcon(13444, "SoundboardIcon"),
+            icon:current && (current.emojiId || current.emojiName) ? el(VoiceSoundEmoji, {sound:current}) : rowIcon(M.SoundboardIcon, "SoundboardIcon"),
             trailing:el(Chevron, {size:"sm"}), onPress:() => { if (!props.on) return; haptic("SELECTION"); openVoiceSounds(); }, disabled:!props.on}) : null);
     }
     function VoiceSoundSheet() {
         const [query, setQuery] = React.useState(""), [server, setServer] = React.useState(""), [width, setWidth] = React.useState(0);
-        const ui = reviewUI(), Text = inspectedExport(5710, "Text"), SearchField = inspectedExport(7366, "SearchBar"), Scroll = inspectedExport(6941, "BottomSheetScrollView");
-        const Press = RN.Pressable || RN.TouchableOpacity, Icon = venusIcon(13444, "SoundboardIcon");
+        const ui = reviewUI(), Text = inspectedExport(M.DesignText, "Text"), SearchField = inspectedExport(M.SearchBar, "SearchBar"), Scroll = inspectedExport(M.GorhomBottomSheet, "BottomSheetScrollView");
+        const Press = RN.Pressable || RN.TouchableOpacity, Icon = venusIcon(M.SoundboardIcon, "SoundboardIcon");
         const s = useThemed("voiceSounds", c => ({top:Object.assign({}, VOICE_SOUND_DARK.top, {backgroundColor:c.MOBILE_ACTIONSHEET_BACKGROUND || c.BACKGROUND_SURFACE_HIGH}),
             chip:Object.assign({}, VOICE_SOUND_DARK.chip, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}), chipOn:{borderColor:c.BACKGROUND_BRAND},
             initials:Object.assign({}, VOICE_SOUND_DARK.initials, {color:c.TEXT_DEFAULT}),
@@ -15216,7 +15717,7 @@
                     accessibilityLabel:data.name(guild), style:s.head},
                     Text ? el(Text, {variant:"text-sm/semibold", color:"text-muted", lineClamp:1, style:{flexShrink:1}}, data.name(guild)) :
                         el(RN.Text, {numberOfLines:1, style:{color:"#949ba4", fontSize:13, fontWeight:"600", flexShrink:1}}, data.name(guild)),
-                    capped ? el(venusIcon(7664, "ChevronSmallRightIcon"), {size:"xs"}) : null),
+                    capped ? el(venusIcon(M.ChevronSmallRightIcon, "ChevronSmallRightIcon"), {size:"xs"}) : null),
                 el(RN.View, {style:{flexDirection:"row", flexWrap:"wrap", gap:VOICE_GAP}}, (capped ? all.slice(0, columns * VOICE_PEEK) : all.slice(0, 60)).map(tile))));
         });
         const empty = !data.order.length ? footnote("empty", "Your sounds show up here once Discord has loaded them. Open the soundboard in a voice channel if the list is empty.") :
@@ -15488,7 +15989,7 @@
         useSettings("tenorGifs");
         const rendered = orig.apply(self, args), props = args[0];
         if (!enabled("tenorGifs") || !rendered || !React || !RN) return rendered;
-        const Field = inspectedExport(7366, "SearchBar");
+        const Field = inspectedExport(M.SearchBar, "SearchBar");
         if (!Field) return rendered;
         return gifReplace(rendered, node => node.type === Field, node => el(RN.View, {key:node.key != null ? node.key : "venusGifSearch", style:GIF_SEARCH_ROW},
             el(RN.View, {style:GIF_SEARCH_FIELD}, React.cloneElement(node, {placeholder:gifPlaceholder()})),
@@ -15497,15 +15998,15 @@
     // ContextMenuItem (15417) draws trailingIndicator as a component type, jsx(trailingIndicator, {size, color}), the same as
     // IconComponent, so it takes a component and not an element. An element there crashes Discord with "Element type is
     // invalid ... got: object" the moment the menu opens. The menu passes the text color, so the check matches the label.
-    const GifCheck = venusIcon(7581, "CheckmarkSmallIcon");
+    const GifCheck = venusIcon(M.CheckmarkSmallIcon, "CheckmarkSmallIcon");
     function GifCheckIndicator(props) { return el(GifCheck, Object.assign({size:"sm"}, props)); }
     function GifProviderButton(props) {
         useSettings("tenorGifs");
         const s = useThemed("gifProviders", c => ({pill:Object.assign({}, GIF_PILL_DARK.pill, {backgroundColor:c.BACKGROUND_MOD_SUBTLE}),
             pressed:{backgroundColor:c.BACKGROUND_MOD_NORMAL}, check:{color:c.TEXT_BRAND}}), GIF_PILL_DARK);
-        const Menu = inspectedExport(9991, "ContextMenu");
+        const Menu = inspectedExport(M.ContextMenu, "ContextMenu");
         if (!Menu || !s) return null;
-        const Text = inspectedExport(5710, "Text"), Chevron = venusIcon(12844, "ChevronSmallDownIcon");
+        const Text = inspectedExport(M.DesignText, "Text"), Chevron = venusIcon(M.ChevronSmallDownIcon, "ChevronSmallDownIcon");
         const list = gifProviders(), label = list.length === 1 ? GIF_PROVIDER_NAMES[list[0]] : pl(list.length, "{n} provider", "{n} providers");
         const items = GIF_PROVIDERS.map(id => ({label:GIF_PROVIDER_NAMES[id], venusGifProvider:id,
             trailingIndicator:list.indexOf(id) >= 0 ? GifCheckIndicator : undefined,
@@ -15525,12 +16026,12 @@
     // search gets a trailing space added or taken off (every provider trims it); with nothing typed, the categories reload.
     function gifProvidersRefresh(props) {
         try {
-            const store = inspectedExport(11105, "default"), query = store && typeof store.getQuery === "function" ? store.getQuery() : "";
+            const store = inspectedExport(M.GIFPickerViewStore, "default"), query = store && typeof store.getQuery === "function" ? store.getQuery() : "";
             if (typeof query === "string" && query.trim()) {
                 if (props && typeof props.onQueryChange === "function") props.onQueryChange(/\s$/.test(query) ? query.replace(/\s+$/, "") : query + " ");
                 return;
             }
-            const fetchTrending = inspectedExport(11106, "fetchTrending");
+            const fetchTrending = inspectedExport(M.GIFPickerActionCreators, "fetchTrending");
             if (typeof fetchTrending === "function") fetchTrending();
         } catch (_) {}
     }
@@ -16008,7 +16509,7 @@
     // A message you asked to translate from the hold menu that has nothing to translate says so, once.
     function translateNothing(id) {
         if (!translate.asked.delete(id)) return;
-        later(() => reviewToast(reviewUI(), "This message is already in your language", venusIcon(9555,"LanguageIcon")), 0);
+        later(() => reviewToast(reviewUI(), "This message is already in your language", venusIcon(M.LanguageIcon,"LanguageIcon")), 0);
     }
     // The message a reply quotes, above the reply. It was always shown as written, even when that message was
     // shown translated in chat (#51). It now gets the same translation, without the note or the original, since
@@ -16081,7 +16582,7 @@
         if (settings.translateMode === "manual" && settings.translateAsk === "bar" && !shownNow && !translateChatOn(message.channel_id || message.channelId)) return tree;
         const label = shownNow ? tr("Show original") : tr("Translate");
         let added = false;
-        const Icon = venusIcon(9555, "LanguageIcon");
+        const Icon = venusIcon(M.LanguageIcon, "LanguageIcon");
         return cloneTree(tree, function (node, nodeProps) {
             if (added || !Array.isArray(nodeProps.children)) return nodeProps;
             const rows = nodeProps.children.filter(child => child && child.props && typeof child.props.label === "string" && typeof child.props.onPress === "function");
@@ -16341,7 +16842,7 @@
     const TRANSLATE_SAMPLE = "\u00a1Hola a todos! \u00bfQui\u00e9n viene esta noche?";
     // A message's long-press menu (LongPressMessageActionSheet 11974 + EmojiRow 12834): 5 quick reactions + Add Reaction, and a rounded card of actions.
     function previewSheet(k, s, rows, pulse) {
-        const Press = RN.Pressable || RN.View, AddReaction = venusIcon(9454, "ReactionIcon");
+        const Press = RN.Pressable || RN.View, AddReaction = venusIcon(M.ReactionIcon, "ReactionIcon");
         return el(RN.View, {key:"sheet", style:[k.sheet, {marginTop:6}]},
             el(RN.View, {style:{alignSelf:"center", width:36, height:4, borderRadius:2, backgroundColor:"#80848e66", marginBottom:8}}),
             el(RN.View, {style:{flexDirection:"row", justifyContent:"space-between", paddingHorizontal:16, paddingBottom:10}},
@@ -16385,7 +16886,7 @@
             return steps;
         }, [manual, barAsk, settings.translateNote, settings.translateOriginal, target]);
         const translated = on ? state.done : true;
-        const Lang = venusIcon(9555, "LanguageIcon");
+        const Lang = venusIcon(M.LanguageIcon, "LanguageIcon");
         const body = state.busy ? el(RN.View, null, el(RN.Text, {style:s.text}, TRANSLATE_SAMPLE),
                 el(RN.Text, {style:[s.muted, {marginTop:2}]}, tr("Translating\u2026"))) :
             !translated ? el(RN.Text, {style:s.text}, TRANSLATE_SAMPLE) : el(RN.View, null,
@@ -16402,8 +16903,8 @@
         const sheet = watching && state.menu ? el(RN.View, {key:"overlay", style:[k.scrim, {position:"absolute", left:0, right:0, top:0, bottom:0, justifyContent:"flex-end"}]},
             el(RN.View, {style:{flex:1}}),
             popIn("sheet", previewSheet(k, s, [
-                ["reply", venusIcon(12018, "ArrowAngleLeftUpIcon"), tr("Reply"), null],
-                ["copy", venusIcon(5919, "CopyIcon"), tr("Copy Text"), null],
+                ["reply", venusIcon(M.ArrowAngleLeftUpIcon, "ArrowAngleLeftUpIcon"), tr("Reply"), null],
+                ["copy", venusIcon(M.CopyIcon, "CopyIcon"), tr("Copy Text"), null],
                 ["translate", Lang, actionLabel, null]], state.pulse))) : null;
         return el(RN.View, {key:"preview"},
             previewScreen(s, "preview", "Translation preview",
@@ -16487,8 +16988,8 @@
     // The pill's insides, shared by chat and the settings preview so both always look the same.
     function translatePill(s, on, label, onPress, onCog, Press, extra) {
         Press = Press || RN.View;
-        const Lang = venusIcon(9555, "LanguageIcon"), Cog = venusIcon(16948, "FiltersHorizontalIcon", venusIcon(10676, "SettingsIcon"));
-        const Text = inspectedExport(5710, "Text");
+        const Lang = venusIcon(M.LanguageIcon, "LanguageIcon"), Cog = venusIcon(M.FiltersHorizontalIcon, "FiltersHorizontalIcon", venusIcon(M.SettingsIcon, "SettingsIcon"));
+        const Text = inspectedExport(M.DesignText, "Text");
         return el(RN.View, {style:s.bar},
             el(Press, {style:{flexDirection:"row", alignItems:"center", gap:8, height:34, paddingRight:6, flexShrink:1},
                 accessibilityRole:onPress ? "button" : undefined, accessibilityLabel:label, accessibilityState:{checked:on}, onPress, hitSlop:{top:6, bottom:6, left:6}},
@@ -16512,7 +17013,7 @@
         const channelId = props.channelId, headerHeight = useTranslateHeaderHeight(channelId);
         React.useEffect(() => {
             if (!channelId || !enabled("translate") || settings.translateMode !== "manual" || settings.translateAsk === "menu") return undefined;
-            if (!msgStore) msgStore = inspectedExport(6116, "default");
+            if (!msgStore) msgStore = inspectedExport(M.MessageStore, "default");
             if (!msgStore || typeof msgStore.addChangeListener !== "function" || typeof msgStore.removeChangeListener !== "function") return undefined;
             const check = () => {
                 if (translate.foreign.get(channelId) !== true && translateScanChannel(channelId)) bump(n => n + 1);
@@ -16523,7 +17024,7 @@
         }, [channelId, settings.translate, settings.translateMode, settings.translateAsk, settings.translateTarget, settings.translateLanguage]);
         const s = useTranslateBarStyles();
         if (!translateBarShown(channelId) || expandBar.expanded) return null;
-        const on = translate.channels.has(channelId), Press = inspectedExport(6811, "PressableOpacity") || RN.TouchableOpacity || RN.Pressable || RN.View;
+        const on = translate.channels.has(channelId), Press = inspectedExport(M.PressableOpacity, "PressableOpacity") || RN.TouchableOpacity || RN.Pressable || RN.View;
         const label = on ? tr("Show original") : tr("Translate to {language}", {language:translateTargetName()});
         const tap = () => { haptic("SELECTION"); animateLayout(); translateChannel(channelId, !on); };
         // A plain view placed with layout (top), never a native-driven transform or popIn wrapper: on Android those draw the
@@ -16534,9 +17035,9 @@
     }
     function openTranslateSettings() {
         haptic("SELECTION");
-        if (!status.menu) inspectedExport(16434, "SETTING_RENDERER_CONFIG");
-        if (!SettingsList) SettingsList = inspectedExport(16609, "SettingsList");
-        const open = inspectedExport(8206, "openUserSettings");
+        if (!status.menu) inspectedExport(M.SettingRendererConfig, "SETTING_RENDERER_CONFIG");
+        if (!SettingsList) SettingsList = inspectedExport(M.SettingsList, "SettingsList");
+        const open = inspectedExport(M.UserSettingsActionCreators, "openUserSettings");
         try { if (typeof open === "function") { open({screen:status.menu ? "VENUS_TRANSLATE" : undefined}); return; } } catch (_) {}
         openSettings();
     }
@@ -16550,8 +17051,8 @@
         // value and onChange instead of a setting: Fix link previews keeps each site's language inside one setting.
         const key = props.setting || "translateLanguage", value = props.onChange ? props.value : settings[key];
         const [query, setQuery] = React.useState(""), [open, setOpen] = React.useState(false), ui = reviewUI(), on = !!props.on;
-        const RadioGroup = inspectedExport(6891, "TableRadioGroup"), RadioRow = inspectedExport(6894, "TableRadioRow");
-        const SearchField = inspectedExport(7366, "SearchBar"), Group = ui.TableRowGroup || RN.View;
+        const RadioGroup = inspectedExport(M.TableRadioGroup, "TableRadioGroup"), RadioRow = inspectedExport(M.TableRadioRow, "TableRadioRow");
+        const SearchField = inspectedExport(M.SearchBar, "SearchBar"), Group = ui.TableRowGroup || RN.View;
         const shownIn = i18n.shownIn;
         const all = React.useMemo(() => TRANSLATE_LANGUAGES.map(code => {
             const local = translateLanguageName(code), own = translateNativeName(code);
@@ -16566,10 +17067,10 @@
             animateLayout(); setOpen(false); setQuery("");
         };
         const current = all.find(entry => entry.code === value);
-        const Chevron = venusIcon(open ? 12844 : 7664, open ? "ChevronSmallDownIcon" : "ChevronSmallRightIcon");
+        const Chevron = venusIcon(open ? M.ChevronSmallDownIcon : M.ChevronSmallRightIcon, open ? "ChevronSmallDownIcon" : "ChevronSmallRightIcon");
         const subLabel = props.note ? (current && current.sub ? current.sub + " \u00b7 " : "") + props.note : current && current.sub;
         const head = ui.TableRow ? el(ui.TableRow, {key:"current", label:current ? current.label : value, subLabel,
-            icon:rowIcon(9555, "LanguageIcon"), trailing:el(Chevron, {size:"sm"}), onPress:toggle, disabled:!on,
+            icon:rowIcon(M.LanguageIcon, "LanguageIcon"), trailing:el(Chevron, {size:"sm"}), onPress:toggle, disabled:!on,
             accessibilityHint:tr(open ? "Close the list" : "Choose a language")}) : null;
         const title = props.title === null ? undefined : tr(props.title || "Language");
         if (!open) return el(Group, {key:"language", title}, head);
@@ -16579,7 +17080,7 @@
             RadioGroup && RadioRow ? el(RadioGroup, {key:"list", value, onChange:pick},
                 shown.map(entry => el(RadioRow, {key:entry.code, value:entry.code, label:entry.label, subLabel:entry.sub, disabled:!on}))) :
             el(Group, {key:"list"}, shown.map(entry => ui.TableRow && el(ui.TableRow, {key:entry.code, label:entry.label, subLabel:entry.sub,
-                trailing:entry.code === value ? el(venusIcon(7581, "CheckmarkSmallIcon"), {size:"sm"}) : undefined, disabled:!on, onPress:() => pick(entry.code)})));
+                trailing:entry.code === value ? el(venusIcon(M.CheckmarkSmallIcon, "CheckmarkSmallIcon"), {size:"sm"}) : undefined, disabled:!on, onPress:() => pick(entry.code)})));
         return el(RN.View, {key:"language", style:{gap:12}}, el(Group, {key:"head", title}, head),
             el(RN.View, {style:{paddingHorizontal:16}}, search), rows);
     }
@@ -16592,11 +17093,11 @@
         let saved = 0; translate.cache.forEach(entry => { if (entry.state === "done") saved++; });
         const groups = [
             // While on, the card only speaks up when there's news (a count or an error): "Into English" alone repeats Translate into below.
-            on ? (translate.error || translate.translated ? statusCard("status", translateStatus(), {title:tr("Into {language}", {language:translateTargetName()}), IconComponent:venusIcon(9555, "LanguageIcon")}) : null) :
-                offCard("status", venusIcon(9555, "LanguageIcon"), "translate"),
+            on ? (translate.error || translate.translated ? statusCard("status", translateStatus(), {title:tr("Into {language}", {language:translateTargetName()}), IconComponent:venusIcon(M.LanguageIcon, "LanguageIcon")}) : null) :
+                offCard("status", venusIcon(M.LanguageIcon, "LanguageIcon"), "translate"),
             el(TranslatePreview, {key:"preview", on}),
-            radioGroup(ui, "mode", "When to translate", "translateMode", on, [["auto", "Automatically", "Every message on screen in another language.", rowIcon(17885, "SparklesIcon")],
-                ["manual", "Only when you ask", "From the bar at the top of a chat, or a message's menu. Nothing else is sent.", rowIcon(9454, "ReactionIcon")]]),
+            radioGroup(ui, "mode", "When to translate", "translateMode", on, [["auto", "Automatically", "Every message on screen in another language.", rowIcon(M.SparklesIcon, "SparklesIcon")],
+                ["manual", "Only when you ask", "From the bar at the top of a chat, or a message's menu. Nothing else is sent.", rowIcon(M.ReactionIcon, "ReactionIcon")]]),
             // How you ask (#82): one choice, so there's always a way to translate. Only shown when it matters.
             settings.translateMode === "manual" ? el(RN.View, {key:"ask", style:{gap:8}},
                 groupTitle("title", "How you ask"),
@@ -16605,22 +17106,22 @@
                 footnote("hint", settings.translateAsk === "bar" ? "Chats with messages in another language show a bar at the top. Tap it to translate the chat until Discord restarts. Hold a message there to see its original." :
                     settings.translateAsk === "menu" ? "Hold a message and tap Translate. No bar at the top of chats." :
                     "Chats with messages in another language show a bar at the top. Tap it to translate the chat until Discord restarts, or hold one message and tap Translate.")) : null,
-            radioGroup(ui, "target", "Translate into", "translateTarget", on, [["discord", tr("Discord's language"), tr("{language}. Change it in Discord's Language settings.", {language:name("discord")}), rowIcon(15057, "ChatSmileIcon")],
-                ["phone", tr("Your phone's language"), name("phone") + ".", rowIcon(7286, "MobilePhoneIcon")],
-                ["custom", tr("Another language"), translateLanguageName(settings.translateLanguage) + ".", rowIcon(9555, "LanguageIcon")]], true),
+            radioGroup(ui, "target", "Translate into", "translateTarget", on, [["discord", tr("Discord's language"), tr("{language}. Change it in Discord's Language settings.", {language:name("discord")}), rowIcon(M.ChatSmileIcon, "ChatSmileIcon")],
+                ["phone", tr("Your phone's language"), name("phone") + ".", rowIcon(M.MobilePhoneIcon, "MobilePhoneIcon")],
+                ["custom", tr("Another language"), translateLanguageName(settings.translateLanguage) + ".", rowIcon(M.LanguageIcon, "LanguageIcon")]], true),
             settings.translateTarget === "custom" ? el(TranslateLanguagePicker, {key:"language", on}) : null,
             el(TranslateSkipPicker, {key:"skip", on}),
             el(Group, {key:"show", title:tr("Display")},
                 // The quoted original always comes with its "Translated from" line, so while it's on that switch shows on and
                 // can't be turned off, instead of reading off while the line still shows in chat.
-                settings.translateOriginal && Switch ? el(Switch, {key:"translateNote", label:tr("Show the original language"), icon:rowIcon(9151, "GlobeEarthIcon"),
+                settings.translateOriginal && Switch ? el(Switch, {key:"translateNote", label:tr("Show the original language"), icon:rowIcon(M.GlobeEarthIcon, "GlobeEarthIcon"),
                     subLabel:tr("Always shown with the original text."), value:true, disabled:true, onValueChange:() => {}}) :
-                    switchRow(Switch, "translateNote", "Show the original language", "A small \"Translated from Spanish\" line under each translation.", rowIcon(9151, "GlobeEarthIcon")),
-                switchRow(Switch, "translateOriginal", "Show the original text", "The untranslated message, in a quote under the translation.", rowIcon(14904, "QuoteIcon"))),
+                    switchRow(Switch, "translateNote", "Show the original language", "A small \"Translated from Spanish\" line under each translation.", rowIcon(M.GlobeEarthIcon, "GlobeEarthIcon")),
+                switchRow(Switch, "translateOriginal", "Show the original text", "The untranslated message, in a quote under the translation.", rowIcon(M.QuoteIcon, "QuoteIcon"))),
             // Keep after restarting (#143), with Clear right under it while there's something saved. Off, a restart puts every
             // message back as it was written, with nothing to clear by hand.
             el(Group, {key:"clear", title:tr("Saving")},
-                switchRow(Switch, "translateSave", "Keep after restarting", "Translations are saved on this phone, so chats you reopen show them at once. Off, a restart shows every message as it was written.", rowIcon(5921, "DownloadIcon")),
+                switchRow(Switch, "translateSave", "Keep after restarting", "Translations are saved on this phone, so chats you reopen show them at once. Off, a restart shows every message as it was written.", rowIcon(M.DownloadIcon, "DownloadIcon")),
                 settings.translateSave && saved ? actionRow(ui, "clear", "Clear saved translations",
                     tr("{count} kept on this phone, so chats you reopen show them at once.", {count:count(saved, "translation")}),
                     () => confirmAction("Clear saved translations?", "Messages on screen will be translated again.", "Clear", translateForget), !on, true) : null),
@@ -16635,7 +17136,7 @@
         useSettings("translateSkip");
         const [open, setOpen] = React.useState(false), [query, setQuery] = React.useState("");
         const ui = reviewUI(), on = !!props.on, Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
-        const CheckboxRow = inspectedExport(6801, "TableCheckboxRow"), SearchField = inspectedExport(7366, "SearchBar");
+        const CheckboxRow = inspectedExport(M.TableCheckboxRow, "TableCheckboxRow"), SearchField = inspectedExport(M.SearchBar, "SearchBar");
         const Press = RN.Pressable || RN.TouchableOpacity || RN.View;
         const shownIn = i18n.shownIn;
         const all = React.useMemo(() => TRANSLATE_LANGUAGES.map(code => {
@@ -16652,7 +17153,7 @@
             setSetting("translateSkip", (pickedSet.has(code) ? picked.filter(c => c !== code) : picked.concat(code)).join(","));
         };
         const flip = () => { if (!on) return; haptic("SELECTION"); animateLayout(); setOpen(!open); setQuery(""); };
-        const Remove = venusIcon(6886, "XSmallIcon");
+        const Remove = venusIcon(M.XSmallIcon, "XSmallIcon");
         const rows = picked.map(code => {
             const entry = byCode.get(code);
             return el(Row, {key:code, label:entry.label, subLabel:entry.sub, disabled:!on,
@@ -16661,7 +17162,7 @@
         });
         const addRow = el(Row, {key:"add", label:tr(open ? "Done" : "Add a language"), onPress:flip, disabled:!on,
             subLabel:!open && !picked.length ? tr("Languages you read stay as written, even when translating automatically.") : undefined,
-            icon:open ? rowIcon(7581, "CheckmarkSmallIcon") : rowIcon(10001, "PlusLargeIcon"),
+            icon:open ? rowIcon(M.CheckmarkSmallIcon, "CheckmarkSmallIcon") : rowIcon(M.PlusLargeIcon, "PlusLargeIcon"),
             accessibilityHint:tr(open ? "Close the list" : "Choose a language")});
         const head = el(Group, {key:"head", title:tr("Don't translate")}, rows.concat([addRow]));
         if (!open) return el(RN.View, {key:"skip", style:{gap:8}}, head,
@@ -16690,7 +17191,7 @@
         translate.generation++; translate.cache.clear(); translate.queue.length = 0; translate.translated = 0; translate.error = ""; translate.choice.clear(); translate.asked.clear(); translate.channels.clear(); translate.foreign.clear(); translateScans.clear();
         if (files) Promise.resolve().then(() => files.writeFile("documents", TRANSLATE_FILE, "{\"version\":1,\"entries\":[]}", "utf8")).catch(() => {});
         translateChanged(); notify("translate");
-        reviewToast(reviewUI(), "Saved translations cleared", venusIcon(5926, "TrashIcon"));
+        reviewToast(reviewUI(), "Saved translations cleared", venusIcon(M.TrashIcon, "TrashIcon"));
     }
 
     // Custom themes: installs Revenge / Vendetta JSON themes from links and compiles their rawColors,
@@ -17635,7 +18136,7 @@
         return customThemes.list.find(t => t && t.id === customThemes.active) || null;
     }
     function customThemesBumpFallbackContextKey() {
-        const mod = customThemes.themeContextMod || (customThemes.themeContextMod = global.__r && global.__r(5205));
+        const mod = customThemes.themeContextMod || (customThemes.themeContextMod = global.__r && global.__r(M.ThemeContext));
         const fb = mod && mod.FALLBACK_THEME_CONTEXT_VALUE;
         if (fb && typeof fb === "object" && typeof fb.key === "string") {
             const base = fb.key.split("#v")[0];
@@ -17644,11 +18145,11 @@
     }
     function customThemesApply() {
         if (!customThemes.rawTable || !customThemes.semTable) {
-            const m592 = global.__r && global.__r(579);
-            const m590 = global.__r && global.__r(577);
+            const m592 = global.__r && global.__r(M.RawColors);
+            const m590 = global.__r && global.__r(M.SemanticColors);
             if (m592 && m592._private && m592._private.RawColors) customThemes.rawTable = m592._private.RawColors;
             if (m590 && m590._private && m590._private.SemanticColors) customThemes.semTable = m590._private.SemanticColors;
-            const mExp = global.__r && global.__r(578);
+            const mExp = global.__r && global.__r(M.SemanticColorExperiments);
             if (!customThemes.expTable && mExp && mExp._private && mExp._private.SemanticColorExperiments) customThemes.expTable = mExp._private.SemanticColorExperiments;
         }
         if (!customThemes.rawTable || !customThemes.semTable) return;
@@ -17662,7 +18163,7 @@
         customThemesBumpFallbackContextKey();
         // Notify ThemeStore (1193) so RootThemeContextProvider re-evaluates createThemedContext (5205) with the new
         // revision key, invalidating createStyles (5188) and useToken (4818) caches once and keeping O(1) lookups.
-        const store = customThemes.themeStore || (customThemes.themeStore = inspectedExport(1193, "default"));
+        const store = customThemes.themeStore || (customThemes.themeStore = inspectedExport(M.ThemeStore, "default"));
         try { if (store && typeof store.emitChange === "function") store.emitChange(); } catch (_) {}
         if (features.iconPacks && enabled("iconPacks")) iconPacksApply();
         if (features.materialYou || features.customThemes) myNativeSync(active);
@@ -17757,7 +18258,7 @@
         // Until it's signed, draw no image rather than a broken one; the theme's own background color still shows.
         const entry = {uri:hit && hit.uri || "", pending:true, expires:0};
         themeWallpapers.set(url, entry);
-        const http = inspectedExport(1287, "HTTP");
+        const http = inspectedExport(M.HTTPUtils, "HTTP");
         const sent = http && typeof http.post === "function" ? Promise.resolve().then(() => http.post({url:"/attachments/refresh-urls",
             body:{attachment_urls:[url]}, interceptResponse:questIntercept})) : Promise.reject(new Error("no client"));
         sent.then(response => {
@@ -17895,7 +18396,7 @@
             customThemes.error = "";
             customThemesPersist();
             customThemesApply();
-            reviewToast(reviewUI(), tr("Applied {name}", {name:spec.name}), venusIcon(7628, "CircleCheckIcon"));
+            reviewToast(reviewUI(), tr("Applied {name}", {name:spec.name}), venusIcon(M.CircleCheckIcon, "CircleCheckIcon"));
             if (typeof onDone === "function") onDone();
             return true;
         }).catch(err => {
@@ -17915,7 +18416,7 @@
         if (customThemes.active === id) customThemes.active = "";
         customThemesPersist();
         customThemesApply();
-        reviewToast(reviewUI(), tr("Removed {name}", {name:removed.name}), venusIcon(5926, "TrashIcon"));
+        reviewToast(reviewUI(), tr("Removed {name}", {name:removed.name}), venusIcon(M.TrashIcon, "TrashIcon"));
     }
     function customThemesClearAll() {
         customThemes.loaded = true;
@@ -17924,7 +18425,7 @@
         customThemes.error = "";
         customThemesPersist();
         customThemesApply();
-        reviewToast(reviewUI(), "Themes cleared", venusIcon(5926, "TrashIcon"));
+        reviewToast(reviewUI(), "Themes cleared", venusIcon(M.TrashIcon, "TrashIcon"));
     }
     // A theme's own colors: the first key it sets wins, in Discord's newer names first.
     function themeColorOf(item, keys) {
@@ -17969,7 +18470,7 @@
     }
     // One theme in the gallery: its mini chat, its name and one short line. The one in use has a ring and a check.
     function themeTile(s, opts) {
-        const Text = inspectedExport(5710, "Text"), Press = RN.Pressable || RN.View, Check = venusIcon(7581, "CheckmarkSmallIcon");
+        const Text = inspectedExport(M.DesignText, "Text"), Press = RN.Pressable || RN.View, Check = venusIcon(M.CheckmarkSmallIcon, "CheckmarkSmallIcon");
         const line = (value, variant, color, fallback) => Text ? el(Text, {variant, color, lineClamp:1, numberOfLines:1}, value) :
             el(RN.Text, {style:fallback, numberOfLines:1}, value);
         return el(Press, {key:opts.key, style:[s.tile, opts.selected ? s.on : null, {opacity:opts.disabled ? 0.5 : 1}],
@@ -18000,7 +18501,7 @@
         }, []);
         if (!React || !RN) return null;
         const s = useThemeTileStyles();
-        const Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Text = inspectedExport(5710, "Text"), Press = RN.Pressable || RN.View;
+        const Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Text = inspectedExport(M.DesignText, "Text"), Press = RN.Pressable || RN.View;
         const on = enabled("customThemes"), busy = customThemes.installing;
         const canInstall = on && !busy && /^https?:\/\/\S+/i.test(urlDraft.trim());
         const onInstall = () => {
@@ -18043,7 +18544,7 @@
                 onPress:() => customThemesUse(item.id),
                 onLongPress:() => confirmAction("Remove theme?", tr("Remove {name} from this phone?", {name:item.name}), "Remove", () => customThemesRemove(item.id))}));
         });
-        const Link = venusIcon(12383, "LinkExternalSmallIcon");
+        const Link = venusIcon(M.LinkExternalSmallIcon, "LinkExternalSmallIcon");
         tiles.push(el(Press, {key:"browse", style:s.add, accessibilityRole:"link", accessibilityLabel:tr("Browse Revenge themes"),
             onPress:() => openLink("https://plugins-list.pages.dev/Themes/")},
             el(RN.View, {style:s.addIcon}, el(Link, {size:"sm"})),
@@ -18057,12 +18558,12 @@
             text(tr("Couldn't install the theme"), "text-sm/semibold", "text-feedback-critical", {color:"#f23f43", fontSize:14, fontWeight:"600"}),
             text(customThemes.error, "text-xs/medium", "text-muted", {color:"#949ba4", fontSize:12})) : null;
         const groups = [
-            on ? null : offCard("status", venusIcon(17396, "EyeDropperIcon"), "customThemes"),
+            on ? null : offCard("status", venusIcon(M.EyeDropperIcon, "EyeDropperIcon"), "customThemes"),
             gallery,
             el(Group, {key:"install", title:tr("Add from link"), description:tr("Downloads the theme once and keeps it on this phone.")},
                 el(RN.View, {key:"input", style:{padding:12}}, urlInput), problem),
             el(Group, {key:"display", title:tr("Display")},
-                switchRow(Switch, "customThemesBackground", "Show theme background image", "Shows the wallpaper behind chat, for themes that come with one.", rowIcon(6757, "ImageIcon"))),
+                switchRow(Switch, "customThemesBackground", "Show theme background image", "Shows the wallpaper behind chat, for themes that come with one.", rowIcon(M.ImageIcon, "ImageIcon"))),
             customThemes.list.length ? el(Group, {key:"manage", title:tr("Manage")},
                 actionRow(ui, "clear", "Clear installed themes",
                     pl(customThemes.list.length, "Removes {n} saved theme and restores Discord's default colors.", "Removes {n} saved themes and restores Discord's default colors."),
@@ -18379,7 +18880,7 @@
     };
     // Which appearance Discord shows: ThemeStore's theme is the slot key the color tables use.
     function nativeThemeSlot() {
-        const store = customThemes.themeStore || (customThemes.themeStore = inspectedExport(1193, "default"));
+        const store = customThemes.themeStore || (customThemes.themeStore = inspectedExport(M.ThemeStore, "default"));
         let theme = "";
         try { theme = store && typeof store.theme === "string" ? store.theme : ""; } catch (_) {}
         return THEME_SLOTS.indexOf(theme) >= 0 ? theme : "dark";
@@ -18445,8 +18946,8 @@
         if (!React || !RN) return null;
         const ui = reviewUI(), s = useThemeTileStyles(), card = highlightCardStyle();
         const sw = useThemed("myPicker", c => ({ring:{borderColor:c.TEXT_STRONG}, dashed:{borderColor:c.TEXT_MUTED}}), {ring:{borderColor:"#f2f3f5"}, dashed:{borderColor:"#949ba4"}});
-        const Text = inspectedExport(5710, "Text"), Press = RN.Pressable || RN.View, Check = venusIcon(7581, "CheckmarkSmallIcon"), Dropper = venusIcon(17396, "EyeDropperIcon");
-        const Wall = venusIcon(6757, "ImageIcon");
+        const Text = inspectedExport(M.DesignText, "Text"), Press = RN.Pressable || RN.View, Check = venusIcon(M.CheckmarkSmallIcon, "CheckmarkSmallIcon"), Dropper = venusIcon(M.EyeDropperIcon, "EyeDropperIcon");
+        const Wall = venusIcon(M.ImageIcon, "ImageIcon");
         const on = enabled("materialYou"), choice = settings.materialYouColor, sys = mySystemSource();
         const overridden = on && !!customThemesActiveEntry();
         const text = (value, variant, color, fallback) => Text ? el(Text, {variant, color}, value) : el(RN.Text, {style:fallback}, value);
@@ -18496,9 +18997,9 @@
             venusSegmented({key:"tintSeg", value:settings.materialYouTint, disabled:!on, onChange:value => setSetting("materialYouTint", value),
                 items:[{value:"subtle", label:tr("Subtle")}, {value:"balanced", label:tr("Balanced")}, {value:"vivid", label:tr("Vivid")}]}));
         const groups = [
-            on ? null : offCard("status", venusIcon(17306, "PaintPaletteIcon"), "materialYou"),
+            on ? null : offCard("status", venusIcon(M.PaintPaletteIcon, "PaintPaletteIcon"), "materialYou"),
             overridden ? statusCard("override", "Your custom theme's colors show instead. Pick Discord's colors in Custom themes to see these.",
-                {title:tr("A custom theme is in use"), IconComponent:venusIcon(17396, "EyeDropperIcon")}) : null,
+                {title:tr("A custom theme is in use"), IconComponent:venusIcon(M.EyeDropperIcon, "EyeDropperIcon")}) : null,
             preview, colors, tint,
             footnote("note", "Light or dark follows your Appearance setting in Discord.")];
         return settingsBody(ui, groups);
@@ -18752,7 +19253,7 @@
     // changed. Each asset ID is resolved the first time it's drawn instead, then cached in iconPacks.table.
     const ICONPACK_MISS = Object.freeze({source:null, tint:""});
     function iconPacksAsset(id) {
-        const reg = iconPacks.registry || (iconPacks.registry = global.__r && global.__r(84));
+        const reg = iconPacks.registry || (iconPacks.registry = global.__r && global.__r(M.AssetRegistry));
         let a = null;
         try { a = reg && typeof reg.getAssetByID === "function" ? reg.getAssetByID(id) : null; } catch (_) {}
         if (!a || a.type !== "png" && a.type !== "jpg" && a.type !== "webp" && a.type !== "gif") return null;
@@ -18853,7 +19354,7 @@
     function iconPacksBumpThemeRevision() {
         customThemes.revision++;
         customThemesBumpFallbackContextKey();
-        const store = customThemes.themeStore || (customThemes.themeStore = inspectedExport(1193, "default"));
+        const store = customThemes.themeStore || (customThemes.themeStore = inspectedExport(M.ThemeStore, "default"));
         try { if (store && typeof store.emitChange === "function") store.emitChange(); } catch (_) {}
     }
     function iconPacksApply() {
@@ -19048,7 +19549,7 @@
             iconPacksPersist();
             iconPacks.appliedKey = "";
             iconPacksApply();
-            reviewToast(reviewUI(), tr("Applied {name}", {name:spec.name}), venusIcon(7628, "CircleCheckIcon"));
+            reviewToast(reviewUI(), tr("Applied {name}", {name:spec.name}), venusIcon(M.CircleCheckIcon, "CircleCheckIcon"));
             if (typeof onDone === "function") onDone();
             return Promise.resolve(true);
         }
@@ -19091,7 +19592,7 @@
             iconPacksPersist();
             iconPacks.appliedKey = "";
             iconPacksApply();
-            reviewToast(reviewUI(), tr("Applied {name}", {name:spec.name}), venusIcon(7628, "CircleCheckIcon"));
+            reviewToast(reviewUI(), tr("Applied {name}", {name:spec.name}), venusIcon(M.CircleCheckIcon, "CircleCheckIcon"));
             if (typeof onDone === "function") onDone();
             return true;
         }).catch(err => {
@@ -19127,7 +19628,7 @@
         iconPacksPersist();
         iconPacks.appliedKey = "";
         iconPacksApply();
-        reviewToast(reviewUI(), tr("Removed {name}", {name:removed.name}), venusIcon(5926, "TrashIcon"));
+        reviewToast(reviewUI(), tr("Removed {name}", {name:removed.name}), venusIcon(M.TrashIcon, "TrashIcon"));
     }
     function iconPacksClearCustom() {
         iconPacks.loaded = true;
@@ -19138,17 +19639,17 @@
         iconPacksPersist();
         iconPacks.appliedKey = "";
         iconPacksApply();
-        reviewToast(reviewUI(), "Custom icon packs cleared", venusIcon(5926, "TrashIcon"));
+        reviewToast(reviewUI(), "Custom icon packs cleared", venusIcon(M.TrashIcon, "TrashIcon"));
     }
     // Six icons that exist in every built-in pack and represent Discord's core surfaces: Chat, Notifications, Friends,
     // Reactions, Settings and Voice. Each tile in the gallery renders these 6 icons directly from that pack's URLs.
     const ICONPACK_SHOWCASE = [
-        [6741, "ChatIcon"],
-        [9195, "BellIcon"],
-        [5904, "FriendsIcon"],
-        [9454, "ReactionIcon"],
-        [10676, "SettingsIcon"],
-        [12553, "MicrophoneIcon"]
+        [M.ChatIcon, "ChatIcon"],
+        [M.BellIcon, "BellIcon"],
+        [M.FriendsIcon, "FriendsIcon"],
+        [M.ReactionIcon, "ReactionIcon"],
+        [M.SettingsIcon, "SettingsIcon"],
+        [M.MicrophoneIcon, "MicrophoneIcon"]
     ];
     // The pack's own image for a design-system icon, or "" when its file list says it has none (then Discord's stays).
     function iconPackSampleUri(pack, iconName) {
@@ -19191,18 +19692,18 @@
                 el(RN.View, {style:{gap:6}},
                     el(RN.Text, {style:s.text}, tr("Switched to {pack} — every icon updates at once!", {pack:packLabel})),
                     el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:8, marginTop:2}},
-                        [[9454, "ReactionIcon", "3"], [12018, "ArrowAngleLeftUpIcon", tr("Reply")], [5919, "CopyIcon", tr("Copy Text")], [9818, "StarIcon", ""]].map(([id, name, label]) =>
+                        [[M.ReactionIcon, "ReactionIcon", "3"], [M.ArrowAngleLeftUpIcon, "ArrowAngleLeftUpIcon", tr("Reply")], [M.CopyIcon, "CopyIcon", tr("Copy Text")], [M.StarIcon, "StarIcon", ""]].map(([id, name, label]) =>
                             el(RN.View, {key:name, style:{flexDirection:"row", alignItems:"center", height:28, borderRadius:14, paddingHorizontal:9, gap:5, backgroundColor:k.headerPill.backgroundColor}},
                                 el(PackIcon, {pack, id, name, px:16, color:k.icon.color}),
                                 label ? el(RN.Text, {style:[s.muted, {fontSize:12, fontWeight:"600"}]}, label) : null))))));
         const tabs = el(RN.View, {key:"tabs", style:[k.strip, {flexDirection:"row", alignItems:"center", paddingHorizontal:8}]},
-            TabIcon(6741, "ChatIcon", true),
-            TabIcon(5904, "FriendsIcon", false),
-            TabIcon(9195, "BellIcon", false),
-            TabIcon(10676, "SettingsIcon", false));
+            TabIcon(M.ChatIcon, "ChatIcon", true),
+            TabIcon(M.FriendsIcon, "FriendsIcon", false),
+            TabIcon(M.BellIcon, "BellIcon", false),
+            TabIcon(M.SettingsIcon, "SettingsIcon", false));
         return el(RN.View, {key:"preview"},
             previewScreen(s, "preview", "Icon packs preview", [body], {
-                header:previewHeader(k, {title:"design", icons:[[10805, "PinIcon"], [9195, "BellIcon"], [7367, "MagnifyingGlassIcon"]]}),
+                header:previewHeader(k, {title:"design", icons:[[M.PinIcon, "PinIcon"], [M.BellIcon, "BellIcon"], [M.MagnifyingGlassIcon, "MagnifyingGlassIcon"]]}),
                 footer:el(RN.View, {key:"foot"},
                     previewInput(k, s, {placeholder:tr("Message {channel}", {channel:"#design"})}),
                     tabs,
@@ -19219,7 +19720,7 @@
         }, []);
         if (!React || !RN) return null;
         const s = useThemeTileStyles(), k = usePreviewChrome();
-        const Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Text = inspectedExport(5710, "Text"), Press = RN.Pressable || RN.View, Check = venusIcon(7581, "CheckmarkSmallIcon");
+        const Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Text = inspectedExport(M.DesignText, "Text"), Press = RN.Pressable || RN.View, Check = venusIcon(M.CheckmarkSmallIcon, "CheckmarkSmallIcon");
         const on = enabled("iconPacks"), busy = iconPacks.installing;
         const canInstall = on && !busy && /^https?:\/\/\S+/i.test(urlDraft.trim());
         const onInstall = () => {
@@ -19307,17 +19808,17 @@
         // instead of the pack looking picked but doing nothing.
         const stuck = on && active && !active.custom && !iconPacks.trees.has(active.id) && !iconPacks.loadingTrees.has(active.id) &&
             (iconPacks.treeTries.get(active.id) || 0) > 0;
-        const RetryButton = stuck ? inspectedExport(5724, "Button") : null;
+        const RetryButton = stuck ? inspectedExport(M.Button, "Button") : null;
         const retry = () => { haptic("SELECTION"); iconPacks.treeTries.delete(active.id); iconPacksFetchTree(active); notify("iconPacks"); };
         const groups = [
-            on ? null : offCard("status", venusIcon(12204, "ImageSparkleIcon"), "iconPacks"),
-            stuck ? statusCard("status", "Can't reach the internet right now. Try again in a moment.", {title:active.name, IconComponent:venusIcon(12204, "ImageSparkleIcon"),
+            on ? null : offCard("status", venusIcon(M.ImageSparkleIcon, "ImageSparkleIcon"), "iconPacks"),
+            stuck ? statusCard("status", "Can't reach the internet right now. Try again in a moment.", {title:active.name, IconComponent:venusIcon(M.ImageSparkleIcon, "ImageSparkleIcon"),
                 trailing:RetryButton ? el(RetryButton, {text:tr("Retry"), size:"sm", variant:"secondary", onPress:retry}) : null}) : null,
             el(IconPacksPreview, {key:"preview", on, active}),
             gallery,
             // Its only row needs Custom themes; without it the group was an empty "Display" title.
             features.customThemes ? el(Group, {key:"display", title:tr("Display")},
-                switchRow(Switch, "iconPacksTheme", "Follow theme's icon pack", "Uses the icon pack recommended by your active custom theme, when it sets one.", rowIcon(17396, "EyeDropperIcon"))) : null,
+                switchRow(Switch, "iconPacksTheme", "Follow theme's icon pack", "Uses the icon pack recommended by your active custom theme, when it sets one.", rowIcon(M.EyeDropperIcon, "EyeDropperIcon"))) : null,
             el(Group, {key:"install", title:tr("Add from link"), description:tr("Paste a custom icon pack folder URL or config.json link.")},
                 el(RN.View, {key:"input", style:{padding:12}}, urlInput), problem),
             iconPacks.custom.length ? el(Group, {key:"manage", title:tr("Manage")},
@@ -19347,7 +19848,7 @@
     }
     // Discord's own color picker sheet, the one its role and profile colors use. Returns false when it can't open.
     function highlightPickColor(current, presets, onPick) {
-        const show = inspectedExport(12386, "default");
+        const show = inspectedExport(M.showCustomColorPickerActionSheet, "default");
         if (typeof show !== "function") return false;
         try {
             show({color:hexInt(current), suggestedColors:presets.map(choice => choice[2]), onSelect:value => {
@@ -19434,7 +19935,7 @@
     // One highlight's colors: its name and current color, then a row of swatches and a last one for any color.
     function highlightColorPicker(props) {
         const s = useThemed("highlightPicker", c => ({ring:{borderColor:c.TEXT_STRONG}, dashed:{borderColor:c.TEXT_MUTED}}), HIGHLIGHT_DARK);
-        const Text = inspectedExport(5710, "Text"), Press = RN.Pressable || RN.View, Check = venusIcon(7581, "CheckmarkSmallIcon"), Dropper = venusIcon(17396, "EyeDropperIcon");
+        const Text = inspectedExport(M.DesignText, "Text"), Press = RN.Pressable || RN.View, Check = venusIcon(M.CheckmarkSmallIcon, "CheckmarkSmallIcon"), Dropper = venusIcon(M.EyeDropperIcon, "EyeDropperIcon");
         const value = props.value, on = props.on, custom = typeof value === "string" && value.startsWith("#");
         const active = props.choices.find(choice => choice[0] === value), activeHex = highlightColorHex(value, props.defaultHex);
         const activeName = active ? tr(active[1]) : activeHex.toUpperCase();
@@ -19475,7 +19976,7 @@
         const changed = settings.messageHighlightThickness !== 2 || settings.messageHighlightPingColor !== "default" || settings.messageHighlightBrightness !== 50;
         const resetAll = () => {
             setSetting("messageHighlightThickness", 2); setSetting("messageHighlightPingColor", "default"); setSetting("messageHighlightBrightness", 50);
-            setHexOpen(false); reviewToast(ui, "Highlights reset", venusIcon(7628,"CircleCheckIcon"));
+            setHexOpen(false); reviewToast(ui, "Highlights reset", venusIcon(M.CircleCheckIcon,"CircleCheckIcon"));
         };
         // When Discord's color picker can't open, a hex box opens under the colors instead.
         const cleanHex = String(hexDraft || "").trim(), validHex = /^#?[0-9a-fA-F]{6}$/.test(cleanHex);
@@ -19485,7 +19986,7 @@
             setHexOpen(false); setHexDraft("");
         };
         const groups = [
-            on ? null : offCard("status", venusIcon(18785, "PaintbrushThinIcon"), "messageHighlight"),
+            on ? null : offCard("status", venusIcon(M.PaintbrushThinIcon, "PaintbrushThinIcon"), "messageHighlight"),
             el(HighlightPreview, {key:"preview", on, me:currentUser(), bar:barWidth, ping:pingHex, pingAlpha, deleted:showDeleted ? delHex : null, deletedAlpha:delAlpha, fresh}),
             el(RN.View, {key:"thickness", style:{gap:8}},
                 groupTitle("title", "Left bar width"),
@@ -19517,7 +20018,7 @@
     const experiments = {dispatcher:null, unlocked:false};
     const EXPERIMENT_STORES = new Set(["ExperimentStore", "DeveloperExperimentStore"]);
     function experimentsMe() {
-        const store = userStore || inspectedExport(1389, "default");
+        const store = userStore || inspectedExport(M.UserStore, "default");
         try { return store && typeof store.getCurrentUser === "function" ? store.getCurrentUser() : null; } catch (_) { return null; }
     }
     function hookStaffEnv(exports) {
@@ -19537,8 +20038,8 @@
         dispatcher.subscribe("CONNECTION_OPEN", () => { if (enabled("experiments")) experimentsEnable(); });
     }
     function experimentsEnable() {
-        const d = experiments.dispatcher || inspectedExport(572, "default"), me = experimentsMe();
-        const store = inspectedExport(5608, "default"), flags = inspectedExport(1071, "UserFlags");
+        const d = experiments.dispatcher || inspectedExport(M.Dispatcher, "default"), me = experimentsMe();
+        const store = inspectedExport(M.ExperimentStore, "default"), flags = inspectedExport(M.DiscordConstants, "UserFlags");
         if (!d || !me || !store || typeof store.getSerializedState !== "function" || !flags || typeof flags.STAFF !== "number") return false;
         let handlers = null;
         try { handlers = d._actionHandlers.getOrderedActionHandlers({type:"OVERLAY_INITIALIZE"}); } catch (_) { return false; }
@@ -19548,7 +20049,7 @@
             if (!entry || !EXPERIMENT_STORES.has(entry.name) || typeof entry.actionHandler !== "function") return;
             try { entry.actionHandler(action); experiments.unlocked = true; } catch (_) {}
         });
-        [store, inspectedExport(9670, "default")].forEach(changed => { try { if (changed && typeof changed.emitChange === "function") changed.emitChange(); } catch (_) {} });
+        [store, inspectedExport(M.DeveloperExperimentStore, "default")].forEach(changed => { try { if (changed && typeof changed.emitChange === "function") changed.emitChange(); } catch (_) {} });
         return experiments.unlocked;
     }
     function experimentsAskReopen() {
@@ -19575,7 +20076,7 @@
     function hideBlockedAuthorBlocked(msg) {
         if (!msg || typeof msg !== "object") return false;
         if (msg.blocked === true) return true;
-        const rel = hideBlocked.relationships || (hideBlocked.relationships = inspectedExport(5130, "default"));
+        const rel = hideBlocked.relationships || (hideBlocked.relationships = inspectedExport(M.RelationshipStore, "default"));
         if (!rel) return false;
         try {
             if (typeof rel.isBlockedForMessage === "function") return !!rel.isBlockedForMessage(msg);
@@ -19587,7 +20088,7 @@
     function hideBlockedAuthorIgnored(msg) {
         if (!msg || typeof msg !== "object") return false;
         if (msg.ignored === true) return true;
-        const rel = hideBlocked.relationships || (hideBlocked.relationships = inspectedExport(5130, "default"));
+        const rel = hideBlocked.relationships || (hideBlocked.relationships = inspectedExport(M.RelationshipStore, "default"));
         if (!rel) return false;
         try {
             if (typeof rel.isIgnoredForMessage === "function") return !!rel.isIgnoredForMessage(msg);
@@ -19605,7 +20106,7 @@
         const refId = ref.messageId || ref.message_id;
         const refChannelId = ref.channelId || ref.channel_id || msg.channel_id || msg.channelId;
         if (!refId) return null;
-        const store = hideBlocked.references || (hideBlocked.references = inspectedExport(8371, "default"));
+        const store = hideBlocked.references || (hideBlocked.references = inspectedExport(M.ReferencedMessageStore, "default"));
         if (store) {
             try {
                 const entry = typeof store.getMessage === "function" && refChannelId ? store.getMessage(refChannelId, refId) :
@@ -19674,11 +20175,11 @@
     }
     function hideBlockedCloseDm(userId) {
         try {
-            const store = channelStore || inspectedExport(5037, "default");
+            const store = channelStore || inspectedExport(M.ChannelStore, "default");
             const channelId = store && typeof store.getDMFromUserId === "function" ? store.getDMFromUserId(userId) : null;
-            const actions = channelId && inspectedExport(7955, "default");
+            const actions = channelId && inspectedExport(M.ChannelActionCreators, "default");
             if (!actions || typeof actions.closePrivateChannel !== "function") return;
-            const selected = inspectedExport(5091, "default");
+            const selected = inspectedExport(M.SelectedChannelStore, "default");
             const open = !!(selected && typeof selected.getChannelId === "function" && selected.getChannelId() === channelId);
             const done = actions.closePrivateChannel(channelId, open, false);
             if (done && typeof done.catch === "function") done.catch(() => {});
@@ -19686,7 +20187,7 @@
     }
     function hideBlockedChanged() {
         hideBlocked.version++;
-        if (!msgStore) msgStore = inspectedExport(6116, "default");
+        if (!msgStore) msgStore = inspectedExport(M.MessageStore, "default");
         try { if (msgStore && typeof msgStore.emitChange === "function") msgStore.emitChange(); } catch (_) {}
     }
     const HIDE_BLOCKED_DARK = {row:{flexDirection:"row", alignItems:"center", gap:12, marginHorizontal:12, marginVertical:4, paddingHorizontal:12, paddingVertical:10,
@@ -19703,7 +20204,7 @@
             pill:Object.assign({}, HIDE_BLOCKED_DARK.pill, {backgroundColor:c.CONTROL_SECONDARY_BACKGROUND_DEFAULT || c.BACKGROUND_MOD_STRONG}),
             spine:Object.assign({}, HIDE_BLOCKED_DARK.spine, {borderColor:c.INTERACTIVE_MUTED || c.BORDER_STRONG})}), HIDE_BLOCKED_DARK);
         const hideB = on && settings.hideBlockedBlocked, hideI = on && settings.hideBlockedIgnored, hideR = on && settings.hideBlockedReplies;
-        const Shield = venusIcon(19324, "ChatShieldIcon"), EyeSlash = venusIcon(6929, "EyeSlashIcon");
+        const Shield = venusIcon(M.ChatShieldIcon, "ChatShieldIcon"), EyeSlash = venusIcon(M.EyeSlashIcon, "EyeSlashIcon");
         const collapsedRow = (key, Icon, label) => popIn(key, el(RN.View, {key, style:b.row},
             el(RN.View, {style:b.badge}, el(Icon, {size:"xs", color:s.muted.color})),
             el(RN.Text, {style:[s.muted, {flex:1, fontSize:13, fontWeight:"600"}], numberOfLines:1}, label),
@@ -19740,18 +20241,18 @@
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("hideBlocked"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
-        const Icon = venusIcon(19324, "ChatShieldIcon");
+        const Icon = venusIcon(M.ChatShieldIcon, "ChatShieldIcon");
         const hasAny = !!(settings.hideBlockedBlocked || settings.hideBlockedIgnored || settings.hideBlockedReplies || settings.hideBlockedCloseDms);
         const groups = [
             !on ? offCard("status", Icon, "hideBlocked") : !hasAny ? statusCard("status", "Turn on at least one option below.",
                 {title:tr("Nothing hidden"), IconComponent:Icon}) : null,
             el(HideBlockedPreview, {key:"preview", on}),
             el(Group, {key:"what", title:tr("Hide in chat")},
-                switchRow(Switch, "hideBlockedBlocked", "Blocked messages", "Hides the \"blocked messages\" row and the messages inside it.", rowIcon(5913, "UserMinusIcon")),
-                switchRow(Switch, "hideBlockedIgnored", "Ignored messages", "Hides the \"ignored messages\" row from people you've ignored.", rowIcon(6929, "EyeSlashIcon")),
-                switchRow(Switch, "hideBlockedReplies", "Replies to them", "Also hides messages that reply to someone you've blocked or ignored.", rowIcon(12018, "ArrowAngleLeftUpIcon"))),
+                switchRow(Switch, "hideBlockedBlocked", "Blocked messages", "Hides the \"blocked messages\" row and the messages inside it.", rowIcon(M.UserMinusIcon, "UserMinusIcon")),
+                switchRow(Switch, "hideBlockedIgnored", "Ignored messages", "Hides the \"ignored messages\" row from people you've ignored.", rowIcon(M.EyeSlashIcon, "EyeSlashIcon")),
+                switchRow(Switch, "hideBlockedReplies", "Replies to them", "Also hides messages that reply to someone you've blocked or ignored.", rowIcon(M.ArrowAngleLeftUpIcon, "ArrowAngleLeftUpIcon"))),
             el(Group, {key:"block", title:tr("When you block someone")},
-                switchRow(Switch, "hideBlockedCloseDms", "Close their DM", "Your DM with them leaves the Messages list. No messages are deleted.", rowIcon(6741, "ChatIcon"))),
+                switchRow(Switch, "hideBlockedCloseDms", "Close their DM", "Your DM with them leaves the Messages list. No messages are deleted.", rowIcon(M.ChatIcon, "ChatIcon"))),
             footnote("note", "Changes show in chat right away, with no restart.")
         ];
         return settingsBody(ui, groups);
@@ -19783,9 +20284,9 @@
         if (hit && now - hit.at < 30000) return hit.kind;
         let kind = null;
         try {
-            const guilds = staffTag.guilds || (staffTag.guilds = inspectedExport(5059, "default"));
-            const members = staffTag.members || (staffTag.members = inspectedExport(5100, "default"));
-            const roles = staffTag.roles || (staffTag.roles = inspectedExport(5094, "default"));
+            const guilds = staffTag.guilds || (staffTag.guilds = inspectedExport(M.GuildStore, "default"));
+            const members = staffTag.members || (staffTag.members = inspectedExport(M.GuildMemberStore, "default"));
+            const roles = staffTag.roles || (staffTag.roles = inspectedExport(M.GuildRoleStore, "default"));
             const guild = guilds && typeof guilds.getGuild === "function" ? guilds.getGuild(guildId) : null;
             if (guild && String(guild.ownerId) === String(authorId)) kind = "owner";
             else if (guild && members && roles && typeof members.getMember === "function" && typeof roles.getRole === "function") {
@@ -19867,7 +20368,7 @@
     // Switched on or off, or an option changed: redraw the chat that's open, the way Message highlights does.
     function staffTagChanged() {
         staffTag.cache.clear(); staffTag.size = 0;
-        const selected = inspectedExport(5091, "default"), store = msgStore || (msgStore = inspectedExport(6116, "default"));
+        const selected = inspectedExport(M.SelectedChannelStore, "default"), store = msgStore || (msgStore = inspectedExport(M.MessageStore, "default"));
         const channelId = selected && typeof selected.getChannelId === "function" ? selected.getChannelId() : null;
         if (!channelId || !store || typeof store.getMessages !== "function") return;
         let messages = null;
@@ -19901,23 +20402,23 @@
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("staffTag"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
-        const Icon = venusIcon(10582, "CrownIcon");
+        const Icon = venusIcon(M.CrownIcon, "CrownIcon");
         const hasAny = !!(settings.staffTagOwner || settings.staffTagAdmin || settings.staffTagManager || settings.staffTagMod);
         const groups = [
             !on ? offCard("status", Icon, "staffTag") : !hasAny ? statusCard("status", "Turn on at least one option below.",
                 {title:tr("Nobody is tagged"), IconComponent:Icon}) : null,
             el(StaffTagPreview, {key:"preview", on}),
             el(Group, {key:"who", title:tr("Who gets a tag")},
-                switchRow(Switch, "staffTagOwner", "Owners", "Whoever owns the server.", rowIcon(10582, "CrownIcon")),
+                switchRow(Switch, "staffTagOwner", "Owners", "Whoever owns the server.", rowIcon(M.CrownIcon, "CrownIcon")),
                 // The crown belongs to the Owner tag, so it sits right under it, only while owners are tagged, and its
                 // subtitle shows the tag as chat draws it (already translated, so switchRow's tr() leaves it as is).
                 settings.staffTagOwner ? switchRow(Switch, "staffTagCrown", "Crown for owners",
-                    tr("Shows the tag as {tag}.", {tag:"\ud83d\udc51 " + staffTagLabel("owner")}), rowIcon(10582, "CrownIcon")) : null,
-                switchRow(Switch, "staffTagAdmin", "Admins", "Anyone with the Administrator permission.", rowIcon(10799, "ShieldIcon")),
-                switchRow(Switch, "staffTagManager", "Managers", "Anyone who can manage the server, its roles or its channels.", rowIcon(17618, "WrenchIcon")),
-                switchRow(Switch, "staffTagMod", "Moderators", "Anyone who can kick, ban, time out or delete messages.", rowIcon(9161, "ShieldUserIcon"))),
+                    tr("Shows the tag as {tag}.", {tag:"\ud83d\udc51 " + staffTagLabel("owner")}), rowIcon(M.CrownIcon, "CrownIcon")) : null,
+                switchRow(Switch, "staffTagAdmin", "Admins", "Anyone with the Administrator permission.", rowIcon(M.ShieldIcon, "ShieldIcon")),
+                switchRow(Switch, "staffTagManager", "Managers", "Anyone who can manage the server, its roles or its channels.", rowIcon(M.WrenchIcon, "WrenchIcon")),
+                switchRow(Switch, "staffTagMod", "Moderators", "Anyone who can kick, ban, time out or delete messages.", rowIcon(M.ShieldUserIcon, "ShieldUserIcon"))),
             el(Group, {key:"where", title:tr("Where tags show")},
-                switchRow(Switch, "staffTagMembers", "In the member list", "The tag shows after names in the server's member list too.", rowIcon(6759, "GroupIcon"))),
+                switchRow(Switch, "staffTagMembers", "In the member list", "The tag shows after names in the server's member list too.", rowIcon(M.GroupIcon, "GroupIcon"))),
             footnote("note", "Tags come from the roles you can see, and each person only gets their highest one. Bots keep their own tags.")
         ];
         return settingsBody(ui, groups);
@@ -19930,8 +20431,8 @@
     const REMOVED_KEEP = 20, REMOVED_MAX_FRIENDS = 2000, REMOVED_MAX_GUILDS = 600, REMOVED_BATCH = 3, REMOVED_MINE_MS = 30000, REMOVED_COOLDOWN_MS = 10000;
     const removed = {dispatcher:null, subscribed:false, friends:new Map(), guilds:new Map(), saved:null, history:[], mine:new Map(), cooldowns:new Map(),
         user:null, shown:0, refreshQueued:false, checkQueued:false, rels:null, guildStore:null};
-    function removedRels() { return removed.rels || (removed.rels = inspectedExport(5130, "default")); }
-    function removedGuildStore() { return removed.guildStore || (removed.guildStore = inspectedExport(5059, "default")); }
+    function removedRels() { return removed.rels || (removed.rels = inspectedExport(M.RelationshipStore, "default")); }
+    function removedGuildStore() { return removed.guildStore || (removed.guildStore = inspectedExport(M.GuildStore, "default")); }
     function removedMyId() { const me = currentUser(); return me && typeof me.id === "string" ? me.id : null; }
     function removedUserName(id) {
         const rels = removedRels();
@@ -19956,11 +20457,11 @@
         return out;
     }
     function removedLurking(id) {
-        const store = inspectedExport(5121, "default");
+        const store = inspectedExport(M.LurkingStore, "default");
         try { return !!(store && typeof store.isLurking === "function" && store.isLurking(id)); } catch (_) { return false; }
     }
     function removedUnavailable(id) {
-        const store = inspectedExport(6047, "default");
+        const store = inspectedExport(M.GuildAvailabilityStore, "default");
         try { return !!(store && typeof store.isUnavailable === "function" && store.isUnavailable(id)); } catch (_) { return false; }
     }
     // Every server you belong to, as id -> name. Servers you're only previewing (lurking) don't count.
@@ -20022,7 +20523,7 @@
         removed.history.unshift(entry);
         if (removed.history.length > REMOVED_KEEP) removed.history.length = REMOVED_KEEP;
         const text = removedLabel(entry);
-        try { showToast(reviewUI(), "venus-removed:" + removed.shown, text, venusIcon(5913, "UserMinusIcon")); } catch (_) {}
+        try { showToast(reviewUI(), "venus-removed:" + removed.shown, text, venusIcon(M.UserMinusIcon, "UserMinusIcon")); } catch (_) {}
         removedPushSend(text);
         save();
         notify("removedAlerts");
@@ -20192,7 +20693,7 @@
     }
     const REMOVED_RED = "#f23f43";
     function removedBanner(s, key, text, on) {
-        const Icon = venusIcon(5913, "UserMinusIcon");
+        const Icon = venusIcon(M.UserMinusIcon, "UserMinusIcon");
         const body = el(RN.View, {style:{flexDirection:"row", gap:12, alignItems:"center", marginHorizontal:12, marginVertical:6, padding:12, borderRadius:12,
             backgroundColor:REMOVED_RED + "1f", borderWidth:1, borderColor:REMOVED_RED + "47", opacity:on ? 1 : 0.45}},
             el(RN.View, {style:{width:36, height:36, borderRadius:18, alignItems:"center", justifyContent:"center", backgroundColor:REMOVED_RED + "33"}},
@@ -20215,7 +20716,7 @@
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("removedAlerts"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Row = ui.TableRow;
-        const Icon = venusIcon(5913, "UserMinusIcon");
+        const Icon = venusIcon(M.UserMinusIcon, "UserMinusIcon");
         const watching = !!(settings.removedAlertsFriends || settings.removedAlertsServers || settings.removedAlertsClosed);
         const groups = [
             !on ? offCard("status", Icon, "removedAlerts") : VenusStatusCard({key:"status", IconComponent:Icon, accent:true,
@@ -20225,18 +20726,18 @@
                     {friends:pl(removed.friends.size, "{n} friend", "{n} friends"), servers:pl(removed.guilds.size, "{n} server", "{n} servers")})}),
             el(RemovedAlertsPreview, {key:"preview", on}),
             el(Group, {key:"when", title:tr("Alert me when")},
-                switchRow(Switch, "removedAlertsFriends", "A friend removes you", "They unfriend you.", rowIcon(5913, "UserMinusIcon")),
-                switchRow(Switch, "removedAlertsServers", "A server removes you", "You're kicked or banned, or the server is deleted. Never when you leave yourself.", rowIcon(10725, "ServerIcon")),
-                switchRow(Switch, "removedAlertsClosed", "Catch up when Discord opens", "Also tells you about removals that happened while Discord was closed or offline.", rowIcon(5928, "ClockIcon"))),
+                switchRow(Switch, "removedAlertsFriends", "A friend removes you", "They unfriend you.", rowIcon(M.UserMinusIcon, "UserMinusIcon")),
+                switchRow(Switch, "removedAlertsServers", "A server removes you", "You're kicked or banned, or the server is deleted. Never when you leave yourself.", rowIcon(M.ServerIcon, "ServerIcon")),
+                switchRow(Switch, "removedAlertsClosed", "Catch up when Discord opens", "Also tells you about removals that happened while Discord was closed or offline.", rowIcon(M.ClockIcon, "ClockIcon"))),
             el(Group, {key:"push", title:tr("Outside Discord")},
-                switchRow(Switch, "removedAlertsPush", "Phone notifications", "Get these even while Discord is closed. Keeps Discord connected in the background, which uses more battery.", rowIcon(7286, "MobilePhoneIcon")),
+                switchRow(Switch, "removedAlertsPush", "Phone notifications", "Get these even while Discord is closed. Keeps Discord connected in the background, which uses more battery.", rowIcon(M.MobilePhoneIcon, "MobilePhoneIcon")),
                 settings.removedAlertsPush && userNotif.permissionGranted === false && Row ?
                     el(Row, {key:"perm", label:tr("Allow notification permission"), subLabel:tr("Android notifications are turned off for Discord. Tap to check or open system settings."),
-                        icon:rowIcon(10818, "BellSlashIcon"), variant:"danger", arrow:true, disabled:!on,
+                        icon:rowIcon(M.BellSlashIcon, "BellSlashIcon"), variant:"danger", arrow:true, disabled:!on,
                         onPress:() => Promise.resolve(userNotifRequestPermissions(true)).then(() => notify("removedAlerts"))}) : null),
             el(Group, {key:"recent", title:tr("Recent")},
                 removed.history.length && Row ? removed.history.map((entry, i) => el(Row, {key:"h" + i + ":" + entry.t, label:removedLabel(entry), subLabel:removedAgo(entry.t),
-                    icon:rowIcon(entry.k === "guild" ? 10725 : 5913, entry.k === "guild" ? "ServerIcon" : "UserMinusIcon")})) :
+                    icon:rowIcon(entry.k === "guild" ? M.ServerIcon : M.UserMinusIcon, entry.k === "guild" ? "ServerIcon" : "UserMinusIcon")})) :
                     Row ? el(Row, {key:"none", label:tr("No removals yet"), disabled:true}) : null),
             removed.history.length ? el(Group, {key:"manage", title:tr("Manage")},
                 actionRow(ui, "clear", "Clear recent alerts", "Empties the list above.", () => { removed.history.length = 0; save(); notify("removedAlerts"); }, false, true)) : null,
@@ -20364,7 +20865,7 @@
     function quietReplyMentionsMe(channel, message, messageId) {
         let msg = message;
         if (!msg && messageId) {
-            const store = msgStore || inspectedExport(6116, "default");
+            const store = msgStore || inspectedExport(M.MessageStore, "default");
             try { msg = store && typeof store.getMessage === "function" ? store.getMessage(channel.id, messageId) : null; } catch (_) { msg = null; }
         }
         if (!msg) return false;
@@ -20420,16 +20921,16 @@
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("quietReplies"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
-        const Icon = venusIcon(10818, "BellSlashIcon");
+        const Icon = venusIcon(M.BellSlashIcon, "BellSlashIcon");
         const any = !!(settings.quietRepliesGuilds || settings.quietRepliesGroups);
         const groups = [
             !on ? offCard("status", Icon, "quietReplies") : !any ? statusCard("status", "Turn on at least one option below.", {title:tr("Every reply pings"), IconComponent:Icon}) : null,
             el(QuietRepliesPreview, {key:"preview", on}),
             el(Group, {key:"where", title:tr("Turn the ping off in")},
-                switchRow(Switch, "quietRepliesGuilds", "Servers", "Replies in server channels and threads.", rowIcon(10725, "ServerIcon")),
-                switchRow(Switch, "quietRepliesGroups", "Group DMs", "Replies in group DMs. Discord already does this in one-on-one DMs.", rowIcon(6759, "GroupIcon"))),
+                switchRow(Switch, "quietRepliesGuilds", "Servers", "Replies in server channels and threads.", rowIcon(M.ServerIcon, "ServerIcon")),
+                switchRow(Switch, "quietRepliesGroups", "Group DMs", "Replies in group DMs. Discord already does this in one-on-one DMs.", rowIcon(M.GroupIcon, "GroupIcon"))),
             el(Group, {key:"keep", title:tr("Keep the ping")},
-                switchRow(Switch, "quietRepliesMentioned", "When they mentioned you", "Replying to a message that mentions you still pings them, so they see your answer.", rowIcon(6760, "AtIcon"))),
+                switchRow(Switch, "quietRepliesMentioned", "When they mentioned you", "Replying to a message that mentions you still pings them, so they see your answer.", rowIcon(M.AtIcon, "AtIcon"))),
             footnote("note", "Tap @ on the reply bar to ping someone for just one reply.")];
         return settingsBody(ui, groups);
     }
@@ -20465,7 +20966,7 @@
         let api = 0;
         try { api = Number(RN && RN.Platform && RN.Platform.Version) || 0; } catch (_) {}
         if (api > 34) return Math.min(120, source);
-        const config = inspectedExport(6552, "DEFAULT_VIDEO_ENCODING_CONFIG"), most = config && config.frameRate > 0 ? config.frameRate : 30;
+        const config = inspectedExport(M.VideoUploadUtils, "DEFAULT_VIDEO_ENCODING_CONFIG"), most = config && config.frameRate > 0 ? config.frameRate : 30;
         return Math.min(most, source);
     }
     function compressVideoPlan(meta, limit, width, height) {
@@ -20503,17 +21004,17 @@
     }
     function compressLimit(item, channelId) {
         try {
-            const get = inspectedExport(6565, "getUploadTarget"), target = typeof get === "function" ? get(item && item.target) : null;
+            const get = inspectedExport(M.UploadTargets, "getUploadTarget"), target = typeof get === "function" ? get(item && item.target) : null;
             if (target && typeof target.getMaxFileSize === "function") {
                 const value = target.getMaxFileSize(channelId);
                 if (Number.isFinite(value) && value > 0) return value;
             }
         } catch (_) {}
-        const free = inspectedExport(6553, "FREE_UPLOAD_LIMIT_BYTES");
+        const free = inspectedExport(M.UploadLimits, "FREE_UPLOAD_LIMIT_BYTES");
         return Number.isFinite(free) && free > 0 ? free : 20971520;
     }
     function selectedChannelId() {
-        const selected = inspectedExport(5091, "default");
+        const selected = inspectedExport(M.SelectedChannelStore, "default");
         try { return selected && typeof selected.getChannelId === "function" ? selected.getChannelId() : undefined; } catch (_) { return undefined; }
     }
     // The gate: what can be made smaller is let through to be prepared; the rest is refused exactly as Discord always did.
@@ -20571,7 +21072,7 @@
     function compressUri(upload) { return upload && (upload.item && upload.item.uri || upload.uri); }
     function compressCancelled(upload, job) { return job.cancelled || typeof upload.isCancelled === "function" && upload.isCancelled(); }
     function compressName(name, extension) { return String(name || "file").replace(/\.[^./\\]+$/, "") + "." + extension; }
-    function compressToast(text) { showToast(reviewUI(), "venus-toast:" + (++reviewToastSeq), text, venusIcon(12332, "FileUpIcon")); }
+    function compressToast(text) { showToast(reviewUI(), "venus-toast:" + (++reviewToastSeq), text, venusIcon(M.FileUpIcon, "FileUpIcon")); }
     function compressDoneToast(from, to) {
         if (Number.isFinite(from) && Number.isFinite(to) && to < from) compressToast(tr("Made smaller: {from} to {to}", {from:formatSize(from), to:formatSize(to)}));
     }
@@ -20686,7 +21187,7 @@
     // The preview: a 25 MB video in the message box, over the limit, shrinks to just under it and is sent.
     const COMPRESS_PREVIEW = {big:25 * 1048576, fit:19.2 * 1048576, limit:20 * 1048576};
     function compressCard(k, s, bytes, bar) {
-        const over = bytes > COMPRESS_PREVIEW.limit, Video = venusIcon(10869, "VideoIcon");
+        const over = bytes > COMPRESS_PREVIEW.limit, Video = venusIcon(M.VideoIcon, "VideoIcon");
         const percent = Math.min(100, Math.round(bytes / COMPRESS_PREVIEW.limit * 100));
         return el(RN.View, {key:"card", style:[k.card, {flexDirection:"row", alignItems:"center", gap:10, padding:10, borderRadius:8, borderWidth:1, marginTop:4}]},
             el(RN.View, {style:[k.secondary, {width:36, height:36, borderRadius:8, alignItems:"center", justifyContent:"center"}]}, el(Video, {size:"md", color:k.icon.color})),
@@ -20728,15 +21229,15 @@
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("compressUploads"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
-        const Icon = venusIcon(12332, "FileUpIcon");
+        const Icon = venusIcon(M.FileUpIcon, "FileUpIcon");
         const any = !!(settings.compressUploadsPhotos || settings.compressUploadsVideos || settings.compressUploadsAudio);
         const groups = [
             !on ? offCard("status", Icon, "compressUploads") : !any ? statusCard("status", "Turn on at least one option below.", {title:tr("Nothing is made smaller"), IconComponent:Icon}) : null,
             el(CompressUploadsPreview, {key:"preview", on}),
             el(Group, {key:"what", title:tr("What to make smaller")},
-                switchRow(Switch, "compressUploadsPhotos", "Photos", "Keeps the picture whole and sharp, and only shrinks it when nothing else fits.", rowIcon(6757, "ImageIcon")),
-                switchRow(Switch, "compressUploadsVideos", "Videos", "Picks the best quality that fits, and lowers the resolution only for long videos.", rowIcon(10869, "VideoIcon")),
-                switchRow(Switch, "compressUploadsAudio", "Audio", "Re-saves the sound as AAC at the best quality that fits.", rowIcon(10569, "MusicIcon"))),
+                switchRow(Switch, "compressUploadsPhotos", "Photos", "Keeps the picture whole and sharp, and only shrinks it when nothing else fits.", rowIcon(M.ImageIcon, "ImageIcon")),
+                switchRow(Switch, "compressUploadsVideos", "Videos", "Picks the best quality that fits, and lowers the resolution only for long videos.", rowIcon(M.VideoIcon, "VideoIcon")),
+                switchRow(Switch, "compressUploadsAudio", "Audio", "Re-saves the sound as AAC at the best quality that fits.", rowIcon(M.MusicIcon, "MusicIcon"))),
             footnote("note", "Files under the limit are never touched. Nitro and boosted servers raise the limit, so they need less or no compression.")];
         return settingsBody(ui, groups);
     }
@@ -20808,7 +21309,7 @@
         if (choice === "24") return false;
         let cycle = 0;
         try {
-            const setting = tz.cycle || (tz.cycle = inspectedExport(5013, "TimestampHourCycle"));
+            const setting = tz.cycle || (tz.cycle = inspectedExport(M.UserSettings, "TimestampHourCycle"));
             cycle = setting && typeof setting.getSetting === "function" ? setting.getSetting() : 0;
         } catch (_) {}
         if (cycle === 1) return true;
@@ -20848,7 +21349,7 @@
     function tzMine() { try { const zone = new Intl.DateTimeFormat().resolvedOptions().timeZone; return tzZone(zone) ? zone : ""; } catch (_) { return ""; } }
     function tzList() {
         if (tz.list) return tz.list;
-        const list = inspectedExport(16130, "timezones");
+        const list = inspectedExport(M.TimeZones, "timezones");
         if (Array.isArray(list) && list.length) return tz.list = list.filter(tzZone);
         return TZ_FALLBACK;
     }
@@ -20897,7 +21398,7 @@
     }
     // The open chat, drawn again after a time zone or an option changes.
     function tzRedraw() {
-        const selected = inspectedExport(5091, "default"), store = msgStore || (msgStore = inspectedExport(6116, "default"));
+        const selected = inspectedExport(M.SelectedChannelStore, "default"), store = msgStore || (msgStore = inspectedExport(M.MessageStore, "default"));
         let channelId = null;
         try { channelId = selected && typeof selected.getChannelId === "function" ? selected.getChannelId() : null; } catch (_) {}
         if (!channelId || !store || typeof store.getMessages !== "function") return;
@@ -20923,7 +21424,7 @@
     function timezoneProfileMenu(orig, self, args) {
         const rendered = orig.apply(self, args), props = args[0];
         if (!enabled("timezones") || !React || !rendered || !props) return rendered;
-        const userId = String(props.userId || props.user && props.user.id || ""), me = currentUser(), Menu = inspectedExport(9991, "ContextMenu");
+        const userId = String(props.userId || props.user && props.user.id || ""), me = currentUser(), Menu = inspectedExport(M.ContextMenu, "ContextMenu");
         if (!Menu || !/^\d{17,20}$/.test(userId) || me && String(me.id) === userId) return rendered;
         const item = {label:timezoneUsers.has(userId) ? tr("Change time zone") : tr("Set time zone"), venusTimezone:true, action:() => later(() => openTimezonePicker(userId), 60)};
         const has = list => list.some(entry => entry && (entry.venusTimezone || Array.isArray(entry) && entry.some(inner => inner && inner.venusTimezone)));
@@ -20965,7 +21466,7 @@
         const hour12 = tzHour12(), mine = tzMyOffset(now), day = o => Math.floor((now + o * 60000) / 86400000);
         const time = day(offset) === day(mine) ? tzClockText(zone, now, hour12) : tzDateText(zone, now, hour12);
         const sub = [tzCity(zone), tzOffsetLabel(offset), tzAhead(offset - mine)].join(" \u00b7 ");
-        const Press = inspectedExport(6811, "PressableOpacity") || RN.Pressable || RN.View, Globe = venusIcon(9151, "GlobeEarthIcon"), Pencil = venusIcon(9990, "PencilIcon");
+        const Press = inspectedExport(M.PressableOpacity, "PressableOpacity") || RN.Pressable || RN.View, Globe = venusIcon(M.GlobeEarthIcon, "GlobeEarthIcon"), Pencil = venusIcon(M.PencilIcon, "PencilIcon");
         return el(RN.View, {style:[styles.card]},
             el(ui.Card, {title:tr("Local time")},
                 el(Press, {onPress:() => { haptic("SELECTION"); openTimezonePicker(props.userId); }, accessibilityRole:"button",
@@ -20993,7 +21494,7 @@
         const now = Date.now(), hour12 = tzHour12();
         const rows = Row ? list.map(zone => {
             const offset = tzOffset(zone, now), region = tzRegion(zone);
-            return el(Row, {key:zone, label:tzCity(zone), icon:zone === current ? rowIcon(6825, "CheckmarkLargeIcon") : rowIcon(9151, "GlobeEarthIcon"),
+            return el(Row, {key:zone, label:tzCity(zone), icon:zone === current ? rowIcon(M.CheckmarkLargeIcon, "CheckmarkLargeIcon") : rowIcon(M.GlobeEarthIcon, "GlobeEarthIcon"),
                 subLabel:[region, offset === null ? "" : tzClockText(zone, now, hour12), offset === null ? "" : tzOffsetLabel(offset)].filter(Boolean).join(" \u00b7 "),
                 onPress:() => { haptic("SELECTION"); if (zone !== current) tzSet(userId, zone); close(); }});
         }) : [];
@@ -21002,7 +21503,7 @@
             ui.TextInput ? el(ui.TextInput, {key:"search", value:query, onChange:text => setQuery(String(text || "")), placeholder:tr("Search time zones"), autoCorrect:false}) : null,
             rows.length ? el(Group, {key:"list"}, rows) :
                 el(RN.View, {key:"none", style:{padding:24, alignItems:"center"}}, serverText(tr("No time zones found"), "text-md/medium", "text-muted", {color:"#949ba4", fontSize:16})),
-            current && Row ? el(Group, {key:"remove"}, el(Row, {label:tr("Remove time zone"), icon:rowIcon(5926, "TrashIcon"), variant:"danger",
+            current && Row ? el(Group, {key:"remove"}, el(Row, {label:tr("Remove time zone"), icon:rowIcon(M.TrashIcon, "TrashIcon"), variant:"danger",
                 onPress:() => { haptic("IMPACT_LIGHT"); tzSet(userId, null); close(); }})) : null);
         return serverEditScroll(ui, header, content);
     }
@@ -21029,7 +21530,7 @@
             previewScreen(s, "preview", "Time zones preview", [el(RN.View, {key:"chat"},
                 row("sam", "Sam", "#eb459e", tr("Today at 4:01 PM"), at(1), chat, tr("Are we still playing tonight?")),
                 row("you", tr("You"), "#5865f2", tr("Today at 4:02 PM"), at(2), own, tr("Yes, see you there!")))],
-                {header:previewHeader(k, {title:"Sam", leading:el(venusIcon(6760, "AtIcon"), {size:"sm", color:k.iconMuted.color})}),
+                {header:previewHeader(k, {title:"Sam", leading:el(venusIcon(M.AtIcon, "AtIcon"), {size:"sm", color:k.iconMuted.color})}),
                  footer:previewInput(k, s, {placeholder:tr("Message {channel}", {channel:"@Sam"})})}));
     }
     function TimezonesSettings() {
@@ -21046,21 +21547,21 @@
         const avatar = user => {
             let uri = "";
             try { uri = user && typeof user.getAvatarURL === "function" ? String(user.getAvatarURL(undefined, 64) || "") : ""; } catch (_) {}
-            return uri && RN.Image ? el(RN.Image, {source:{uri}, style:{width:24, height:24, borderRadius:12}}) : rowIcon(12314, "UserIcon");
+            return uri && RN.Image ? el(RN.Image, {source:{uri}, style:{width:24, height:24, borderRadius:12}}) : rowIcon(M.UserIcon, "UserIcon");
         };
         const rows = Row ? people.map(p => el(Row, {key:p.id, label:p.name, icon:avatar(p.user), arrow:true, disabled:!on,
             subLabel:[tzCity(p.zone), tzOffset(p.zone, now) === null ? "" : tzClockText(p.zone, now, hour12)].filter(Boolean).join(" \u00b7 "),
             onPress:() => openTimezonePicker(p.id)})) : [];
         const groups = [
-            !on ? offCard("status", venusIcon(9151, "GlobeEarthIcon"), "timezones") : null,
+            !on ? offCard("status", venusIcon(M.GlobeEarthIcon, "GlobeEarthIcon"), "timezones") : null,
             el(TimezonesPreview, {key:"preview", on}),
             el(Group, {key:"where", title:tr("Where it shows")},
-                switchRow(Switch, "timezonesChat", "In chat", "Their time next to the time on each of their messages.", rowIcon(6741, "ChatIcon")),
-                settings.timezonesChat ? switchRow(Switch, "timezonesDmOwn", "Your messages in DMs", "In a DM with someone who has a time zone, your messages show their time too.", rowIcon(6760, "AtIcon")) : null,
-                switchRow(Switch, "timezonesProfile", "On profiles", "A Local time card with their time right now.", rowIcon(12314, "UserIcon"))),
-            radioGroup(ui, "clock", "Clock", "timezonesClock", on, [["discord", "Same as Discord", "Follows Discord's 12 or 24-hour setting.", rowIcon(5928, "ClockIcon")],
-                ["12", "12-hour", undefined, rowIcon(5928, "ClockIcon")], ["24", "24-hour", undefined, rowIcon(5928, "ClockIcon")]]),
-            el(Group, {key:"offset"}, switchRow(Switch, "timezonesOffset", "Show the UTC offset", "Adds the offset after their time, like GMT+1.", rowIcon(9151, "GlobeEarthIcon"))),
+                switchRow(Switch, "timezonesChat", "In chat", "Their time next to the time on each of their messages.", rowIcon(M.ChatIcon, "ChatIcon")),
+                settings.timezonesChat ? switchRow(Switch, "timezonesDmOwn", "Your messages in DMs", "In a DM with someone who has a time zone, your messages show their time too.", rowIcon(M.AtIcon, "AtIcon")) : null,
+                switchRow(Switch, "timezonesProfile", "On profiles", "A Local time card with their time right now.", rowIcon(M.UserIcon, "UserIcon"))),
+            radioGroup(ui, "clock", "Clock", "timezonesClock", on, [["discord", "Same as Discord", "Follows Discord's 12 or 24-hour setting.", rowIcon(M.ClockIcon, "ClockIcon")],
+                ["12", "12-hour", undefined, rowIcon(M.ClockIcon, "ClockIcon")], ["24", "24-hour", undefined, rowIcon(M.ClockIcon, "ClockIcon")]]),
+            el(Group, {key:"offset"}, switchRow(Switch, "timezonesOffset", "Show the UTC offset", "Adds the offset after their time, like GMT+1.", rowIcon(M.GlobeEarthIcon, "GlobeEarthIcon"))),
             rows.length ? el(Group, {key:"people", title:tr("People")}, rows) :
                 el(RN.View, {key:"people", style:{paddingHorizontal:16}}, serverText(tr("No one has a time zone yet."), "text-sm/medium", "text-muted", {color:"#949ba4", fontSize:14})),
             footnote("note", "Set someone's time zone from the \u22ef menu on their profile. Times are worked out on this phone, daylight saving included, and nothing is sent anywhere.")];
@@ -21073,7 +21574,7 @@
     // redrawn once a minute: the tag counts down, and goes away when the timeout ends.
     const timeoutTag = {members:null, shown:new Map(), timer:undefined, due:0};
     function timeoutUntil(guildId, userId) {
-        const members = timeoutTag.members || (timeoutTag.members = inspectedExport(5100, "default"));
+        const members = timeoutTag.members || (timeoutTag.members = inspectedExport(M.GuildMemberStore, "default"));
         let member = null;
         try { member = members && typeof members.getMember === "function" ? members.getMember(String(guildId), String(userId)) : null; } catch (_) {}
         const raw = member && member.communicationDisabledUntil, until = raw ? Date.parse(raw) : NaN;
@@ -21128,7 +21629,7 @@
     function timeoutTagTick() {
         timeoutTag.timer = undefined; timeoutTag.due = 0;
         if (!enabled("timeoutDuration") || !timeoutTag.shown.size) return;
-        const selected = inspectedExport(5091, "default");
+        const selected = inspectedExport(M.SelectedChannelStore, "default");
         let channelId = null;
         try { channelId = selected && typeof selected.getChannelId === "function" ? String(selected.getChannelId()) : null; } catch (_) {}
         const ids = channelId && timeoutTag.shown.get(channelId);
@@ -21139,7 +21640,7 @@
     // After the language changes (or its file finishes loading), the open chat's timeout tags and Download buttons are
     // drawn again in it: Discord keeps a native row until something about it changes.
     function chatAdditionsRelabel() {
-        const selected = inspectedExport(5091, "default");
+        const selected = inspectedExport(M.SelectedChannelStore, "default");
         let channelId = null;
         try { channelId = selected && typeof selected.getChannelId === "function" ? String(selected.getChannelId()) : null; } catch (_) {}
         if (!channelId) return;
@@ -21155,7 +21656,7 @@
     // from Discord's servers and are never touched.
     const dndBanners = {presence:null};
     function dndIsOn() {
-        const store = dndBanners.presence || (dndBanners.presence = inspectedExport(7746, "default"));
+        const store = dndBanners.presence || (dndBanners.presence = inspectedExport(M.SelfPresenceStore, "default"));
         try { return !!store && typeof store.getStatus === "function" && store.getStatus() === "dnd"; } catch (_) { return false; }
     }
     function dndShouldNotify(orig, self, args) {
@@ -21270,11 +21771,11 @@
         if (!enabled("voiceDownload")) return false;
         let data = event && event.nativeEvent;
         if (!data || data.callback == null) {
-            const read = inspectedExport(11834, "getNativeSyntheticEventData");
+            const read = inspectedExport(M.MessageDataSnowflakeUtils, "getNativeSyntheticEventData");
             try { data = typeof read === "function" ? read(event) : data; } catch (_) {}
         }
         if (!data || data.callback !== VOICE_DOWNLOAD_CALLBACK) return false;
-        const store = msgStore || (msgStore = inspectedExport(6116, "default"));
+        const store = msgStore || (msgStore = inspectedExport(M.MessageStore, "default"));
         let message = null;
         try { message = store && typeof store.getMessage === "function" ? store.getMessage(String(data.channelId), String(data.messageId)) : null; } catch (_) {}
         voiceDownloadSave(voiceDownloadAttachment(message), String(data.messageId));
@@ -21285,10 +21786,10 @@
         return /\.[a-z0-9]{2,4}$/i.test(name) ? name : name + ".ogg";
     }
     function voiceDownloadSave(file, id) {
-        const ui = reviewUI(), icon = venusIcon(5921, "DownloadIcon");
+        const ui = reviewUI(), icon = venusIcon(M.DownloadIcon, "DownloadIcon");
         if (!file) { showToast(ui, "venus-voice-download", tr("Couldn't download the voice message."), icon); return; }
         if (voiceDownload.busy.has(id)) return;
-        const media = inspectedExport(1446, "default");
+        const media = inspectedExport(M.NativeMediaManagerModule, "default");
         if (!media || typeof media.downloadMediaAssetWithContentType !== "function") { showToast(ui, "venus-voice-download", tr("Couldn't download the voice message."), icon); return; }
         haptic("IMPACT_LIGHT");
         voiceDownload.busy.add(id);
@@ -21318,7 +21819,7 @@
     }
     // The banner a profile shows: the server profile's own banner first, then the person's.
     function profileBannerUri(userId, guildId) {
-        const store = inspectedExport(7789, "default");
+        const store = inspectedExport(M.UserProfileStore, "default");
         const url = (path, hash) => "https://cdn.discordapp.com/" + path + hash + (hash.indexOf("a_") === 0 ? ".gif" : ".png") + "?size=4096";
         try {
             const member = guildId && store && typeof store.getGuildMemberProfile === "function" ? store.getGuildMemberProfile(userId, guildId) : null;
@@ -21330,7 +21831,7 @@
         return typeof hash === "string" && /^(a_)?[0-9a-f]{8,64}$/.test(hash) ? url("banners/" + userId + "/", hash) : null;
     }
     function profileBannerOpen(uri) {
-        const open = inspectedExport(8840, "openMediaModal");
+        const open = inspectedExport(M.openMediaModal, "openMediaModal");
         if (typeof open !== "function") return;
         let width = 400;
         try { const win = RN && RN.Dimensions && RN.Dimensions.get("window"); if (win && win.width > 0) width = win.width; } catch (_) {}
@@ -21374,7 +21875,7 @@
     function copyMentionMenu(orig, self, args) {
         const rendered = orig.apply(self, args), props = args[0];
         if (!enabled("copyMention") || !React || !rendered || !props) return rendered;
-        const userId = String(props.userId || props.user && props.user.id || ""), Menu = inspectedExport(9991, "ContextMenu");
+        const userId = String(props.userId || props.user && props.user.id || ""), Menu = inspectedExport(M.ContextMenu, "ContextMenu");
         if (!Menu || !/^\d{17,20}$/.test(userId)) return rendered;
         const item = {label:tr("Copy mention"), venusMention:true, action:() => later(() => copyMention(userId), 60)};
         const copyLabels = ["y5MwJy", "/AXYnE"].map(discordText).filter(Boolean);
@@ -21402,7 +21903,7 @@
         const ui = reviewUI();
         try { (ui.clipboard || RN.Clipboard).setString("<@" + userId + ">"); } catch (_) { return; }
         haptic("SELECTION");
-        reviewToast(ui, "Mention copied", venusIcon(5919, "CopyIcon"));
+        reviewToast(ui, "Mention copied", venusIcon(M.CopyIcon, "CopyIcon"));
     }
     // Clone emojis and stickers (#125, after ExpressionCloner): tapping a custom emoji or a server sticker in chat opens
     // Discord's own sheet for it (MessageEmojiActionSheet 11066, StickerDetailActionSheet 11148); Venus adds one button at
@@ -21419,13 +21920,13 @@
     }
     // Servers you can add it to, with their free slots for this kind of expression.
     function cloneTargets(kind, animated) {
-        const guildStore = inspectedExport(5059, "default"), perms = permissions || inspectedExport(5120, "default");
-        const P = inspectedExport(1071, "Permissions") || inspectedExport(1082, "Permissions");
+        const guildStore = inspectedExport(M.GuildStore, "default"), perms = permissions || inspectedExport(M.PermissionStore, "default");
+        const P = inspectedExport(M.DiscordConstants, "Permissions") || inspectedExport(M.SharedConstants, "Permissions");
         if (!guildStore || !perms || !P) return [];
         let guilds = {};
         try { guilds = guildStore.getGuilds() || {}; } catch (_) {}
-        const emojiStore = inspectedExport(6066, "default"), stickerStore = inspectedExport(6107, "default");
-        const maxEmoji = inspectedExport(8448, "getMaxEmojiSlots"), maxStickers = inspectedExport(8448, "getTotalStickerCountForTier");
+        const emojiStore = inspectedExport(M.EmojiStore, "default"), stickerStore = inspectedExport(M.StickersStore, "default");
+        const maxEmoji = inspectedExport(M.GuildBoostingUtils, "getMaxEmojiSlots"), maxStickers = inspectedExport(M.GuildBoostingUtils, "getTotalStickerCountForTier");
         const out = [];
         Object.keys(guilds).forEach(id => {
             const guild = guilds[id];
@@ -21465,29 +21966,29 @@
     }
     function cloneUpload(item, guildId, name) {
         if (item.kind === "emoji") {
-            const upload = inspectedExport(11073, "uploadEmoji");
+            const upload = inspectedExport(M.EmojiActionCreators, "uploadEmoji");
             if (typeof upload !== "function") return Promise.reject(new Error("unavailable"));
             return cloneDataUri(item.url, item.animated ? "image/gif" : "image/png").then(image => upload({guildId, image, name, roles:[]}));
         }
-        const create = inspectedExport(11130, "createGuildSticker");
+        const create = inspectedExport(M.StickersActionCreators, "createGuildSticker");
         if (typeof create !== "function") return Promise.reject(new Error("unavailable"));
         return Promise.resolve(create({guildId, name, tags:item.tags || name, description:item.description || "", uri:item.url, mimeType:item.mimeType, platform:"mobile"}));
     }
     function CloneSheet(props) {
         useSettings("cloneExpressions");
-        const ui = reviewUI(), item = props.item, Group = ui.TableRowGroup || RN.View, Text = inspectedExport(5710, "Text");
+        const ui = reviewUI(), item = props.item, Group = ui.TableRowGroup || RN.View, Text = inspectedExport(M.DesignText, "Text");
         const [name, setName] = React.useState(item.name), [busy, setBusy] = React.useState(""), targets = React.useMemo(() => cloneTargets(item.kind, item.animated), []);
-        const iconUrl = inspectedExport(1416, "default");
+        const iconUrl = inspectedExport(M.AvatarUtils, "default");
         const pick = target => {
             if (busy || !target.free) return;
             const clean = cloneName(name, item.kind === "sticker");
             haptic("IMPACT_LIGHT"); setBusy(target.id);
             cloneUpload(item, target.id, clean).then(() => {
                 hideReviewSheet(ui, CLONE_SHEET);
-                showToast(ui, "venus-clone", tr("Added to {server}", {server:target.name}), venusIcon(7628, "CircleCheckIcon"));
+                showToast(ui, "venus-clone", tr("Added to {server}", {server:target.name}), venusIcon(M.CircleCheckIcon, "CircleCheckIcon"));
             }, error => {
                 setBusy("");
-                showToast(ui, "venus-clone", tr("Couldn't add it: {reason}", {reason:cloneError(error)}), venusIcon(6925, "CircleXIcon"));
+                showToast(ui, "venus-clone", tr("Couldn't add it: {reason}", {reason:cloneError(error)}), venusIcon(M.CircleXIcon, "CircleXIcon"));
             });
         };
         const preview = el(RN.View, {style:{alignItems:"center", gap:8, paddingTop:4}},
@@ -21503,7 +22004,7 @@
             return ui.TableRow ? el(ui.TableRow, {key:target.id, label:target.name, subLabel:sub, icon, disabled:!target.free || !!busy && busy !== target.id, arrow:!!target.free, onPress:() => pick(target)}) : null;
         });
         const empty = statusCard("empty", item.kind === "sticker" ? "You can't add stickers to any of your servers. You need the Create Expressions permission." :
-            "You can't add emojis to any of your servers. You need the Create Expressions permission.", {title:tr("No servers to add it to"), IconComponent:venusIcon(10725, "ServerIcon")});
+            "You can't add emojis to any of your servers. You need the Create Expressions permission.", {title:tr("No servers to add it to"), IconComponent:venusIcon(M.ServerIcon, "ServerIcon")});
         const Sheet = ui.ActionSheet || RN.View;
         return el(Sheet, {startExpanded:true},
             ui.Header ? el(ui.Header, {title:tr("Add to a server"), trailing:ui.Close ? el(ui.Close, {onPress:() => hideReviewSheet(ui, CLONE_SHEET)}) : undefined}) : null,
@@ -21521,7 +22022,7 @@
     // A component of its own, so it follows Venus's language inside Discord's sheet.
     function CloneButton({item}) {
         useLanguage();
-        const Button = inspectedExport(5724, "Button");
+        const Button = inspectedExport(M.Button, "Button");
         return el(RN.View, {style:{paddingHorizontal:16, paddingTop:12, paddingBottom:8}},
             // No icon: Discord's Button only draws an asset source or an element there, so a component left an empty slot
             // that pushed the text off center.
@@ -21567,7 +22068,7 @@
     function cloneEmojiSheet(orig, self, args) {
         const tree = orig.apply(self, args), props = args[0], node = props && props.emojiNode;
         if (!enabled("cloneExpressions") || !node || !node.id || !/^\d{17,20}$/.test(String(node.id))) return tree;
-        const store = inspectedExport(6066, "default");
+        const store = inspectedExport(M.EmojiStore, "default");
         let custom = null;
         try { custom = store && typeof store.getCustomEmojiById === "function" ? store.getCustomEmojiById(String(node.id)) : null; } catch (_) {}
         const animated = !!(custom && custom.animated) || /\.gif|animated=true/.test(String(node.src || ""));
@@ -21577,7 +22078,7 @@
     function cloneStickerSheet(orig, self, args) {
         const tree = orig.apply(self, args), props = args[0], shown = props && (props.renderableSticker || props.sticker);
         if (!enabled("cloneExpressions") || !shown || !shown.id) return tree;
-        const store = inspectedExport(6107, "default");
+        const store = inspectedExport(M.StickersStore, "default");
         let sticker = shown;
         try { sticker = store && typeof store.getStickerById === "function" && store.getStickerById(String(shown.id)) || shown; } catch (_) {}
         const format = Number(sticker.format_type != null ? sticker.format_type : sticker.formatType);
@@ -21592,13 +22093,13 @@
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("alwaysTrust"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
-        const Icon = venusIcon(10799, "ShieldIcon");
+        const Icon = venusIcon(M.ShieldIcon, "ShieldIcon");
         const any = !!(settings.alwaysTrustLinks || settings.alwaysTrustFiles);
         const groups = [
             !on ? offCard("status", Icon, "alwaysTrust") : !any ? statusCard("status", "Turn on at least one option below.", {IconComponent:Icon}) : null,
             el(Group, {key:"what", title:tr("Skip the warning for")},
-                switchRow(Switch, "alwaysTrustLinks", "Links", "No \"Leaving Discord\" before opening links to other sites.", rowIcon(12383, "LinkExternalSmallIcon")),
-                switchRow(Switch, "alwaysTrustFiles", "Downloads", "No \"potentially dangerous download\" before opening files.", rowIcon(5921, "DownloadIcon"))),
+                switchRow(Switch, "alwaysTrustLinks", "Links", "No \"Leaving Discord\" before opening links to other sites.", rowIcon(M.LinkExternalSmallIcon, "LinkExternalSmallIcon")),
+                switchRow(Switch, "alwaysTrustFiles", "Downloads", "No \"potentially dangerous download\" before opening files.", rowIcon(M.DownloadIcon, "DownloadIcon"))),
             footnote("note", "Links Discord knows are harmful stay blocked.")];
         return settingsBody(ui, groups);
     }
@@ -21609,7 +22110,7 @@
     function silentLeaveClose(orig, self, args) {
         if (!enabled("silentLeave") || !args.length) return orig.apply(self, args);
         let channel = null;
-        try { const store = channelStore || inspectedExport(5037, "default"); channel = store && typeof store.getChannel === "function" ? store.getChannel(args[0]) : null; } catch (_) { channel = null; }
+        try { const store = channelStore || inspectedExport(M.ChannelStore, "default"); channel = store && typeof store.getChannel === "function" ? store.getChannel(args[0]) : null; } catch (_) { channel = null; }
         if (!channel || channel.type !== 3) return orig.apply(self, args);
         const next = Array.from(args);
         while (next.length < 2) next.push(undefined);
@@ -21641,16 +22142,16 @@
         return /^[A-Za-z0-9-]{2,32}$/.test(value) ? {code:value} : null;
     }
     function guildLurkGuild(id) {
-        const guilds = inspectedExport(5059, "default");
+        const guilds = inspectedExport(M.GuildStore, "default");
         try { return guilds && typeof guilds.getGuild === "function" ? guilds.getGuild(id) || null : null; } catch (_) { return null; }
     }
     function guildLurkIsLurking(id) {
-        const lurking = inspectedExport(5121, "default");
+        const lurking = inspectedExport(M.LurkingStore, "default");
         try { return !!(lurking && typeof lurking.isLurking === "function" && lurking.isLurking(id)); } catch (_) { return false; }
     }
     // An invite's server, through Discord's own HTTP client (1287); null when the invite is invalid or expired.
     function guildLurkInvite(code) {
-        const http = inspectedExport(1287, "HTTP");
+        const http = inspectedExport(M.HTTPUtils, "HTTP");
         if (!http || typeof http.get !== "function") return Promise.resolve(null);
         return Promise.resolve().then(() => http.get({url:"/invites/" + encodeURIComponent(code)})).then(response => {
             const body = response && response.body, id = body && (body.guild && body.guild.id || body.guild_id);
@@ -21660,15 +22161,15 @@
     // Closes Settings (like starting removal mode) and opens the server.
     function guildLurkGo(id) {
         try {
-            const ref = inspectedExport(5365, "getRootNavigationRef"), nav = ref && ref();
+            const ref = inspectedExport(M.RootNavigationRef, "getRootNavigationRef"), nav = ref && ref();
             const state = nav && typeof nav.getRootState === "function" ? nav.getRootState() : null, route = state && state.routes && state.routes[state.index];
             if (route && /settings/i.test(String(route.name))) nav.dispatch({type:"POP", payload:{count:1}, target:state.key});
         } catch (_) {}
         later(() => {
             try {
-                const actions = inspectedExport(6582, "default");
+                const actions = inspectedExport(M.GuildActionCreators, "default");
                 if (actions && typeof actions.transitionToGuildSync === "function") actions.transitionToGuildSync(id);
-                else { const go = inspectedExport(1099, "transitionToGuild"); if (typeof go === "function") go(id); }
+                else { const go = inspectedExport(M.NavigationUtils, "transitionToGuild"); if (typeof go === "function") go(id); }
             } catch (_) {}
         }, 0);
     }
@@ -21689,7 +22190,7 @@
     function guildLurkRemember(id) { setSetting("guildLurkIds", [id].concat(guildLurkList().filter(other => other !== id)).join(",")); }
     function guildLurkForget(id) { haptic("SELECTION"); animateLayout(); setSetting("guildLurkIds", guildLurkList().filter(other => other !== id).join(",")); }
     function guildLurkOpen(target) {
-        const ui = reviewUI(), info = venusIcon(5923, "CircleInformationIcon");
+        const ui = reviewUI(), info = venusIcon(M.CircleInformationIcon, "CircleInformationIcon");
         if (!enabled("guildLurk") || !target) return Promise.resolve(false);
         haptic("SELECTION");
         return Promise.resolve(target.id || guildLurkInvite(target.code)).then(id => {
@@ -21701,10 +22202,10 @@
     }
     // Joins as a lurker (Discord's own joinGuild with lurker:true), remembers the server, and says so when Discord refuses.
     function guildLurkJoin(id) {
-        const ui = reviewUI(), info = venusIcon(5923, "CircleInformationIcon");
+        const ui = reviewUI(), info = venusIcon(M.CircleInformationIcon, "CircleInformationIcon");
         if (!enabled("guildLurk")) return Promise.resolve(false);
         if (guildLurkGuild(id) || guildLurkIsLurking(id)) { guildLurkRemember(id); return Promise.resolve(true); }
-        const actions = inspectedExport(6582, "default");
+        const actions = inspectedExport(M.GuildActionCreators, "default");
         if (!actions || typeof actions.joinGuild !== "function") { reviewToast(ui, "This server doesn't allow previews", info); return Promise.resolve(false); }
         haptic("SELECTION");
         return Promise.resolve().then(() => actions.joinGuild(id, {lurker:true})).then(() => { guildLurkRemember(id); return true; },
@@ -21723,7 +22224,7 @@
     }
     function InvitePreviewButton(props) {
         const [busy, setBusy] = React.useState(false);
-        const Button = inspectedExport(5724, "Button");
+        const Button = inspectedExport(M.Button, "Button");
         if (!Button) return null;
         const press = () => {
             if (busy) return;
@@ -21743,7 +22244,7 @@
     function invitePreviewDetails(orig, self, args) {
         const result = orig.apply(self, args), props = args[0];
         if (!enabled("guildLurk") || !React || !props || props.isGuildMember || props.isRegistration) return result;
-        const guildId = invitePreviewable(props.invite), Group = inspectedExport(6040, "ButtonGroup");
+        const guildId = invitePreviewable(props.invite), Group = inspectedExport(M.ButtonGroup, "ButtonGroup");
         if (!guildId || !Group || !result) return result;
         let added = false;
         return cloneTree(result, (node, nodeProps) => {
@@ -21762,7 +22263,7 @@
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("guildLurk"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
-        const Press = RN.Pressable || RN.TouchableOpacity || RN.View, Remove = venusIcon(6886, "XSmallIcon");
+        const Press = RN.Pressable || RN.TouchableOpacity || RN.View, Remove = venusIcon(M.XSmallIcon, "XSmallIcon");
         const target = guildLurkParse(draft);
         const open = next => {
             if (!on || !next || busy) return;
@@ -21776,7 +22277,7 @@
                     accessibilityLabel:tr("Remove: {name}", {name:name || id})}, el(Remove, {size:"sm"}))});
         }) : [];
         const groups = [
-            on ? null : offCard("status", venusIcon(6931, "EyeIcon"), "guildLurk"),
+            on ? null : offCard("status", venusIcon(M.EyeIcon, "EyeIcon"), "guildLurk"),
             el(RN.View, {key:"open", style:{gap:8}}, groupTitle("title", "Preview a server"),
                 el(RN.View, {style:{paddingHorizontal:4}}, inputWithButton(ui, "input", {value:draft, placeholder:tr("Server ID or invite link"), autoCapitalize:"none", autoCorrect:false,
                     returnKeyType:"go", onSubmitEditing:() => open(target), editable:on && !busy, isDisabled:!on || busy}, text => setDraft(String(text || "")), "Preview", () => open(target), !on || !target || busy))),
@@ -21793,7 +22294,7 @@
     // Gateway deletes caused by these two aren't kept by Keep deleted messages: they were meant to vanish.
     function silentRemovingKey(key) { silentRemoving.add(key); later(() => silentRemoving.delete(key), 20000, false); }
     function httpCall(method, request) {
-        const http = inspectedExport(1287, "HTTP"), send = http && http[method];
+        const http = inspectedExport(M.HTTPUtils, "HTTP"), send = http && http[method];
         if (typeof send !== "function") return Promise.reject(new Error("Discord's network client isn't ready"));
         return Promise.resolve().then(() => send.call(http, request));
     }
@@ -21828,7 +22329,7 @@
         if (blocker) {
             if (settings.silentEditNotice && (blocker === "latest" || blocker === "files")) later(() => reviewToast(reviewUI(),
                 blocker === "latest" ? "Edited the normal way: only your latest message can be edited silently" :
-                    "Edited the normal way: a message with files can't be edited silently", venusIcon(9990, "PencilIcon")), 0);
+                    "Edited the normal way: a message with files can't be edited silently", venusIcon(M.PencilIcon, "PencilIcon")), 0);
             return orig.apply(self, args);
         }
         const body = {content, tts:false, nonce:silentNonce(), allowed_mentions:{parse:[], replied_user:false}};
@@ -21957,7 +22458,7 @@
         const text = typeof message.content === "string" ? message.content : "";
         if (!text.trim() && !localEdits.has(channelId + ":" + message.id)) return tree;
         const id = String(message.id), name = message.author && (message.author.globalName || message.author.username) || "";
-        return sheetAddRow(tree, props, "venus-local-edit", tr("Edit locally"), venusIcon(9990, "PencilIcon"),
+        return sheetAddRow(tree, props, "venus-local-edit", tr("Edit locally"), venusIcon(M.PencilIcon, "PencilIcon"),
             () => localEditOpen(channelId, id, text, String(name)));
     }
     function localEditOpen(channelId, id, original, name) {
@@ -21967,7 +22468,7 @@
     }
     function LocalEditSheet(props) {
         useSettings("localEdit");
-        const ui = reviewUI(), Button = inspectedExport(5724, "Button"), key = props.channelId + ":" + props.id;
+        const ui = reviewUI(), Button = inspectedExport(M.Button, "Button"), key = props.channelId + ":" + props.id;
         const saved = localEdits.get(key), start = saved !== undefined ? saved : props.original;
         const [text, setText] = React.useState(start);
         const changed = text !== start && String(text).trim().length > 0;
@@ -21978,11 +22479,11 @@
             const clean = String(text).slice(0, LOCAL_EDIT_TEXT);
             localEditSet(props.channelId, props.id, clean === props.original ? undefined : clean);
             close();
-            reviewToast(ui, "Edited on this phone", venusIcon(9990, "PencilIcon"));
+            reviewToast(ui, "Edited on this phone", venusIcon(M.PencilIcon, "PencilIcon"));
         };
         const restore = () => {
             haptic("IMPACT_LIGHT"); localEditSet(props.channelId, props.id, undefined); close();
-            reviewToast(ui, "Original message back", venusIcon(17129, "UndoIcon"));
+            reviewToast(ui, "Original message back", venusIcon(M.UndoIcon, "UndoIcon"));
         };
         const button = (id, label, onPress, variant, disabled) => Button ? el(Button, {key:id, text:label, variant, size:"lg", grow:true, disabled:!!disabled, onPress}) : null;
         const header = ui.Header ? el(ui.Header, {title:tr("Edit locally"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
@@ -22001,11 +22502,11 @@
         if (!React || !RN) return null;
         const on = enabled("silentEdit"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         const groups = [
-            on ? null : offCard("status", venusIcon(9990, "PencilIcon"), "silentEdit"),
+            on ? null : offCard("status", venusIcon(M.PencilIcon, "PencilIcon"), "silentEdit"),
             statusCard("limit", "Only works when your message is the latest in the chat. Edit an older message and it's edited the normal way, with (edited).",
-                {title:tr("Latest message only"), IconComponent:venusIcon(8039, "WarningIcon")}),
+                {title:tr("Latest message only"), IconComponent:venusIcon(M.WarningIcon, "WarningIcon")}),
             el(Group, {key:"opts", title:tr("When it can't be silent")},
-                switchRow(Switch, "silentEditNotice", "Tell me", "A short message says the edit was sent the normal way.", rowIcon(5923, "CircleInformationIcon"))),
+                switchRow(Switch, "silentEditNotice", "Tell me", "A short message says the edit was sent the normal way.", rowIcon(M.CircleInformationIcon, "CircleInformationIcon"))),
             footnote("note", "Neptune sends your new text as a message and deletes the old one, so it has a new time and loses its reactions. Messages with files, stickers or polls are always edited the normal way.")];
         return settingsBody(ui, groups);
     }
@@ -22015,13 +22516,13 @@
         if (!React || !RN) return null;
         const on = enabled("localEdit"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, n = localEdits.size;
         const groups = [
-            on ? null : offCard("status", venusIcon(9990, "PencilIcon"), "localEdit"),
+            on ? null : offCard("status", venusIcon(M.PencilIcon, "PencilIcon"), "localEdit"),
             statusCard("count", n ? pl(n, "{n} message reads differently on this phone.", "{n} messages read differently on this phone.") :
-                "Hold any message in a chat and tap Edit locally to change how it reads here.", {IconComponent:venusIcon(9990, "PencilIcon")}),
+                "Hold any message in a chat and tap Edit locally to change how it reads here.", {IconComponent:venusIcon(M.PencilIcon, "PencilIcon")}),
             el(Group, {key:"opts", title:tr("In chat")},
-                switchRow(Switch, "localEditMark", "Mark edited messages", "A small line under the message says you changed it.", rowIcon(5923, "CircleInformationIcon"))),
+                switchRow(Switch, "localEditMark", "Mark edited messages", "A small line under the message says you changed it.", rowIcon(M.CircleInformationIcon, "CircleInformationIcon"))),
             n ? el(Group, {key:"clear"}, actionRow(ui, "restore", "Restore all messages", "Every message goes back to what was sent.",
-                () => confirmAction("Restore all messages?", "Every message you edited locally goes back to what was sent.", "Restore all", localEditClear), !on, true, rowIcon(17129, "UndoIcon"))) : null,
+                () => confirmAction("Restore all messages?", "Every message you edited locally goes back to what was sent.", "Restore all", localEditClear), !on, true, rowIcon(M.UndoIcon, "UndoIcon"))) : null,
             footnote("note", "Only you see these changes, and only on this phone. Nothing is sent to Discord.")];
         return settingsBody(ui, groups);
     }
@@ -22042,7 +22543,7 @@
     function bookmarkUser() {
         let me = null;
         try { me = currentUser(); } catch (_) {}
-        if (!me) { const store = inspectedExport(1389, "default"); try { me = store && store.getCurrentUser(); } catch (_) {} }
+        if (!me) { const store = inspectedExport(M.UserStore, "default"); try { me = store && store.getCurrentUser(); } catch (_) {} }
         return me && me.id ? String(me.id) : "";
     }
     // The signed-in account's bookmarks, newest first, rebuilt only after a change or an account switch.
@@ -22102,7 +22603,7 @@
         if (entry.saved && entry.saved.raw === entry.raw) return entry.saved.value;
         let message = null;
         if (entry.raw) {
-            const create = inspectedExport(6118, "createMessageRecord");
+            const create = inspectedExport(M.MessageRecordUtils, "createMessageRecord");
             try { message = typeof create === "function" ? create(entry.raw) : null; } catch (_) { message = null; }
         }
         const value = {saveData:{channelId:entry.c, messageId:entry.m, savedAt:new Date(entry.t), guildId:entry.g || undefined,
@@ -22111,7 +22612,7 @@
         return value;
     }
     function bookmarkSort(list) {
-        if (bookmarks.comparator === undefined) bookmarks.comparator = inspectedExport(11514, "getComparator") || null;
+        if (bookmarks.comparator === undefined) bookmarks.comparator = inspectedExport(M.SavedMessagesStore, "getComparator") || null;
         const key = bookmarks.comparator;
         const rank = item => {
             try { return typeof key === "function" ? key(item.saveData) : 1e13 - item.saveData.savedAt.getTime(); } catch (_) { return 0; }
@@ -22162,7 +22663,7 @@
         hookExport(store, "getLastChanged", bookmarkLastChanged);
     }
     function bookmarkMessage(channelId, messageId) {
-        const store = msgStore || inspectedExport(6116, "default");
+        const store = msgStore || inspectedExport(M.MessageStore, "default");
         try { return store && typeof store.getMessage === "function" ? store.getMessage(channelId, messageId) : null; } catch (_) { return null; }
     }
     // A copy of the message, so a bookmark still shows after the chat has scrolled out of Discord's cache or a restart.
@@ -22173,7 +22674,7 @@
         const key = user + ":" + channelId + "-" + messageId, old = bookmarks.list.get(key);
         if (!old && bookmarks.list.size >= BOOKMARKS_MAX) return Promise.reject(new Error("Too many bookmarks"));
         const message = bookmarkMessage(channelId, messageId), raw = message ? bookmarkRaw(message, channelId, messageId) : old ? old.raw : null;
-        const channels = channelStore || inspectedExport(5037, "default");
+        const channels = channelStore || inspectedExport(M.ChannelStore, "default");
         let guild = "";
         try { const channel = channels && channels.getChannel(channelId); guild = channel && channel.guild_id ? String(channel.guild_id) : ""; } catch (_) {}
         const author = message && message.author && message.author.id ? String(message.author.id) : old ? old.a : "";
@@ -22336,7 +22837,7 @@
         useSettings("customIdle");
         const ui = reviewUI();
         if (!React || !RN) return null;
-        const on = enabled("customIdle"), minutes = customIdleValue(settings.customIdleMinutes), Icon = venusIcon(15856, "UserClockIcon");
+        const on = enabled("customIdle"), minutes = customIdleValue(settings.customIdleMinutes), Icon = venusIcon(M.UserClockIcon, "UserClockIcon");
         const text = n => n === 0 ? tr("Never") : n >= 60 && n % 60 === 0 ? tr("{n} h", {n:n / 60}) : tr("{n} min", {n});
         const groups = [
             on ? null : offCard("status", Icon, "customIdle"),
@@ -22351,7 +22852,7 @@
     // Pause invites: the server icon's hold menu gets Pause invites (or Resume invites) for anyone who can manage the server.
     // Discord's own Safety menu only pauses for up to 24 hours (PUT /guilds/:id/incident-actions). This pauses with no end,
     // like Equicord's pauseInvitesForever: INVITES_DISABLED in the server's features, which stays until someone resumes.
-    function pauseInvitesGuild(id) { return serverCall(serverStore(5059), "getGuild", id) || null; }
+    function pauseInvitesGuild(id) { return serverCall(serverStore(M.GuildStore), "getGuild", id) || null; }
     function pauseInvitesFeatures(guild) {
         const feat = guild && guild.features;
         if (!feat) return [];
@@ -22364,7 +22865,7 @@
         return pauseInvitesFeatures(guild).indexOf("INVITES_DISABLED") >= 0 || pauseInvitesStamp(until) > Date.now();
     }
     function pauseInvitesAllowed(guild) {
-        const P = inspectedExport(1071, "Permissions") || inspectedExport(1082, "Permissions"), perms = permissions || inspectedExport(5120, "default");
+        const P = inspectedExport(M.DiscordConstants, "Permissions") || inspectedExport(M.SharedConstants, "Permissions"), perms = permissions || inspectedExport(M.PermissionStore, "default");
         try { return !!(guild && P && P.MANAGE_GUILD != null && perms && perms.can(P.MANAGE_GUILD, guild)); } catch (_) { return false; }
     }
     function pauseInvitesMenu(orig, self, args) {
@@ -22373,7 +22874,7 @@
         const guild = pauseInvitesGuild(guildId);
         if (!guild || !pauseInvitesAllowed(guild)) return items;
         const paused = pauseInvitesPaused(guild);
-        return items.concat([{IconComponent:paused ? venusIcon(17129, "UndoIcon") : venusIcon(8856, "PauseIcon"), label:tr(paused ? "Resume invites" : "Pause invites"),
+        return items.concat([{IconComponent:paused ? venusIcon(M.UndoIcon, "UndoIcon") : venusIcon(M.PauseIcon, "PauseIcon"), label:tr(paused ? "Resume invites" : "Pause invites"),
             action:() => pauseInvitesSet(guildId, !paused)}]);
     }
     // Pausing adds INVITES_DISABLED. Resuming removes it and also ends a timed pause from Discord's own menu, so one tap
@@ -22391,8 +22892,8 @@
                 body:{invites_disabled_until:null, dms_disabled_until:dms > Date.now() ? new Date(dms).toISOString() : null}}));
         }
         Promise.all(calls).then(() => {
-            haptic("IMPACT_LIGHT"); reviewToast(reviewUI(), pause ? "Invites paused" : "Invites resumed", venusIcon(6825, "CheckmarkLargeIcon"));
-        }, () => reviewToast(reviewUI(), "Couldn't change invites. Check that you can manage this server.", venusIcon(8039, "WarningIcon")));
+            haptic("IMPACT_LIGHT"); reviewToast(reviewUI(), pause ? "Invites paused" : "Invites resumed", venusIcon(M.CheckmarkLargeIcon, "CheckmarkLargeIcon"));
+        }, () => reviewToast(reviewUI(), "Couldn't change invites. Check that you can manage this server.", venusIcon(M.WarningIcon, "WarningIcon")));
     }
     // Fast delete channels: channel settings stops asking, and a channel's hold menu gets a Delete channel row.
     const FAST_DELETE_TITLES = ["8D8Rsb", "H7vTe2", "nEOg1N", "ifbXnL"];
@@ -22403,7 +22904,7 @@
     }
     function fastDeleteAllowed(channel) {
         if (!channel || !channel.guild_id || channel.type === 10 || channel.type === 11 || channel.type === 12) return false;
-        const P = inspectedExport(1071, "Permissions") || inspectedExport(1082, "Permissions"), perms = permissions || inspectedExport(5120, "default");
+        const P = inspectedExport(M.DiscordConstants, "Permissions") || inspectedExport(M.SharedConstants, "Permissions"), perms = permissions || inspectedExport(M.PermissionStore, "default");
         try { return !!(P && P.MANAGE_CHANNELS != null && perms && perms.can(P.MANAGE_CHANNELS, channel)); } catch (_) { return false; }
     }
     const fastDeleteInner = sheetInnerHook(function (tree, props) {
@@ -22412,14 +22913,14 @@
         if (!channelId) return tree;
         const channel = channelStore && typeof channelStore.getChannel === "function" ? channelStore.getChannel(String(channelId)) : null;
         if (!fastDeleteAllowed(channel)) return tree;
-        return sheetAddRow(tree, props, "venus-delete-channel", tr("Delete channel"), venusIcon(5926, "TrashIcon"), () => fastDeleteChannel(channel),
+        return sheetAddRow(tree, props, "venus-delete-channel", tr("Delete channel"), venusIcon(M.TrashIcon, "TrashIcon"), () => fastDeleteChannel(channel),
             "ChannelLongPress-" + channelId, "destructive");
     });
     function fastDeleteSheet(orig, self, args) { return fastDeleteInner(orig, self, args); }
     function fastDeleteChannel(channel) {
         if (!channel || !channel.id) return;
-        httpCall("del", {url:"/channels/" + channel.id}).then(() => { haptic("IMPACT_LIGHT"); reviewToast(reviewUI(), "Channel deleted", venusIcon(5926, "TrashIcon")); },
-            () => reviewToast(reviewUI(), "Couldn't delete the channel", venusIcon(8039, "WarningIcon")));
+        httpCall("del", {url:"/channels/" + channel.id}).then(() => { haptic("IMPACT_LIGHT"); reviewToast(reviewUI(), "Channel deleted", venusIcon(M.TrashIcon, "TrashIcon")); },
+            () => reviewToast(reviewUI(), "Couldn't delete the channel", venusIcon(M.WarningIcon, "WarningIcon")));
     }
     function FastDeleteChannelsSettings() {
         useSettings("fastDeleteChannels");
@@ -22427,11 +22928,11 @@
         if (!React || !RN) return null;
         const on = enabled("fastDeleteChannels"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         const groups = [
-            on ? null : offCard("status", venusIcon(20370, "ChannelListIcon"), "fastDeleteChannels"),
-            statusCard("warn", "A deleted channel can't be brought back.", {title:tr("No undo"), IconComponent:venusIcon(8039, "WarningIcon")}),
+            on ? null : offCard("status", venusIcon(M.ChannelListIcon, "ChannelListIcon"), "fastDeleteChannels"),
+            statusCard("warn", "A deleted channel can't be brought back.", {title:tr("No undo"), IconComponent:venusIcon(M.WarningIcon, "WarningIcon")}),
             el(Group, {key:"opts", title:tr("Delete faster")},
-                switchRow(Switch, "fastDeleteChannelsConfirm", "Skip the confirmation", "Channel settings deletes right away, without asking first.", rowIcon(6925, "CircleXIcon")),
-                switchRow(Switch, "fastDeleteChannelsMenu", "Delete from the channel menu", "Hold a channel to delete it from its menu. Needs Manage Channels.", rowIcon(5926, "TrashIcon"))),
+                switchRow(Switch, "fastDeleteChannelsConfirm", "Skip the confirmation", "Channel settings deletes right away, without asking first.", rowIcon(M.CircleXIcon, "CircleXIcon")),
+                switchRow(Switch, "fastDeleteChannelsMenu", "Delete from the channel menu", "Hold a channel to delete it from its menu. Needs Manage Channels.", rowIcon(M.TrashIcon, "TrashIcon"))),
             footnote("note", "Threads and forum posts are always deleted the normal way.")];
         return settingsBody(ui, groups);
     }
@@ -22480,13 +22981,13 @@
     // What the viewer shows: the kind (its name and icon), a title, the id, and the JSON text. null when Discord has nothing.
     function rawKind(channel) {
         const type = channel && channel.type;
-        if (type === 1) return {label:tr("Direct message"), icon:[12314, "UserIcon"]};
-        if (type === 3) return {label:tr("Group DM"), icon:[6759, "GroupIcon"]};
+        if (type === 1) return {label:tr("Direct message"), icon:[M.UserIcon, "UserIcon"]};
+        if (type === 3) return {label:tr("Group DM"), icon:[M.GroupIcon, "GroupIcon"]};
         if (type === 10 || type === 11 || type === 12) {
-            const parent = serverCall(serverStore(5037), "getChannel", channel.parent_id);
-            return parent && (parent.type === 15 || parent.type === 16) ? {label:tr("Forum post"), icon:[6758, "ForumIcon"]} : {label:tr("Thread"), icon:[6743, "ThreadIcon"]};
+            const parent = serverCall(serverStore(M.ChannelStore), "getChannel", channel.parent_id);
+            return parent && (parent.type === 15 || parent.type === 16) ? {label:tr("Forum post"), icon:[M.ForumIcon, "ForumIcon"]} : {label:tr("Thread"), icon:[M.ThreadIcon, "ThreadIcon"]};
         }
-        return type === 15 || type === 16 ? {label:tr("Channel"), icon:[6758, "ForumIcon"]} : {label:tr("Channel"), icon:[17821, "HashmarkIcon"]};
+        return type === 15 || type === 16 ? {label:tr("Channel"), icon:[M.ForumIcon, "ForumIcon"]} : {label:tr("Channel"), icon:[M.HashmarkIcon, "HashmarkIcon"]};
     }
     // A role's own color as #rrggbb (roles with no color are 0), so its badge in the viewer can wear it.
     function rawColor(role) {
@@ -22500,35 +23001,35 @@
             const message = spec.message;
             if (!message) return null;
             data = rawValue(message, ctx, 0);
-            kind = {label:tr("Message"), icon:[6741, "ChatIcon"]};
+            kind = {label:tr("Message"), icon:[M.ChatIcon, "ChatIcon"]};
             title = message.author && (message.author.globalName || message.author.username) || "";
             content = typeof message.content === "string" ? message.content : "";
         } else if (spec.kind === "channel") {
-            const channel = serverCall(serverStore(5037), "getChannel", spec.id);
+            const channel = serverCall(serverStore(M.ChannelStore), "getChannel", spec.id);
             if (!channel) return null;
             data = rawValue(channel, ctx, 0);
             kind = rawKind(channel);
             title = channel.name ? String(channel.name) : mutualGroupName(channel);
         } else if (spec.kind === "server") {
-            const guild = serverCall(serverStore(5059), "getGuild", spec.id);
+            const guild = serverCall(serverStore(M.GuildStore), "getGuild", spec.id);
             if (!guild) return null;
             data = rawValue(guild, ctx, 0);
-            kind = {label:tr("Server"), icon:[10725, "ServerIcon"]};
+            kind = {label:tr("Server"), icon:[M.ServerIcon, "ServerIcon"]};
             title = guild.name ? String(guild.name) : "";
         } else if (spec.kind === "user") {
-            const user = serverCall(serverStore(1389), "getUser", spec.id);
+            const user = serverCall(serverStore(M.UserStore), "getUser", spec.id);
             if (!user) return null;
             data = rawValue(user, ctx, 0);
             // In a server, what the server holds about them (nickname, roles, join date) follows the person's own data.
-            const member = spec.guildId ? serverCall(serverStore(5100), "getMember", spec.guildId, spec.id) : null;
+            const member = spec.guildId ? serverCall(serverStore(M.GuildMemberStore), "getMember", spec.guildId, spec.id) : null;
             if (member && data && typeof data === "object") data.member = rawValue(member, ctx, 1);
-            kind = {label:tr("User"), icon:[12314, "UserIcon"]};
+            kind = {label:tr("User"), icon:[M.UserIcon, "UserIcon"]};
             title = user.globalName || user.username || "";
         } else if (spec.kind === "role") {
-            const role = (spec.guildId ? serverCall(serverStore(5094), "getRole", spec.guildId, spec.id) : null) || spec.role;
+            const role = (spec.guildId ? serverCall(serverStore(M.GuildRoleStore), "getRole", spec.guildId, spec.id) : null) || spec.role;
             if (!role) return null;
             data = rawValue(role, ctx, 0);
-            kind = {label:tr("Role"), icon:[9161, "ShieldUserIcon"]};
+            kind = {label:tr("Role"), icon:[M.ShieldUserIcon, "ShieldUserIcon"]};
             title = role.name ? String(role.name) : "";
             accent = rawColor(role);
         } else return null;
@@ -22554,12 +23055,12 @@
         const Sheet = ui.ActionSheet || RN.View;
         if (!snap) return el(Sheet, {header}, el(RN.View, {style:{padding:24}},
             serverText(tr("Nothing to show right now."), "text-md/medium", "text-muted", {color:"#949ba4", fontSize:16})));
-        const Button = inspectedExport(5724, "Button"), Press = RN.Pressable || RN.View, Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        const Button = inspectedExport(M.Button, "Button"), Press = RN.Pressable || RN.View, Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         const showContent = snap.content !== null && tab === "content", text = showContent ? snap.content : snap.json;
         const shown = text.length > RAW_SHOWN ? text.slice(0, RAW_SHOWN) : text, wrap = !!settings.viewRawWrap;
         // The sheet scrolls through react-native-gesture-handler, which takes every pan from React Native's own ScrollView,
         // so with wrapping off the lines couldn't be scrolled sideways (#145). Gesture handler's ScrollView takes part.
-        const SideScroll = inspectedExport(7094, "LegacyScrollView") || RN.ScrollView;
+        const SideScroll = inspectedExport(M.GestureComponents, "LegacyScrollView") || RN.ScrollView;
         const copy = () => { if (showContent) serverCopy(snap.content, "Raw content copied"); else serverCopy(snap.json, "Raw data copied"); };
         const copyLabel = showContent ? tr("Copy raw content") : tr("Copy raw data"), empty = showContent && !snap.content;
         const Icon = venusIcon(snap.kind.icon[0], snap.kind.icon[1]);
@@ -22584,16 +23085,16 @@
             el(RN.View, {key:"code", style:s.card}, code),
             notes.length ? el(RN.View, {key:"notes", style:{paddingHorizontal:4, gap:2}}, notes.map(note => serverText(note, "text-xs/medium", "text-muted", {color:"#949ba4", fontSize:12}, {key:note}))) : null,
             copyButton,
-            Switch ? el(Group, {key:"view"}, switchRow(Switch, "viewRawWrap", "Wrap lines", "Long lines wrap instead of scrolling sideways.", rowIcon(6750, "TextIcon"))) : null];
+            Switch ? el(Group, {key:"view"}, switchRow(Switch, "viewRawWrap", "Wrap lines", "Long lines wrap instead of scrolling sideways.", rowIcon(M.TextIcon, "TextIcon"))) : null];
         const content = el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:16}}, body.filter(Boolean));
-        const Scroll = inspectedExport(6941, "BottomSheetScrollView");
+        const Scroll = inspectedExport(M.GorhomBottomSheet, "BottomSheetScrollView");
         return Scroll ? el(Sheet, {header, scrollable:true}, el(Scroll, null, content)) :
             el(Sheet, {header}, RN.ScrollView ? el(RN.ScrollView, null, content) : content);
     }
     function openViewRaw(spec) {
         if (!enabled("viewRaw") || !React || !RN || !spec) return;
         const ui = reviewUI();
-        if (!ui.ActionSheet || typeof ui.showSheet !== "function") { reviewToast(ui, "The raw data viewer is unavailable right now.", venusIcon(6925, "CircleXIcon")); return; }
+        if (!ui.ActionSheet || typeof ui.showSheet !== "function") { reviewToast(ui, "The raw data viewer is unavailable right now.", venusIcon(M.CircleXIcon, "CircleXIcon")); return; }
         const key = "VenusViewRaw:" + spec.kind + ":" + (spec.id || spec.message && spec.message.id);
         try { ui.showSheet({key, content:el(ViewRawSheet, {spec, sheetKey:key}), stackingBehavior:"stack"}); } catch (_) {}
     }
@@ -22601,7 +23102,7 @@
     function viewRawMessageSheet(orig, self, args) {
         const tree = orig.apply(self, args), props = args[0], message = props && props.message;
         if (!enabled("viewRaw") || !settings.viewRawMessages || !React || !tree || !message || !message.id) return tree;
-        return sheetAddRow(tree, props, "venus-view-raw", tr("View raw data"), venusIcon(10890, "FileIcon"), () => openViewRaw({kind:"message", message}));
+        return sheetAddRow(tree, props, "venus-view-raw", tr("View raw data"), venusIcon(M.FileIcon, "FileIcon"), () => openViewRaw({kind:"message", message}));
     }
     // Channel, thread and forum post menus (the same shape; only the sheet's key differs).
     function viewRawChannelHook(sheetKey) {
@@ -22610,7 +23111,7 @@
             const channel = props.channel || props.thread || props.post;
             const id = String(props.channelId || channel && channel.id || "");
             if (!rawId(id)) return tree;
-            return sheetAddRow(tree, props, "venus-view-raw", tr("View raw data"), venusIcon(10890, "FileIcon"), () => openViewRaw({kind:"channel", id}), sheetKey(id));
+            return sheetAddRow(tree, props, "venus-view-raw", tr("View raw data"), venusIcon(M.FileIcon, "FileIcon"), () => openViewRaw({kind:"channel", id}), sheetKey(id));
         });
     }
     const viewRawChannelMenu = viewRawChannelHook(id => "ChannelLongPress-" + id);
@@ -22620,14 +23121,14 @@
     function viewRawServerMenu(orig, self, args) {
         const items = orig.apply(self, args), guildId = args[0] == null ? null : String(args[0]);
         if (!enabled("viewRaw") || !settings.viewRawServers || !Array.isArray(items) || !rawId(guildId)) return items;
-        return items.concat([{IconComponent:venusIcon(10890, "FileIcon"), label:tr("View raw data"), action:() => openViewRaw({kind:"server", id:guildId})}]);
+        return items.concat([{IconComponent:venusIcon(M.FileIcon, "FileIcon"), label:tr("View raw data"), action:() => openViewRaw({kind:"server", id:guildId})}]);
     }
     // A person's ⋯ menu. The row goes in its own group, above the one with Block and Report when there is one.
     function viewRawProfileMenu(orig, self, args) {
         const rendered = orig.apply(self, args), props = args[0];
         if (!enabled("viewRaw") || !settings.viewRawPeople || !React || !rendered || !props) return rendered;
         const userId = String(props.userId || props.user && props.user.id || ""), guildId = props.guildId ? String(props.guildId) : "";
-        const Menu = inspectedExport(9991, "ContextMenu");
+        const Menu = inspectedExport(M.ContextMenu, "ContextMenu");
         if (!Menu || !rawId(userId)) return rendered;
         const item = {label:tr("View raw data"), venusRaw:true, action:() => later(() => openViewRaw({kind:"user", id:userId, guildId:rawId(guildId) ? guildId : ""}), 60)};
         return cloneTree(rendered, (node, nodeProps) => {
@@ -22689,7 +23190,7 @@
             if (!RN || !RN.Pressable) return out;
             // Discord's own chip pressable (the one Developer Mode uses) is swapped in for the plain view, with its style and
             // content, so holding a role shows the same pressed highlight.
-            const Highlight = inspectedExport(6811, "PressableHighlight");
+            const Highlight = inspectedExport(M.PressableOpacity, "PressableHighlight");
             if (Highlight && out && typeof out === "object" && out.props && (out.type === RN.View || typeof out.type === "string")) {
                 return el(Highlight, {onLongPress:openRaw, accessibilityRole:"button", style:out.props.style}, out.props.children);
             }
@@ -22711,7 +23212,7 @@
         if (!ctx || !params || params.key !== "RoleItem" || !Array.isArray(params.options) || !enabled("viewRaw") || !settings.viewRawRoles) return orig.apply(self, args);
         viewRawRole = null;
         const id = String(ctx.role.id), guildId = ctx.guildId ? String(ctx.guildId) : "";
-        const option = {label:tr("View raw data"), icon:params.options.some(o => o && o.icon) ? venusIcon(10890, "FileIcon") : undefined, onPress:() => later(() => openViewRaw({kind:"role", id, guildId:rawId(guildId) ? guildId : "", role:ctx.role}), 60)};
+        const option = {label:tr("View raw data"), icon:params.options.some(o => o && o.icon) ? venusIcon(M.FileIcon, "FileIcon") : undefined, onPress:() => later(() => openViewRaw({kind:"role", id, guildId:rawId(guildId) ? guildId : "", role:ctx.role}), 60)};
         const next = Array.from(args);
         next[0] = Object.assign({}, params, {options:params.options.concat([option])});
         return orig.apply(self, next);
@@ -22723,18 +23224,18 @@
         if (!React || !RN) return null;
         const on = enabled("viewRaw"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         const groups = [
-            on ? null : offCard("status", venusIcon(10890, "FileIcon"), "viewRaw"),
+            on ? null : offCard("status", venusIcon(M.FileIcon, "FileIcon"), "viewRaw"),
             el(RN.View, {key:"preview", style:[s.card, {opacity:on ? 1 : 0.5}], pointerEvents:"none"},
                 el(RN.View, {style:s.pad}, el(RN.Text, {style:s.code}, VIEW_RAW_SAMPLE))),
             el(Group, {key:"where", title:tr("Where to show it")},
-                switchRow(Switch, "viewRawMessages", "Messages", "In the menu when you hold a message.", rowIcon(6741, "ChatIcon")),
-                switchRow(Switch, "viewRawChannels", "Channels", "In the menu for channels, threads, forum posts and DMs.", rowIcon(20370, "ChannelListIcon")),
-                switchRow(Switch, "viewRawServers", "Servers", "In the menu when you hold a server's icon.", rowIcon(10725, "ServerIcon")),
-                switchRow(Switch, "viewRawPeople", "People", "In the \u22ef menu on a profile.", rowIcon(12314, "UserIcon")),
-                switchRow(Switch, "viewRawRoles", "Roles", "In the menu when you hold a role on a profile.", rowIcon(9161, "ShieldUserIcon"))),
+                switchRow(Switch, "viewRawMessages", "Messages", "In the menu when you hold a message.", rowIcon(M.ChatIcon, "ChatIcon")),
+                switchRow(Switch, "viewRawChannels", "Channels", "In the menu for channels, threads, forum posts and DMs.", rowIcon(M.ChannelListIcon, "ChannelListIcon")),
+                switchRow(Switch, "viewRawServers", "Servers", "In the menu when you hold a server's icon.", rowIcon(M.ServerIcon, "ServerIcon")),
+                switchRow(Switch, "viewRawPeople", "People", "In the \u22ef menu on a profile.", rowIcon(M.UserIcon, "UserIcon")),
+                switchRow(Switch, "viewRawRoles", "Roles", "In the menu when you hold a role on a profile.", rowIcon(M.ShieldUserIcon, "ShieldUserIcon"))),
             el(Group, {key:"viewer", title:tr("Viewer")},
-                switchRow(Switch, "viewRawHideContact", "Leave out email and phone", "Hides them from a person's raw data. Yours too.", rowIcon(14563, "ShieldLockIcon")),
-                switchRow(Switch, "viewRawWrap", "Wrap lines", "Long lines wrap instead of scrolling sideways.", rowIcon(6750, "TextIcon")))];
+                switchRow(Switch, "viewRawHideContact", "Leave out email and phone", "Hides them from a person's raw data. Yours too.", rowIcon(M.ShieldLockIcon, "ShieldLockIcon")),
+                switchRow(Switch, "viewRawWrap", "Wrap lines", "Long lines wrap instead of scrolling sideways.", rowIcon(M.TextIcon, "TextIcon")))];
         return settingsBody(ui, groups);
     }
     // Mutual group DMs: a line under a profile's mutual servers and friends, and a list of the group DMs you share.
@@ -22758,7 +23259,7 @@
         return count ? el(React.Fragment, null, result, el(MutualGroupsRow, {key:"venus-mutual-groups", userId:user.id, count})) : result;
     }
     function MutualGroupsRow(props) {
-        const Text = inspectedExport(5710, "Text"), Press = RN.Pressable || RN.TouchableOpacity || RN.View, Icon = venusIcon(6759, "GroupIcon"), Chevron = venusIcon(7664, "ChevronSmallRightIcon");
+        const Text = inspectedExport(M.DesignText, "Text"), Press = RN.Pressable || RN.TouchableOpacity || RN.View, Icon = venusIcon(M.GroupIcon, "GroupIcon"), Chevron = venusIcon(M.ChevronSmallRightIcon, "ChevronSmallRightIcon");
         const label = pl(props.count, "{n} mutual group DM", "{n} mutual group DMs");
         return el(Press, {onPress:() => { haptic("SELECTION"); mutualGroupsOpen(props.userId); }, accessibilityRole:"button", accessibilityLabel:label,
             style:{flexDirection:"row", alignItems:"center", gap:6, paddingVertical:8}},
@@ -22772,7 +23273,7 @@
     function mutualGroupGo(channelId) {
         const ui = reviewUI();
         try { if (ui.sheets && typeof ui.sheets.hideAllActionSheets === "function") ui.sheets.hideAllActionSheets(); } catch (_) {}
-        const go = inspectedExport(1099, "transitionTo");
+        const go = inspectedExport(M.NavigationUtils, "transitionTo");
         if (typeof go === "function") later(() => { try { go("/channels/@me/" + channelId); } catch (_) {} }, 250);
     }
     function MutualGroupsSheet(props) {
@@ -22780,7 +23281,7 @@
         const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
         const close = () => hideReviewSheet(ui, MUTUAL_GROUPS_SHEET);
         const header = ui.Header ? el(ui.Header, {title:tr("Mutual group DMs"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
-        const rows = Row ? mutualGroupList(props.userId).map(channel => el(Row, {key:channel.id, label:mutualGroupName(channel), arrow:true, icon:rowIcon(6759, "GroupIcon"),
+        const rows = Row ? mutualGroupList(props.userId).map(channel => el(Row, {key:channel.id, label:mutualGroupName(channel), arrow:true, icon:rowIcon(M.GroupIcon, "GroupIcon"),
             subLabel:pl((channel.recipients || []).length + 1, "{n} member", "{n} members"), onPress:() => { haptic("SELECTION"); mutualGroupGo(channel.id); }})) : [];
         const content = el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:16}}, rows.length ? el(Group, {key:"list"}, rows) :
             footnote("none", "You don't share any group DMs."));
@@ -22824,7 +23325,7 @@
         const wanted = enabled("platformSpoof") ? settings.platformSpoofDevice : "";
         if (!features.platformSpoof || platformSpoof.applied === undefined || platformSpoof.applied === wanted || !RN) return;
         const ui = reviewUI();
-        if (!features.systemFont || !files) { reviewToast(ui, "Reopen Discord to show your new device", venusIcon(13821, "RefreshIcon")); return; }
+        if (!features.systemFont || !files) { reviewToast(ui, "Reopen Discord to show your new device", venusIcon(M.RefreshIcon, "RefreshIcon")); return; }
         const reopen = () => { Promise.resolve().then(() => files.writeFile("documents", PREFS, settingsSnapshot(), "utf8")).then(() => files.fileExists("venus-font-v1:restart")).catch(() => {}); };
         const title = tr("Show your new device"), body = tr("Discord shows it the next time it signs in. Reopen Discord to do that now.");
         if (ui.alerts && typeof ui.alerts.show === "function") try { ui.alerts.show({title, body, confirmText:tr("Reopen now"), cancelText:tr("Later"), onConfirm:reopen}); return; } catch (_) {}
@@ -22867,7 +23368,7 @@
     }
     // The notification's title (Voice message, or the audio file's name), the sender, the chat, the sender's picture and a link back.
     function backgroundMediaMeta(now) {
-        const messages = inspectedExport(6116, "default"), channels = inspectedExport(5037, "default"), guilds = inspectedExport(5059, "default");
+        const messages = inspectedExport(M.MessageStore, "default"), channels = inspectedExport(M.ChannelStore, "default"), guilds = inspectedExport(M.GuildStore, "default");
         const channelId = String(now.channelId || ""), messageId = String(now.messageId);
         let message = null, channel = null, guild = null;
         try { message = messages && typeof messages.getMessage === "function" ? messages.getMessage(channelId, messageId) : null; } catch (_) {}
@@ -22904,7 +23405,7 @@
         }, [playing]);
         const seek = delta => { haptic("SELECTION"); setState(st => ({at:Math.max(0, Math.min(MEDIA_PREVIEW_MS - 500, st.at + delta)), playing:st.playing})); };
         const toggle = () => { haptic("SELECTION"); setState(st => ({at:st.at, playing:!st.playing})); };
-        const Play = venusIcon(7904, "PlayIcon"), Pause = venusIcon(8856, "PauseIcon"), Skip = venusIcon(10912, "RetryIcon"), Phones = venusIcon(13446, "HeadphonesIcon");
+        const Play = venusIcon(M.PlayIcon, "PlayIcon"), Pause = venusIcon(M.PauseIcon, "PauseIcon"), Skip = venusIcon(M.RetryIcon, "RetryIcon"), Phones = venusIcon(M.HeadphonesIcon, "HeadphonesIcon");
         const width = (Math.max(0, Math.min(1, state.at / MEDIA_PREVIEW_MS)) * 100).toFixed(1) + "%";
         const caption = text => el(RN.Text, {style:[s.muted, {fontSize:12, fontWeight:"700", letterSpacing:0.3}]}, text);
         const skipButton = (key, forward, big, color, live) => el(Press, {key, disabled:!live, onPress:() => seek((forward ? 1 : -1) * skip * 1000),
@@ -22960,14 +23461,14 @@
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("backgroundMedia"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
-        const Icon = venusIcon(7904, "PlayIcon");
+        const Icon = venusIcon(M.PlayIcon, "PlayIcon");
         const any = !!(settings.backgroundMediaAudio || settings.backgroundMediaVideo);
         const groups = [
             !on ? offCard("status", Icon, "backgroundMedia") : !any ? statusCard("status", "Turn on at least one option below.", {title:tr("Nothing keeps playing"), IconComponent:Icon}) : null,
             el(BackgroundMediaPreview, {key:"preview", on}),
             el(Group, {key:"what", title:tr("When you leave Discord")},
-                switchRow(Switch, "backgroundMediaAudio", "Voice messages and audio", "Keep playing in the background, with controls in your notifications and on the lock screen.", rowIcon(13446, "HeadphonesIcon")),
-                switchRow(Switch, "backgroundMediaVideo", "Videos", "Pop out into a small window over other apps, with play and skip buttons.", rowIcon(10869, "VideoIcon"))),
+                switchRow(Switch, "backgroundMediaAudio", "Voice messages and audio", "Keep playing in the background, with controls in your notifications and on the lock screen.", rowIcon(M.HeadphonesIcon, "HeadphonesIcon")),
+                switchRow(Switch, "backgroundMediaVideo", "Videos", "Pop out into a small window over other apps, with play and skip buttons.", rowIcon(M.VideoIcon, "VideoIcon"))),
             any ? el(RN.View, {key:"skip", style:{gap:10}},
                 groupTitle("skipTitle", "Skip buttons"),
                 venusSegmented({key:"skipSeg", value:settings.backgroundMediaSkip, disabled:!on, onChange:value => setSetting("backgroundMediaSkip", value),
@@ -22981,12 +23482,12 @@
         if (!React || !RN) return null;
         const on = enabled("platformSpoof");
         const groups = [
-            on ? null : offCard("status", venusIcon(5911, "UserPlatformIcon"), "platformSpoof"),
-            statusCard("risk", "Discord doesn't allow this. It could put your account at risk.", {title:tr("Use at your own risk"), IconComponent:venusIcon(8039, "WarningIcon")}),
+            on ? null : offCard("status", venusIcon(M.UserPlatformIcon, "UserPlatformIcon"), "platformSpoof"),
+            statusCard("risk", "Discord doesn't allow this. It could put your account at risk.", {title:tr("Use at your own risk"), IconComponent:venusIcon(M.WarningIcon, "WarningIcon")}),
             radioGroup(ui, "device", "Show me as", "platformSpoofDevice", on, [
-                ["desktop", "Desktop", "A computer", rowIcon(9517, "ScreenIcon")],
-                ["web", "Web", "A web browser", rowIcon(9151, "GlobeEarthIcon")],
-                ["console", "Console", "A game console", rowIcon(7862, "GameControllerIcon")]]),
+                ["desktop", "Desktop", "A computer", rowIcon(M.ScreenIcon, "ScreenIcon")],
+                ["web", "Web", "A web browser", rowIcon(M.GlobeEarthIcon, "GlobeEarthIcon")],
+                ["console", "Console", "A game console", rowIcon(M.GameControllerIcon, "GameControllerIcon")]]),
             footnote("note", "Anyone who sees device icons sees this. It shows the next time Discord signs in, so reopen Discord after changing it.")];
         return settingsBody(ui, groups);
     }
@@ -23025,7 +23526,7 @@
         }
     }
     function mentionUser(id, name) {
-        const users = userStore || inspectedExport(1389, "default");
+        const users = userStore || inspectedExport(M.UserStore, "default");
         if (!users) return null;
         if (id) return typeof users.getUser === "function" ? users.getUser(id) : null;
         const wanted = name.toLowerCase();
@@ -23039,11 +23540,11 @@
         return null;
     }
     function mentionOpen(id, name) {
-        const user = mentionUser(id, name), show = user && user.id ? inspectedExport(5761, "default") : null;
+        const user = mentionUser(id, name), show = user && user.id ? inspectedExport(M.showUserProfileActionSheet, "default") : null;
         if (typeof show !== "function") return;
-        const selected = inspectedExport(5091, "default");
+        const selected = inspectedExport(M.SelectedChannelStore, "default");
         const channelId = selected && typeof selected.getChannelId === "function" ? selected.getChannelId() : undefined;
-        const store = channelStore || inspectedExport(5037, "default");
+        const store = channelStore || inspectedExport(M.ChannelStore, "default");
         const channel = channelId && store && typeof store.getChannel === "function" ? store.getChannel(channelId) : null;
         haptic("SELECTION");
         try { if (RN && RN.Keyboard && typeof RN.Keyboard.dismiss === "function") RN.Keyboard.dismiss(); } catch (_) {}
@@ -23152,13 +23653,13 @@
     // Two diagonal arrows: pointing out when the bar can grow, pointing in when it can shrink (drawn here because Discord
     // ships only the first of them); Discord's own fullscreen icon stands in if react-native-svg isn't there.
     function expandBarGlyph(open, color, size) {
-        const Svg = inspectedExport(8046, "Svg"), Path = inspectedExport(8046, "Path");
+        const Svg = inspectedExport(M.Svg, "Svg"), Path = inspectedExport(M.Svg, "Path");
         if (Svg && Path) {
             const lines = open ? ["M4 14h6v6", "M20 10h-6V4", "M14 10l7-7", "M3 21l7-7"] : ["M15 3h6v6", "M21 3l-7 7", "M9 21H3v-6", "M3 21l7-7"];
             return el(Svg, {width:size, height:size, viewBox:"0 0 24 24", fill:"none"}, lines.map(d =>
                 el(Path, {key:d, d, stroke:color, strokeWidth:2, strokeLinecap:"round", strokeLinejoin:"round", fill:"none"})));
         }
-        return el(venusIcon(16988, "FullscreenEnterIcon"), {size:"sm", color});
+        return el(venusIcon(M.FullscreenEnterIcon, "FullscreenEnterIcon"), {size:"sm", color});
     }
     // Worklets are plain functions that carry __closure, __workletHash and __initData; on the UI thread Reanimated rebuilds
     // them from __initData.code (release builds carry only the code) and binds this to the closure. The JS body does the
@@ -23166,7 +23667,7 @@
     function expandBarHeights(exports) {
         try {
             const origMax = exports && exports.getChatInputMaxHeightWorklet, origTiming = exports && exports.getChatInputHeightAnimationTimingWorklet;
-            const makeMutable = inspectedExport(1658, "makeMutable");
+            const makeMutable = inspectedExport(M.Reanimated, "makeMutable");
             const mc = origMax && origMax.__closure, tc = origTiming && origTiming.__closure;
             if (typeof origMax !== "function" || typeof origTiming !== "function" || typeof makeMutable !== "function" || !mc || !tc ||
                 typeof mc.getKeyboardStateWorklet !== "function" || typeof mc.getWindowDimensionsWorklet !== "function" || !mc.KeyboardTypes ||
@@ -23177,7 +23678,7 @@
             const shared = expandBar.shared || (expandBar.shared = makeMutable(0));
             // With the keyboard closed the bar sits above the navigation bar, which the keyboard's height otherwise covers, so
             // that inset is kept free too (without it the open bar ran under the channel header and lost its top corners).
-            const insetsOf = inspectedExport(11614, "getSafeAreaInsetsWorklet");
+            const insetsOf = inspectedExport(M.useSafeAreaInsetsSharedValue, "getSafeAreaInsetsWorklet");
             const insets = typeof insetsOf === "function" && insetsOf.__workletHash ? insetsOf : null;
             const max = function () {
                 const reserve = shared.get();
@@ -23248,7 +23749,7 @@
                 // The height worklets aren't in place: use the window's height instead.
                 const win = RN && RN.Dimensions ? RN.Dimensions.get("window").height : 800;
                 top = Math.max(min * 2, win * (expandBar.expanded ? 0.45 : 0.3));
-                timing = inspectedExport(1658, "withTiming");
+                timing = inspectedExport(M.Reanimated, "withTiming");
             }
             const target = expandBar.expanded ? top : Math.min(Math.max(content, min), top);
             if (settings.debugLog) dlog("I", "hooks", "expand message bar: " + (expandBar.expanded ? "open" : "close") + " to " + Math.round(target));
@@ -23435,7 +23936,7 @@
             [1400, () => {}]
         ], [settings.language]);
         const lines = on ? state.lines : 3, open = on ? state.open : false;
-        const Press = RN.View, Plus = venusIcon(10001, "PlusLargeIcon"), Send = venusIcon(5917, "SendMessageIcon");
+        const Press = RN.View, Plus = venusIcon(M.PlusLargeIcon, "PlusLargeIcon"), Send = venusIcon(M.SendMessageIcon, "SendMessageIcon");
         const pill = el(RN.View, {key:"pill", style:[k.pill, {alignItems:"flex-start", alignSelf:"stretch", minHeight:open ? 190 : 40, paddingVertical:9, paddingRight:44, flexDirection:"column", gap:2}]},
             lines === 0 ? el(RN.Text, {style:[s.muted, {fontSize:15}]}, tr("Message {channel}", {channel:"#general"})) :
                 EXPAND_BAR_SAMPLE.slice(0, lines).map(line => el(RN.Text, {key:line, style:[s.text, {fontSize:15, lineHeight:20}]}, tr(line))),
@@ -23458,11 +23959,11 @@
         if (!React || !RN) return null;
         const on = enabled("expandBar"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
         const groups = [
-            !on ? offCard("status", venusIcon(16988, "FullscreenEnterIcon"), "expandBar") : null,
+            !on ? offCard("status", venusIcon(M.FullscreenEnterIcon, "FullscreenEnterIcon"), "expandBar") : null,
             el(ExpandBarPreview, {key:"preview", on}),
             el(Group, {key:"options", title:tr("Collapse")},
-                switchRow(Switch, "expandBarSending", "Collapse after sending", "The message bar closes again when you send your message.", rowIcon(5917, "SendMessageIcon")),
-                switchRow(Switch, "expandBarChats", "Collapse when you switch chats", "Every chat starts with a normal message bar.", rowIcon(6741, "ChatIcon"))),
+                switchRow(Switch, "expandBarSending", "Collapse after sending", "The message bar closes again when you send your message.", rowIcon(M.SendMessageIcon, "SendMessageIcon")),
+                switchRow(Switch, "expandBarChats", "Collapse when you switch chats", "Every chat starts with a normal message bar.", rowIcon(M.ChatIcon, "ChatIcon"))),
             footnote("note", "The arrows appear once your message is longer than one line. Tap them again to shrink the bar.")];
         return settingsBody(ui, groups);
     }
@@ -23471,18 +23972,18 @@
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("fullImages"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
-        const Icon = venusIcon(13449, "ImagesIcon");
+        const Icon = venusIcon(M.ImagesIcon, "ImagesIcon");
         const where = !!(settings.fullImagesChat || settings.fullImagesViewer || settings.fullImagesAvatars);
         const groups = [
             // On, the switches below already say what loads in full; the card only speaks up when none of them is on.
             !on ? offCard("status", Icon, "fullImages") : where ? null : VenusStatusCard({key:"status", IconComponent:Icon, accent:true,
                 title:tr("Nothing loads in full"), body:tr("Turn on at least one option below.")}),
             el(Group, {key:"where", title:tr("Load in full")},
-                switchRow(Switch, "fullImagesChat", "In chat", "Pictures in messages, as soon as they appear.", rowIcon(6741, "ChatIcon")),
-                switchRow(Switch, "fullImagesViewer", "When opened", "Pictures you tap to view full screen.", rowIcon(16988, "FullscreenEnterIcon")),
-                switchRow(Switch, "fullImagesAvatars", "Profile pictures and banners", "Sharp at any size, instead of Discord's small copy.", rowIcon(10612, "UserCircleIcon"))),
+                switchRow(Switch, "fullImagesChat", "In chat", "Pictures in messages, as soon as they appear.", rowIcon(M.ChatIcon, "ChatIcon")),
+                switchRow(Switch, "fullImagesViewer", "When opened", "Pictures you tap to view full screen.", rowIcon(M.FullscreenEnterIcon, "FullscreenEnterIcon")),
+                switchRow(Switch, "fullImagesAvatars", "Profile pictures and banners", "Sharp at any size, instead of Discord's small copy.", rowIcon(M.UserCircleIcon, "UserCircleIcon"))),
             el(Group, {key:"data", title:tr("Mobile data")},
-                switchRow(Switch, "fullImagesGifs", "GIFs and animated pictures", "Loads the whole GIF instead of Discord's lighter copy. Can use a lot of data.", rowIcon(11123, "GifIcon"))),
+                switchRow(Switch, "fullImagesGifs", "GIFs and animated pictures", "Loads the whole GIF instead of Discord's lighter copy. Can use a lot of data.", rowIcon(M.GifIcon, "GifIcon"))),
             footnote("note", "Only pictures people upload to Discord change, not links to other sites. Pictures over 16 megapixels stay as Discord sends them, so the app doesn't run out of memory. Pictures already on screen update when you reopen the chat.")];
         return settingsBody(ui, groups);
     }
@@ -23493,7 +23994,7 @@
     function CleanChannelsPreview(props) {
         useSettings("cleanChannels");
         const s = useChatPreviewStyles(), k = usePreviewChrome(), on = !!props.on;
-        const Hash = venusIcon(17821, "HashmarkIcon"), Speaker = venusIcon(13446, "HeadphonesIcon"), Down = venusIcon(12844, "ChevronSmallDownIcon");
+        const Hash = venusIcon(M.HashmarkIcon, "HashmarkIcon"), Speaker = venusIcon(M.HeadphonesIcon, "HeadphonesIcon"), Down = venusIcon(M.ChevronSmallDownIcon, "ChevronSmallDownIcon");
         const opts = {emoji:settings.cleanChannelsEmoji, symbols:settings.cleanChannelsSymbols, fonts:settings.cleanChannelsFonts};
         const anything = opts.emoji || opts.symbols || opts.fonts;
         const show = ([type, name]) => {
@@ -23512,13 +24013,13 @@
                 el(Icon, {size:"sm", color:selected ? s.name.color : k.channel.color}),
                 popIn("n" + i + name, el(RN.Text, {style:[s.text, {flex:1, color:selected ? s.name.color : k.channel.color, fontWeight:selected ? "600" : "500"}], numberOfLines:1}, name)));
         });
-        const Chevron = venusIcon(7664, "ChevronSmallRightIcon"), Search = venusIcon(7367, "MagnifyingGlassIcon");
+        const Chevron = venusIcon(M.ChevronSmallRightIcon, "ChevronSmallRightIcon"), Search = venusIcon(M.MagnifyingGlassIcon, "MagnifyingGlassIcon");
         const server = el(RN.View, {key:"server", style:[k.header, {height:52, paddingHorizontal:16}]},
             el(RN.View, {style:{flex:1, flexDirection:"row", alignItems:"center", gap:4}},
                 el(RN.Text, {style:[k.title, {fontSize:18}], numberOfLines:1}, tr("Game Night")),
                 el(Chevron, {size:"xxs", color:k.iconMuted.color})),
             el(RN.View, {style:k.headerPill}, el(Search, {size:"sm", color:k.icon.color})),
-            el(RN.View, {style:k.headerPill}, el(venusIcon(7851, "MoreHorizontalIcon"), {size:"sm", color:k.icon.color})));
+            el(RN.View, {style:k.headerPill}, el(venusIcon(M.MoreHorizontalIcon, "MoreHorizontalIcon"), {size:"sm", color:k.icon.color})));
         return el(RN.View, {key:"preview"},
             previewScreen(s, "preview", "Clean channel names preview", [el(RN.View, {key:"list", style:{paddingBottom:6}}, rows)], {header:server}));
     }
@@ -23527,18 +24028,18 @@
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("cleanChannels"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
-        const Icon = venusIcon(10801, "MagicWandIcon");
+        const Icon = venusIcon(M.MagicWandIcon, "MagicWandIcon");
         const hasAny = !!(settings.cleanChannelsEmoji || settings.cleanChannelsSymbols || settings.cleanChannelsFonts || settings.cleanChannelsSpaces);
         const groups = [
             !on ? offCard("status", Icon, "cleanChannels") : !hasAny ? statusCard("status", "Turn on at least one option below.",
                 {title:tr("Names stay as they are"), IconComponent:Icon}) : null,
             el(CleanChannelsPreview, {key:"preview", on}),
             el(Group, {key:"what", title:tr("Remove from names")},
-                switchRow(Switch, "cleanChannelsEmoji", "Emoji", "\ud83c\udfab, \ud83d\udee0\ufe0f, \ud83c\udf89 and flags, wherever they are in the name.", rowIcon(9454, "ReactionIcon")),
-                switchRow(Switch, "cleanChannelsSymbols", "Symbols and dividers", "\u2503, \u30fb, \u2726, \u300c\u300d and the bars around category names.", rowIcon(12118, "SlashBoxIcon")),
-                switchRow(Switch, "cleanChannelsFonts", "Fancy letters", "Turns \ud835\udc02\ud835\udc0e\ud835\udc0c\ud835\udc0c\ud835\udc14\ud835\udc0d\ud835\udc08\ud835\udc13\ud835\udc18 and \ud835\udcf0\ud835\udcee\ud835\udcf7\ud835\udcee\ud835\udcfb\ud835\udcea\ud835\udcf5 into plain letters.", rowIcon(17721, "LettersIcon"))),
+                switchRow(Switch, "cleanChannelsEmoji", "Emoji", "\ud83c\udfab, \ud83d\udee0\ufe0f, \ud83c\udf89 and flags, wherever they are in the name.", rowIcon(M.ReactionIcon, "ReactionIcon")),
+                switchRow(Switch, "cleanChannelsSymbols", "Symbols and dividers", "\u2503, \u30fb, \u2726, \u300c\u300d and the bars around category names.", rowIcon(M.SlashBoxIcon, "SlashBoxIcon")),
+                switchRow(Switch, "cleanChannelsFonts", "Fancy letters", "Turns \ud835\udc02\ud835\udc0e\ud835\udc0c\ud835\udc0c\ud835\udc14\ud835\udc0d\ud835\udc08\ud835\udc13\ud835\udc18 and \ud835\udcf0\ud835\udcee\ud835\udcf7\ud835\udcee\ud835\udcfb\ud835\udcea\ud835\udcf5 into plain letters.", rowIcon(M.LettersIcon, "LettersIcon"))),
             el(Group, {key:"spaces", title:tr("Text channels")},
-                switchRow(Switch, "cleanChannelsSpaces", "Spaces instead of dashes", "Shows \"general chat\" instead of \"general-chat\".", rowIcon(17821, "HashmarkIcon"))),
+                switchRow(Switch, "cleanChannelsSpaces", "Spaces instead of dashes", "Shows \"general chat\" instead of \"general-chat\".", rowIcon(M.HashmarkIcon, "HashmarkIcon"))),
             footnote("note", "Only how names look changes: links, mentions and search still use the real name. A name with nothing else in it is left as it is.")
         ];
         return settingsBody(ui, groups);
@@ -23617,11 +24118,11 @@
         if (!channel || !channel.guild_id || channel.type === 1 || channel.type === 3) return false;
         let perm = bulkDelete.managePermission;
         if (perm === undefined) {
-            const p = inspectedExport(1071, "Permissions");
+            const p = inspectedExport(M.DiscordConstants, "Permissions");
             perm = bulkDelete.managePermission = p && p.MANAGE_MESSAGES != null ? p.MANAGE_MESSAGES : null;
         }
         if (perm == null) return false;
-        const store = permissions || (permissions = inspectedExport(5120, "default") || inspectedExport(5120));
+        const store = permissions || (permissions = inspectedExport(M.PermissionStore, "default") || inspectedExport(M.PermissionStore));
         if (!store || typeof store.can !== "function") return false;
         try { return !!(permissionsCanOrig ? permissionsCanOrig(perm, channel) : store.can(perm, channel)); } catch (_) { return false; }
     }
@@ -23660,7 +24161,7 @@
         const gId = channel && (channel.guild_id || channel.guildId);
         let guildName = "";
         if (gId) {
-            const guilds = inspectedExport(5059, "default");
+            const guilds = inspectedExport(M.GuildStore, "default");
             try { const guild = guilds && typeof guilds.getGuild === "function" ? guilds.getGuild(gId) : null; if (guild && typeof guild.name === "string") guildName = guild.name; } catch (_) {}
         }
         let name = "";
@@ -23690,7 +24191,7 @@
         if (isCachedDeleted) return !!settings.bulkDeleteIncludeCached;
         if (message.state && message.state !== "SENT") return false;
         if ((Number(message.flags) || 0) & 64) return false;
-        const sets = gesture.typeSets || (gesture.typeSets = inspectedExport(1071, "MessageTypesSets"));
+        const sets = gesture.typeSets || (gesture.typeSets = inspectedExport(M.DiscordConstants, "MessageTypesSets"));
         try { if (sets && sets.UNDELETABLE && typeof sets.UNDELETABLE.has === "function" && sets.UNDELETABLE.has(message.type)) return false; } catch (_) {}
         if (gestureOwn(message)) return true;
         return manage !== undefined ? !!manage : bulkDeleteCanManage(chId);
@@ -23703,11 +24204,11 @@
         if (!channelId || !ids || !ids.length) return;
         let d = dispatcher;
         if (!d) {
-            const mod = inspectedExport(572, "default");
+            const mod = inspectedExport(M.Dispatcher, "default");
             if (mod && typeof mod.dispatch === "function") d = dispatcher = mod.dispatch.bind(mod);
         }
         if (typeof d !== "function") return;
-        const store = msgStore || (msgStore = inspectedExport(6116, "default"));
+        const store = msgStore || (msgStore = inspectedExport(M.MessageStore, "default"));
         if (!store || typeof store.getMessage !== "function") return;
         const restores = [], pending = bulkDelete.redrawing;
         // Kept deleted messages are drawn from Keep deleted messages' own copy, not the store's record, so changing the
@@ -23770,7 +24271,7 @@
     }
     function bulkDeleteChannelSelectableIds(channelId) {
         if (!channelId) return [];
-        const store = msgStore || (msgStore = inspectedExport(6116, "default"));
+        const store = msgStore || (msgStore = inspectedExport(M.MessageStore, "default"));
         let messages = null;
         try { messages = store && typeof store.getMessages === "function" ? store.getMessages(channelId) : null; } catch (_) {}
         const me = currentUser(), meId = me && me.id;
@@ -23875,7 +24376,7 @@
         });
         bulkDelete.manageFor = null;
         bulkDelete.selectable = null;
-        if (stoppedAfter > 0) reviewToast(reviewUI(), pl(stoppedAfter, "Deleted {n} message", "Deleted {n} messages"), venusIcon(5926, "TrashIcon"));
+        if (stoppedAfter > 0) reviewToast(reviewUI(), pl(stoppedAfter, "Deleted {n} message", "Deleted {n} messages"), venusIcon(M.TrashIcon, "TrashIcon"));
     }
     function bulkDeleteToggleMessage(channelId, messageId) {
         if (!bulkDelete.active || bulkDelete.deleting) return false;
@@ -23883,7 +24384,7 @@
         if (!chId) return false;
         const id = String(messageId || "");
         if (!id) return false;
-        const store = msgStore || (msgStore = inspectedExport(6116, "default"));
+        const store = msgStore || (msgStore = inspectedExport(M.MessageStore, "default"));
         let msg = null;
         try { if (store && typeof store.getMessage === "function") msg = store.getMessage(chId, id); } catch (_) {}
         if (!bulkDeleteCanSelect(msg, chId, undefined, bulkDeleteManageCached(chId))) return true;
@@ -23999,7 +24500,7 @@
         notify("bulkDelete");
         if (!liveItems.length) { bulkDeleteFinish(bulkDelete.progress, []); return; }
 
-        const actions = msgActions || (msgActions = inspectedExport(6011, "default"));
+        const actions = msgActions || (msgActions = inspectedExport(M.MessageActionCreators, "default"));
         if (!actions || typeof actions.deleteMessage !== "function") { bulkDeleteFinish(bulkDelete.progress, liveItems.map(item => item.id)); return; }
         const failed = [];
         let idx = 0, tries = 0;
@@ -24058,7 +24559,7 @@
             const body = pl(left.length, "{n} message couldn't be deleted. It's still selected, so you can try again.",
                 "{n} messages couldn't be deleted. They're still selected, so you can try again.");
             if (RN && RN.Alert && typeof RN.Alert.alert === "function") RN.Alert.alert(tr("Some messages weren't deleted"), body);
-            if (count > 0) reviewToast(reviewUI(), pl(count, "Deleted {n} message", "Deleted {n} messages"), venusIcon(5926, "TrashIcon"));
+            if (count > 0) reviewToast(reviewUI(), pl(count, "Deleted {n} message", "Deleted {n} messages"), venusIcon(M.TrashIcon, "TrashIcon"));
             return;
         }
         animateLayout();
@@ -24073,7 +24574,7 @@
         bulkDelete.manageFor = null;
         bulkDelete.selectable = null;
         if (count > 0) {
-            reviewToast(reviewUI(), pl(count, "Deleted {n} message", "Deleted {n} messages"), venusIcon(5926, "TrashIcon"));
+            reviewToast(reviewUI(), pl(count, "Deleted {n} message", "Deleted {n} messages"), venusIcon(M.TrashIcon, "TrashIcon"));
         }
     }
     function bulkDeleteSheet(orig, self, args) {
@@ -24083,7 +24584,7 @@
         if (!channelId || !bulkDeleteCanSelect(message, String(channelId), undefined)) return tree;
         let deleteText = "";
         try {
-            const loc = locale || (locale = inspectedExport(1113));
+            const loc = locale || (locale = inspectedExport(M.Intl));
             if (loc && loc.intl && loc.t && loc.t["AMvpS4"]) deleteText = String(loc.intl.string(loc.t["AMvpS4"]) || "");
         } catch (_) {}
         const isDeleteRow = child => {
@@ -24094,7 +24595,7 @@
             return !!(label && (deleteText && label === deleteText || label === tr("Delete Message") || /delete message/i.test(label)));
         };
         let added = false;
-        const Icon = venusIcon(7628, "CircleCheckIcon");
+        const Icon = venusIcon(M.CircleCheckIcon, "CircleCheckIcon");
         const onPress = function () {
             const sheets = reviewUI().sheets;
             try { if (sheets && typeof sheets.hideActionSheet === "function") sheets.hideActionSheet("MessageLongPressActionSheet"); } catch (_) {}
@@ -24190,7 +24691,7 @@
         const s = useBulkBarStyles();
         // The composer's measured height (the same store JumpToPresentButton reads): the bar fills exactly that slot.
         // (inspectedExport needs a key; this reads the whole module, in case it loaded before Venus could keep it.)
-        if (!chatHeight && typeof global.__r === "function") try { chatHeight = global.__r(9871) || null; } catch (_) {}
+        if (!chatHeight && typeof global.__r === "function") try { chatHeight = global.__r(M.ChatInputHeightContext) || null; } catch (_) {}
         const heightMod = chatHeight;
         let inputHeight = 0;
         try {
@@ -24212,12 +24713,12 @@
             return () => { try { sub && typeof sub.remove === "function" && sub.remove(); } catch (_) {} };
         }, [shown]);
         if (!shown) return null;
-        const Press = inspectedExport(6811, "PressableOpacity") || RN.TouchableOpacity || RN.Pressable || RN.View;
+        const Press = inspectedExport(M.PressableOpacity, "PressableOpacity") || RN.TouchableOpacity || RN.Pressable || RN.View;
         const count = bulkDelete.selected.size;
         const deleting = bulkDelete.deleting;
         const selectable = deleting ? [] : bulkDeleteChannelSelectableIds(bulkDelete.channelId);
         const allSelected = selectable.length > 0 && bulkDelete.selected.size >= selectable.length && selectable.every(id => bulkDelete.selected.has(id));
-        const Trash = venusIcon(5926, "TrashIcon"), Close = venusIcon(6925, "CircleXIcon");
+        const Trash = venusIcon(M.TrashIcon, "TrashIcon"), Close = venusIcon(M.CircleXIcon, "CircleXIcon");
         const chats = deleting ? 1 : bulkDeleteByChat().size;
         const statusText = deleting ?
             tr("Deleting {done} of {total}…", {done:Math.min(bulkDelete.attempted + 1, bulkDelete.total), total:bulkDelete.total}) :
@@ -24288,13 +24789,13 @@
         const ui = reviewUI();
         hideReviewSheet(ui, BULK_REVIEW_SHEET);
         if (place.id === bulkDelete.channelId) return;
-        const go = inspectedExport(1099, "transitionTo");
+        const go = inspectedExport(M.NavigationUtils, "transitionTo");
         if (typeof go === "function") later(() => { try { go("/channels/" + (place.guildId || "@me") + "/" + place.id); } catch (_) {} }, 250);
     }
     function BulkDeleteReviewSheet() {
         useSettings("bulkDelete");
         useLanguage();
-        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Press = inspectedExport(6811, "PressableOpacity") || RN.TouchableOpacity || RN.Pressable;
+        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Press = inspectedExport(M.PressableOpacity, "PressableOpacity") || RN.TouchableOpacity || RN.Pressable;
         const s = useBulkBarStyles();
         const close = () => hideReviewSheet(ui, BULK_REVIEW_SHEET);
         const byChat = bulkDeleteByChat(), places = [];
@@ -24310,8 +24811,8 @@
         sections.sort((a, b) => (a.dm ? 1 : 0) - (b.dm ? 1 : 0));
         const total = bulkDelete.selected.size;
         const header = ui.Header ? el(ui.Header, {title:tr("Selection"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
-        const iconFor = place => place.group ? rowIcon(6759, "GroupIcon") : place.dm ? rowIcon(6760, "AtIcon") : rowIcon(6741, "ChatIcon");
-        const Clear = venusIcon(6925, "CircleXIcon");
+        const iconFor = place => place.group ? rowIcon(M.GroupIcon, "GroupIcon") : place.dm ? rowIcon(M.AtIcon, "AtIcon") : rowIcon(M.ChatIcon, "ChatIcon");
+        const Clear = venusIcon(M.CircleXIcon, "CircleXIcon");
         const groups = sections.map(section => el(Group, {key:section.key, title:section.title},
             Row ? section.places.map(place => el(Row, {key:place.id, label:place.name, icon:iconFor(place),
                 subLabel:place.id === bulkDelete.channelId ? tr("Open now") : undefined,
@@ -24376,7 +24877,7 @@
             );
             return steps;
         }, [includeCached]);
-        const Check = venusIcon(7581, "CheckmarkSmallIcon"), Trash = venusIcon(5926, "TrashIcon"), CircleCheck = venusIcon(7628, "CircleCheckIcon");
+        const Check = venusIcon(M.CheckmarkSmallIcon, "CheckmarkSmallIcon"), Trash = venusIcon(M.TrashIcon, "TrashIcon"), CircleCheck = venusIcon(M.CircleCheckIcon, "CircleCheckIcon");
         const selecting = on ? state.selecting : true;
         const picked = on ? state.picked : (includeCached ? ["m1", "m2", "m3", "x1"] : ["m1", "m2", "x1"]);
         const chatTwo = on && state.chat === 1;
@@ -24416,7 +24917,7 @@
         const sheet = on && state.sheet ? popIn("sheet", el(RN.View, {key:"sheet", style:[k.sheet, {borderTopLeftRadius:16, borderTopRightRadius:16, paddingTop:8, paddingBottom:10, paddingHorizontal:12, gap:4}]},
             el(RN.View, {style:{alignSelf:"center", width:36, height:4, borderRadius:2, backgroundColor:"#80848e66", marginBottom:4}}),
             el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:12, paddingVertical:8, paddingHorizontal:8, borderRadius:10}},
-                el(venusIcon(9990, "PencilIcon"), {size:"sm", color:k.icon.color}),
+                el(venusIcon(M.PencilIcon, "PencilIcon"), {size:"sm", color:k.icon.color}),
                 el(RN.Text, {style:[s.name, {fontSize:14}]}, tr("Edit Message"))),
             el(RN.View, {style:{flexDirection:"row", alignItems:"center", gap:12, paddingVertical:8, paddingHorizontal:8, borderRadius:10}},
                 el(Trash, {size:"sm", color:"#f23f43"}),
@@ -24451,12 +24952,12 @@
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("bulkDelete"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
-        const Icon = venusIcon(7628, "CircleCheckIcon");
+        const Icon = venusIcon(M.CircleCheckIcon, "CircleCheckIcon");
         const keptCount = deleted.size;
         const clearCached = () => {
             if (!keptCount) return;
             clearDeleted(true);
-            reviewToast(ui, "Cleared kept deleted messages", venusIcon(5926, "TrashIcon"));
+            reviewToast(ui, "Cleared kept deleted messages", venusIcon(M.TrashIcon, "TrashIcon"));
             notify("bulkDelete");
         };
         const groups = [
@@ -24468,8 +24969,8 @@
                     {title:tr("Ready in chat"), IconComponent:Icon}),
             el(BulkDeletePreview, {key:"preview", on}),
             el(Group, {key:"options", title:tr("Selection")},
-                switchRow(Switch, "bulkDeleteConfirm", "Ask before deleting", "Shows a confirmation dialog before deleting the selected messages.", rowIcon(5923, "CircleInformationIcon")),
-                features.noDelete ? switchRow(Switch, "bulkDeleteIncludeCached", "Include kept deleted messages", "Lets you select and clear deleted messages kept by Keep deleted messages.", rowIcon(5926, "TrashIcon")) : null),
+                switchRow(Switch, "bulkDeleteConfirm", "Ask before deleting", "Shows a confirmation dialog before deleting the selected messages.", rowIcon(M.CircleInformationIcon, "CircleInformationIcon")),
+                features.noDelete ? switchRow(Switch, "bulkDeleteIncludeCached", "Include kept deleted messages", "Lets you select and clear deleted messages kept by Keep deleted messages.", rowIcon(M.TrashIcon, "TrashIcon")) : null),
             features.noDelete && keptCount > 0 ? el(Group, {key:"cached", title:tr("Kept deleted messages")},
                 actionRow(ui, "clearCached", "Clear kept deleted messages",
                     pl(keptCount, "Removes {n} cached deleted message from chat and from this phone.", "Removes {n} cached deleted messages from chat and from this phone."),
@@ -24480,7 +24981,7 @@
     }
     function activatePlugins(id, exports) {
         switch (id) {
-            case 2195:
+            case M.LocaleStore:
                 if (exports && exports.default && !localeStore) {
                     localeStore = exports.default;
                     // Following Discord's language: switching it there switches Venus too.
@@ -24490,31 +24991,31 @@
                     }); } catch (_) {}
                 }
                 return exports;
-            case 81:
+            case M.resolveAssetSource:
                 if (!features.iconPacks) return exports;
                 if (exports && typeof exports.default === "function") iconPacks.resolveOriginal = exports.default;
                 return hookExport(exports, "default", resolveAssetSourceHook);
-            case 84: return features.iconPacks ? hookAssetRegistryModule(exports) : exports;
-            case 328: return features.iconPacks ? hookImageModule(exports) : exports;
-            case 5905: return features.iconPacks ? hookExport(exports, "BaseIconImage", baseIconImageHook) : exports;
-            case 10027: return features.appIcons ? hookAppIconConstants(exports) : exports;
-            case 20123: return features.appIcons ? hookAppIconPremiumManager(exports) : exports;
-            case 17581: case 17582: case 19740: return features.appIcons ? hookComponent(exports, appIconsScreen) : exports;
-            case 5212: return features.nitroThemes ? hookThemeBackgroundStore(exports) : exports;
-            case 5018: {
+            case M.AssetRegistry: return features.iconPacks ? hookAssetRegistryModule(exports) : exports;
+            case M.RNImage: return features.iconPacks ? hookImageModule(exports) : exports;
+            case M.BaseIconImage: return features.iconPacks ? hookExport(exports, "BaseIconImage", baseIconImageHook) : exports;
+            case M.AppIconConstants: return features.appIcons ? hookAppIconConstants(exports) : exports;
+            case M.AppIconPremiumManager: return features.appIcons ? hookAppIconPremiumManager(exports) : exports;
+            case M.UserSettingsAppIcons: case M.AppIconRows: case M.AppIconsCoachmark: return features.appIcons ? hookComponent(exports, appIconsScreen) : exports;
+            case M.ClientThemesBackgroundStore: return features.nitroThemes ? hookThemeBackgroundStore(exports) : exports;
+            case M.UserSettingsProtoActionCreators: {
                 const creators = (features.nitroThemes || features.accountSwitcher) && exports && exports.PreloadedUserSettingsActionCreators;
                 if (creators && typeof creators.updateAsync === "function") hookExport(creators, "updateAsync", nitroThemeUpdateAsync);
                 return exports;
             }
-            case 17312: return features.nitroThemes ? hookComponent(exports, nitroThemePicker) : exports;
-            case 577: return features.customThemes || features.materialYou ? hookSemanticColorsModule(exports) : exports;
-            case 579: return features.customThemes || features.materialYou ? hookRawColorsModule(exports) : exports;
-            case 578: return features.customThemes || features.materialYou ? hookExperimentColorsModule(exports) : exports;
-            case 14474: return (features.customThemes || features.materialYou || features.iconPacks) ? hookComponent(exports, rootThemeContextProvider, "RootThemeContextProvider") : exports;
-            case 1193: if ((features.customThemes || features.materialYou || features.iconPacks) && exports && exports.default) customThemes.themeStore = exports.default; return exports;
-            case 5205: return (features.customThemes || features.materialYou || features.iconPacks) ? hookCreateThemedContext(exports) : exports;
-            case 5206: return (features.customThemes || features.materialYou || features.iconPacks) ? hookComponent(exports, nestedThemeContextProvider, "ThemeContextProvider") : exports;
-            case 11606:
+            case M.SettingsAppearanceThemePickerScreen: return features.nitroThemes ? hookComponent(exports, nitroThemePicker) : exports;
+            case M.SemanticColors: return features.customThemes || features.materialYou ? hookSemanticColorsModule(exports) : exports;
+            case M.RawColors: return features.customThemes || features.materialYou ? hookRawColorsModule(exports) : exports;
+            case M.SemanticColorExperiments: return features.customThemes || features.materialYou ? hookExperimentColorsModule(exports) : exports;
+            case M.RootThemeContextProvider: return (features.customThemes || features.materialYou || features.iconPacks) ? hookComponent(exports, rootThemeContextProvider, "RootThemeContextProvider") : exports;
+            case M.ThemeStore: if ((features.customThemes || features.materialYou || features.iconPacks) && exports && exports.default) customThemes.themeStore = exports.default; return exports;
+            case M.ThemeContext: return (features.customThemes || features.materialYou || features.iconPacks) ? hookCreateThemedContext(exports) : exports;
+            case M.ThemeContextProvider: return (features.customThemes || features.materialYou || features.iconPacks) ? hookComponent(exports, nestedThemeContextProvider, "ThemeContextProvider") : exports;
+            case M.ChatViewWrapper:
                 // ChatViewWrapper {channelId, stickyHeader, children}: the theme background behind chat, and the translate bar (#82)
                 // in the sticky header slot above the messages, where Discord shows its own New messages bar.
                 if (features.translate) exports = hookComponent(exports, translateBarHeader);
@@ -24522,70 +25023,70 @@
                 // Expand the message bar: where the chat and its sticky header are, so the open bar stops right under them (#145).
                 if (features.expandBar) exports = hookComponent(exports, expandBarChatView);
                 return features.customThemes ? hookComponent(exports, chatViewWrapperThemeBackground) : exports;
-            case 13314: return features.accountSwitcher ? hookMultiAccountStore(exports) : exports;
-            case 13313: return features.accountSwitcher ? hookPushNotificationActions(exports) : exports;
-            case 13318: return features.accountSwitcher ? hookMultiAccountActions(exports) : exports;
-            case 7268: return features.accountSwitcher ? hookComponent(exports, addAccountLogin) : exports;
-            case 18612: return features.accountSwitcher ? hookComponent(exports, manageAccountsModalWithRegister) : exports;
-            case 18095: return features.accountSwitcher ? hookRegisterForMultiAccount(exports) : exports;
-            case 5862: return features.accountSwitcher ? hookTrackedHttpForSignUp(exports) : exports;
-            case 13316: return features.accountSwitcher ? hookIsStaffForMultiAccount(exports) : exports;
-            case 5130:
+            case M.MultiAccountStore: return features.accountSwitcher ? hookMultiAccountStore(exports) : exports;
+            case M.PushNotificationActionCreators: return features.accountSwitcher ? hookPushNotificationActions(exports) : exports;
+            case M.MultiAccountActionCreators: return features.accountSwitcher ? hookMultiAccountActions(exports) : exports;
+            case M.Login: return features.accountSwitcher ? hookComponent(exports, addAccountLogin) : exports;
+            case M.ManageAccountsModal: return features.accountSwitcher ? hookComponent(exports, manageAccountsModalWithRegister) : exports;
+            case M.register: return features.accountSwitcher ? hookRegisterForMultiAccount(exports) : exports;
+            case M.TrackedHTTPUtils: return features.accountSwitcher ? hookTrackedHttpForSignUp(exports) : exports;
+            case M.isStaffFromRawUser: return features.accountSwitcher ? hookIsStaffForMultiAccount(exports) : exports;
+            case M.RelationshipStore:
                 if (features.hideBlocked && exports && exports.default) hideBlocked.relationships = exports.default;
                 if (features.userNotif && exports && exports.default) { userNotif.relationships = exports.default; userNotifSeedStatuses(); }
                 return exports;
-            case 1405: return features.experiments ? hookStaffEnv(exports) : exports;
-            case 8371: if (features.hideBlocked && exports && exports.default) hideBlocked.references = exports.default; return exports;
-            case 12862: return features.hideBlocked ? hookExport(exports, "default", hideBlockedChannelStream) : exports;
-            case 5059:
+            case M.UserStoreUtils: return features.experiments ? hookStaffEnv(exports) : exports;
+            case M.ReferencedMessageStore: if (features.hideBlocked && exports && exports.default) hideBlocked.references = exports.default; return exports;
+            case M.createChannelStream: return features.hideBlocked ? hookExport(exports, "default", hideBlockedChannelStream) : exports;
+            case M.GuildStore:
                 if (features.serverEdit && exports && exports.default) exports = serverEditHookStore(exports);
                 if (features.userNotif && exports && exports.default) { userNotif.guilds = exports.default; userNotifSubscribeGuilds(); }
                 return exports;
-            case 1416: return features.serverEdit ? serverEditHookAvatars(exports) : exports;
-            case 10983: if ((features.quests || features.badges || features.userNotif || features.removedAlerts) && exports && exports.default) { bgKeepAlive.fg = exports.default; backgroundSync(); } return exports;
-            case 15458:
+            case M.AvatarUtils: return features.serverEdit ? serverEditHookAvatars(exports) : exports;
+            case M.ForegroundServiceManager: if ((features.quests || features.badges || features.userNotif || features.removedAlerts) && exports && exports.default) { bgKeepAlive.fg = exports.default; backgroundSync(); } return exports;
+            case M.GatewaySocketSingleton:
                 if (features.platformSpoof) exports = platformSpoofHook(exports);
                 return (features.quests || features.badges || features.userNotif || features.removedAlerts) ? hookGatewaySocket(exports) : exports;
-            case 15491: return (features.quests || features.badges || features.userNotif || features.removedAlerts) ? hookPauseGateway(exports) : exports;
-            case 7746: if (features.dndBanners && exports && exports.default) dndBanners.presence = exports.default; return features.badges ? hookSelfPresenceStore(exports) : exports;
-            case 11066: return features.cloneExpressions ? hookComponent(exports, cloneEmojiSheet) : exports;
-            case 11148: return features.cloneExpressions ? hookComponent(exports, cloneStickerSheet) : exports;
-            case 10835: return features.dndBanners ? hookExport(exports, "shouldNotify", dndShouldNotify) : exports;
-            case 10854: return features.dndBanners ? hookExport(exports, "playInAppMessageSound", dndBannerSound) : exports;
-            case 5367: return features.landscapeFull ? hookExport(hookExport(exports, "default", landscapeChatLayoutHook), "getChatLayout", landscapeChatLayout) : exports;
-            case 5368: return features.landscapeFull ? landscapeHookClassifier(exports) : exports;
-            case 8832: if (features.badges && exports && exports.default) badgesAttachStore(exports.default); return exports;
-            case 11974:
+            case M.PauseGatewaySocket: return (features.quests || features.badges || features.userNotif || features.removedAlerts) ? hookPauseGateway(exports) : exports;
+            case M.SelfPresenceStore: if (features.dndBanners && exports && exports.default) dndBanners.presence = exports.default; return features.badges ? hookSelfPresenceStore(exports) : exports;
+            case M.MessageEmojiActionSheet: return features.cloneExpressions ? hookComponent(exports, cloneEmojiSheet) : exports;
+            case M.StickerDetailActionSheet: return features.cloneExpressions ? hookComponent(exports, cloneStickerSheet) : exports;
+            case M.NotificationTextUtils: return features.dndBanners ? hookExport(exports, "shouldNotify", dndShouldNotify) : exports;
+            case M.playInAppMessageSound: return features.dndBanners ? hookExport(exports, "playInAppMessageSound", dndBannerSound) : exports;
+            case M.useChatLayout: return features.landscapeFull ? hookExport(hookExport(exports, "default", landscapeChatLayoutHook), "getChatLayout", landscapeChatLayout) : exports;
+            case M.useWindowSizeClassifier: return features.landscapeFull ? landscapeHookClassifier(exports) : exports;
+            case M.BadgeDirectoryStore: if (features.badges && exports && exports.default) badgesAttachStore(exports.default); return exports;
+            case M.LongPressMessageActionSheet:
                 if (features.translate) exports = hookComponent(exports, translateSheet);
                 if (features.noDelete) exports = hookComponent(exports, noDeleteSheet);
                 if (features.localEdit) exports = hookComponent(exports, localEditSheet);
                 if (features.viewRaw) exports = hookComponent(exports, viewRawMessageSheet);
                 return features.bulkDelete ? hookComponent(exports, bulkDeleteSheet) : exports;
-            case 9911: return features.splitMessages ? maxLengthModule(exports) : exports;
-            case 18631: return (features.youBarSettings || features.accountSwitcher) ? hookComponent(exports, youBarButtons) : exports;
+            case M.useMessageMaxLength: return features.splitMessages ? maxLengthModule(exports) : exports;
+            case M.YouBarButtons: return (features.youBarSettings || features.accountSwitcher) ? hookComponent(exports, youBarButtons) : exports;
             // MurmurHashV3 is CommonJS (module.exports=function), not an ES default export.
-            case 1253: if (features.pastelize) pastelHash = typeof exports === "function" ? exports : exports.default; return exports;
-            case 5100: if (features.pastelize) guildMembers = exports.default; if (features.timeoutDuration && exports && exports.default) timeoutTag.members = exports.default; return exports;
-            case 8348:
+            case M.MurmurHashV3: if (features.pastelize) pastelHash = typeof exports === "function" ? exports : exports.default; return exports;
+            case M.GuildMemberStore: if (features.pastelize) guildMembers = exports.default; if (features.timeoutDuration && exports && exports.default) timeoutTag.members = exports.default; return exports;
+            case M.RowGenerator:
                 if ((features.pastelize || features.noDelete || features.translate || features.messageHighlight || features.bulkDelete || features.staffTag || features.timeoutDuration || features.voiceDownload || features.localEdit || features.timezones || features.freeNitro) && exports.default && exports.default.prototype)
                     hookExport(exports.default.prototype, "generate", messageRow);
                 return exports;
-            case 5571: if (features.platformIndicators || features.userNotif) { presenceStore = exports.default; if (features.userNotif) userNotifSeedStatuses(); } return exports;
-            case 5393: if (features.platformIndicators) sessionsStore = exports.default; return exports;
-            case 14721:
+            case M.PresenceStore: if (features.platformIndicators || features.userNotif) { presenceStore = exports.default; if (features.userNotif) userNotifSeedStatuses(); } return exports;
+            case M.SessionsStore: if (features.platformIndicators) sessionsStore = exports.default; return exports;
+            case M.UserProfileHeaderName:
                 if (!features.platformIndicators) return exports;
                 displayNameType = exports.DisplayName;
                 exports = hookExport(exports, "DisplayName", platformName);
                 return hookComponent(exports, (orig, self, args) => wrapProfileTree(orig.apply(self, args), displayNameType, platformName, platformWrappers));
-            case 14630: return features.platformIndicators ? hookComponent(exports, platformHeader) : exports;
-            case 18189: return features.platformIndicators ? hookComponent(exports, platformDmRow) : exports;
+            case M.PrivateChannelHeader: return features.platformIndicators ? hookComponent(exports, platformHeader) : exports;
+            case M.MessagesItemChannelContent: return features.platformIndicators ? hookComponent(exports, platformDmRow) : exports;
             // User list rows (UserRow, default export) and voice panel rows (FormComponents' named MemberRowItem).
-            case 10550:
+            case M.UserRow:
                 if (features.pastelize || features.staffTag) exports = hookComponent(exports, memberListRow);
                 return features.platformIndicators ? hookComponent(exports, platformPlacementHook("piUserList")) : exports;
-            case 9242: return features.platformIndicators ? hookComponent(exports, platformPlacementHook("piUserList"), "MemberRowItem") : exports;
+            case M.VoiceChannelMembers: return features.platformIndicators ? hookComponent(exports, platformPlacementHook("piUserList"), "MemberRowItem") : exports;
             // Profile "in voice" users (UserProfileActivityVoiceChannelUsers): private UserRow rows.
-            case 15712:
+            case M.UserProfileActivityVoiceChannelUsers:
                 return features.platformIndicators ? hookComponent(exports, (orig, self, args) => {
                     const tree = orig.apply(self, args);
                     if (!enabled("platformIndicators") || !settings.piUserList || !React || !tree) return tree;
@@ -24600,7 +25101,7 @@
                 }) : exports;
             // Plain status dot on avatars: avatar Status (design/void/Status,
             // 16000) draws a phone badge when isMobileOnline; show the plain dot instead.
-            case 16000: {
+            case M.Status: {
                 if (!features.platformIndicators) return exports;
                 const plain = (orig, self, args) => {
                     const props = args[0];
@@ -24611,115 +25112,115 @@
                     orig.call(self, props) : orig.call(self, Object.assign({}, props, {isMobileOnline:false}));
                 return hookExport(hookExport(exports, "default", plain), "StatusWithTyping", plain);
             }
-            case 18524: return features.readAll ? hookExport(exports, "default", readAllBarProps) : exports;
-            case 18518:
+            case M.useGuildsBarProps: return features.readAll ? hookExport(exports, "default", readAllBarProps) : exports;
+            case M.getGuildsBarGuildMenuItems:
                 // Edit locally, then Server info, after Discord's own rows.
                 if (features.serverEdit) exports = hookExport(exports, "default", serverEditMenu);
                 if (features.pauseInvites) exports = hookExport(exports, "default", pauseInvitesMenu);
                 if (features.serverInfo) exports = hookExport(exports, "default", serverInfoMenu);
                 if (features.noDelete || features.noTyping) exports = hookExport(exports, "default", rulesServerMenu);
                 return features.viewRaw ? hookExport(exports, "default", viewRawServerMenu) : exports;
-            case 18519: return features.noDelete || features.noTyping ? hookExport(exports, "getGuildFolderMenuItems", rulesFolderMenu) : exports;
-            case 7836: if (features.reviewDB) oauthModal = exports.default; return exports;
-            case 6893: if (features.reviewDB) nativeRowGroup = exports.TableRowGroup; return exports;
-            case 7656: if (features.reviewDB) nativeSwitchRow = exports.TableSwitchRow; return exports;
-            case 18380:
+            case M.GuildsBarFolderMenuItems: return features.noDelete || features.noTyping ? hookExport(exports, "getGuildFolderMenuItems", rulesFolderMenu) : exports;
+            case M.OAuth2AuthorizeModal: if (features.reviewDB) oauthModal = exports.default; return exports;
+            case M.TableRowGroup: if (features.reviewDB) nativeRowGroup = exports.TableRowGroup; return exports;
+            case M.TableSwitchRow: if (features.reviewDB) nativeSwitchRow = exports.TableSwitchRow; return exports;
+            case M.ChannelInfo:
                 if (!features.hiddenChannels) return exports;
                 // ChannelInfo can be consumed as default export and as named export
                 // (GuildRolesAndChannelsRow reads it by name); hook both.
                 exports = hookComponent(exports, hiddenInfo);
                 return hookExport(exports, "ChannelInfo", hiddenInfo);
-            case 15734:
+            case M.UserProfileNote:
                 if (features.timezones) exports = hookComponent(exports, timezoneNote);
                 return features.reviewDB ? hookComponent(exports, reviewNote) : exports;
-            case 15419: return features.reviewDB ? hookExport(exports, "ContextMenuPopout", reviewMenu) : exports;
-            case 15349: return features.reviewDB ? hookComponent(exports, reviewGuild) : exports;
-            case 7578: return features.systemEmoji && exports && exports.default ? replaceValue(exports, "default", propsComponent(exports.default, systemEmojiProps)) : exports;
-            case 11067: return features.systemEmoji ? hookComponent(exports, systemEmojiSheet) : exports;
-            case 16434: exports.SETTING_RENDERER_CONFIG = nativeRegistry(exports.SETTING_RENDERER_CONFIG); return exports;
-            case 11778: return hookExport(exports, "createList", settingsSections);
-            case 16609: SettingsList = exports.SettingsList; return exports;
-            case 14732: return features.copyBios ? hookComponent(exports, copyBio) : exports;
-            case 5806:
+            case M.ContextMenuPopout: return features.reviewDB ? hookExport(exports, "ContextMenuPopout", reviewMenu) : exports;
+            case M.GuildActionSheetJoinRequestRow: return features.reviewDB ? hookComponent(exports, reviewGuild) : exports;
+            case M.Emoji: return features.systemEmoji && exports && exports.default ? replaceValue(exports, "default", propsComponent(exports.default, systemEmojiProps)) : exports;
+            case M.StandardEmojiContent: return features.systemEmoji ? hookComponent(exports, systemEmojiSheet) : exports;
+            case M.SettingRendererConfig: exports.SETTING_RENDERER_CONFIG = nativeRegistry(exports.SETTING_RENDERER_CONFIG); return exports;
+            case M.createSettingsList: return hookExport(exports, "createList", settingsSections);
+            case M.SettingsList: SettingsList = exports.SettingsList; return exports;
+            case M.UserProfileBio: return features.copyBios ? hookComponent(exports, copyBio) : exports;
+            case M.ChannelNameUtils:
                 if (!features.hiddenChannels && !features.cleanChannels) return exports;
                 exports = hookExport(exports, "computeChannelName", channelLabel);
                 return hookExport(exports, "default", useChannelLabel);
-            case 6682: return features.cleanChannels ? hookExport(exports, "getChannel", mentionChannelInfo) : exports;
-            case 8576:
+            case M.MarkupChannelMentionRule: return features.cleanChannels ? hookExport(exports, "getChannel", mentionChannelInfo) : exports;
+            case M.MessageParser:
                 if (!features.cleanChannels) return exports;
                 exports = hookExport(exports, "createParserState", parserStateChannels);
                 if (exports && exports.default) exports = replaceValue(exports, "default", hookExport(exports.default, "createParserState", parserStateChannels));
                 return exports;
-            case 14671: return features.favouriteAnything ? hookComponent(exports, favouriteButton) : exports;
-            case 1287: return features.tenorGifs && exports && exports.HTTP ? (hookExport(hookExport(exports.HTTP, "get", tenorGet), "post", tenorPost), exports) : exports;
-            case 6022: if (features.voiceOptions && exports && exports.default) hookExport(exports.default, "disconnect", voiceLeave); return exports;
-            case 10856: return features.voiceOptions ? hookExport(exports, "playSound", voiceSoundPlay) : exports;
-            case 11107: return features.tenorGifs ? hookExport(exports, "getSearchPlaceholder", tenorPlaceholder) : exports;
-            case 11116: return features.tenorGifs ? hookComponent(exports, gifPickerHeader) : exports;
-            case 11106: return features.favouriteAnything ? hookExport(exports, "addFavoriteGIF", favouriteAdd) : exports;
-            case 11111: return features.favouriteAnything ? hookExport(exports, "useFavoriteGIFsMobile", favouriteList) : exports;
-            case 15848: return features.mutualGroupDMs ? hookComponent(exports, mutualGroupsRow) : exports;
-            case 5037: channelStore = exports.default; return exports;
-            case 12903: return features.noTyping ? replaceValue(exports, "default", hookExport(hookExport(exports.default, "startTyping", typing), "stopTyping", typing)) : exports;
-            case 10609:
+            case M.MediaViewerHeader: return features.favouriteAnything ? hookComponent(exports, favouriteButton) : exports;
+            case M.HTTPUtils: return features.tenorGifs && exports && exports.HTTP ? (hookExport(hookExport(exports.HTTP, "get", tenorGet), "post", tenorPost), exports) : exports;
+            case M.SelectedChannelActionCreators: if (features.voiceOptions && exports && exports.default) hookExport(exports.default, "disconnect", voiceLeave); return exports;
+            case M.SoundUtils: return features.voiceOptions ? hookExport(exports, "playSound", voiceSoundPlay) : exports;
+            case M.GifProvider: return features.tenorGifs ? hookExport(exports, "getSearchPlaceholder", tenorPlaceholder) : exports;
+            case M.GIFPickerHeader: return features.tenorGifs ? hookComponent(exports, gifPickerHeader) : exports;
+            case M.GIFPickerActionCreators: return features.favouriteAnything ? hookExport(exports, "addFavoriteGIF", favouriteAdd) : exports;
+            case M.useFavoriteGIFsMobile: return features.favouriteAnything ? hookExport(exports, "useFavoriteGIFsMobile", favouriteList) : exports;
+            case M.UserProfileMutuals: return features.mutualGroupDMs ? hookComponent(exports, mutualGroupsRow) : exports;
+            case M.ChannelStore: channelStore = exports.default; return exports;
+            case M.TypingActionCreators: return features.noTyping ? replaceValue(exports, "default", hookExport(hookExport(exports.default, "startTyping", typing), "stopTyping", typing)) : exports;
+            case M.ChannelLongPressActionSheet:
                 if (features.fastDeleteChannels) exports = hookComponent(exports, fastDeleteSheet);
                 if (features.noDelete || features.noTyping) exports = hookComponent(exports, rulesChannelMenu);
                 return features.viewRaw ? hookComponent(exports, viewRawChannelMenu) : exports;
-            case 18269:
+            case M.ThreadLongPressActionSheet:
                 if (features.noDelete || features.noTyping) exports = hookComponent(exports, rulesThreadMenu);
                 return features.viewRaw ? hookComponent(exports, viewRawThreadMenu) : exports;
-            case 10966: return features.viewRaw ? hookComponent(exports, viewRawPostMenu) : exports;
-            case 8817: return features.profileMedia ? hookComponent(exports, profileMediaBanner) : exports;
-            case 8840: return features.profileMedia ? hookExport(exports, "openMediaModal", profileMediaOpen) : exports;
-            case 15639:
+            case M.LongPressForumPostActionSheet: return features.viewRaw ? hookComponent(exports, viewRawPostMenu) : exports;
+            case M.UserProfileBanner: return features.profileMedia ? hookComponent(exports, profileMediaBanner) : exports;
+            case M.openMediaModal: return features.profileMedia ? hookExport(exports, "openMediaModal", profileMediaOpen) : exports;
+            case M.UserProfileOverflowMenu:
                 if (features.noDelete) exports = hookComponent(exports, rulesProfileMenu);
                 if (features.timezones) exports = hookComponent(exports, timezoneProfileMenu);
                 if (features.copyMention) exports = hookComponent(exports, copyMentionMenu);
                 return features.viewRaw ? hookComponent(exports, viewRawProfileMenu) : exports;
-            case 7642: return features.viewRaw ? hookComponent(exports, viewRawRolesCard) : exports;
-            case 7650: return features.viewRaw ? hookExport(exports, "showSimpleActionSheet", viewRawSimpleSheet) : exports;
-            case 1113: if (features.quickDelete || features.noConfirmPin || features.fastDeleteChannels) locale = exports; return exports;
-            case 15713: return features.listenAlong ? hookComponent(exports, listenAlongButton, "PlayOnSpotifyButton") : exports;
-            case 11984: return features.quietReplies ? hookExport(hookExport(exports, "createPendingReply", quietReplyCreate), "createShallowPendingReply", quietReplyCreate) : exports;
-            case 5618: return features.quickDelete || features.noConfirmPin || features.fastDeleteChannels ? replaceValue(exports, "default", hookExport(exports.default, "show", quickConfirm)) : exports;
-            case 6118: if (features.noDelete) { messageRecords = exports; restoreDeleted(); } return exports;
-            case 15496: return features.fakeDeafen && exports && exports.default ? fakeDeafAttach(exports) : exports;
-            case 20056: return features.fakeDeafen ? hookComponent(exports, fakeDeafSwitch, "DeafenSwitch") : exports;
-            case 1389:
+            case M.UserProfileRolesCard: return features.viewRaw ? hookComponent(exports, viewRawRolesCard) : exports;
+            case M.SimpleActionSheet: return features.viewRaw ? hookExport(exports, "showSimpleActionSheet", viewRawSimpleSheet) : exports;
+            case M.Intl: if (features.quickDelete || features.noConfirmPin || features.fastDeleteChannels) locale = exports; return exports;
+            case M.UserProfileActivityButtons: return features.listenAlong ? hookComponent(exports, listenAlongButton, "PlayOnSpotifyButton") : exports;
+            case M.PendingReplyActionCreators: return features.quietReplies ? hookExport(hookExport(exports, "createPendingReply", quietReplyCreate), "createShallowPendingReply", quietReplyCreate) : exports;
+            case M.AlertActionCreators: return features.quickDelete || features.noConfirmPin || features.fastDeleteChannels ? replaceValue(exports, "default", hookExport(exports.default, "show", quickConfirm)) : exports;
+            case M.MessageRecordUtils: if (features.noDelete) { messageRecords = exports; restoreDeleted(); } return exports;
+            case M.LocalVoiceStateManager: return features.fakeDeafen && exports && exports.default ? fakeDeafAttach(exports) : exports;
+            case M.VoicePanelVoiceControlsButtons: return features.fakeDeafen ? hookComponent(exports, fakeDeafSwitch, "DeafenSwitch") : exports;
+            case M.UserStore:
                 if (exports && exports.default && (features.validUser || features.splitMessages || features.fixEmbeds || features.translate || features.userNotif || features.removedAlerts || features.accountSwitcher || features.appIcons || features.nitroThemes || features.messageHighlight || features.serverInfo || features.noDelete || features.reviewDB || features.platformIndicators || features.hiddenChannels || features.gestures || features.freeNitro || features.badges || features.bulkDelete || features.experiments || features.quietReplies || features.silentEdit || features.silentDelete || features.localEdit || features.timezones || features.profileMedia))
                     userStore = exports.default;
                 if (features.noDelete || features.reviewDB || features.platformIndicators || features.hiddenChannels) restoreDeleted();
                 return exports;
-            case 6116:
+            case M.MessageStore:
                 if (features.jumpToTop || features.messageHighlight || features.noDelete || features.translate || features.hideBlocked || features.bulkDelete || features.silentEdit || features.silentDelete || features.localEdit) msgStore = exports.default;
                 if (features.noDelete) {
                     exports = replaceValue(exports, "default", hookExport(hookExport(msgStore, "getMessage", retainedMessage), "getMessages", retainedMessages));
                     restoreDeleted();
                 }
                 return exports;
-            case 11514: if (features.localBookmarks && exports && exports.default) bookmarksStoreHook(exports.default); return exports;
-            case 11517: return features.localBookmarks ? hookExport(hookExport(hookExport(exports, "upsertSavedMessage", bookmarkUpsert), "deleteSavedMessage", bookmarkDelete), "fetchBookmarks", bookmarkFetch) : exports;
-            case 9628: if (features.quests) questAttach(exports.default); return exports;
-            case 1498: return features.fullImages ? hookExport(exports, "getMobileOptimizedSrc", fullImagesSrc) : exports;
-            case 8846: return features.fullImages ? hookFullImagesViewer(exports) : exports;
-            case 1416: return features.fullImages ? hookFullAvatars(exports) : exports;
-            case 7920: return features.alwaysTrust && exports && exports.default ? replaceValue(exports, "default", hookExport(exports.default, "isTrustedDomain", alwaysTrustDomain)) : exports;
-            case 8625: return features.alwaysTrust ? hookExport(exports, "isSuspiciousDownload", alwaysTrustFile) : exports;
-            case 6552: return features.compressUploads ? hookCompressVideo(exports) : exports;
-            case 10988: return features.compressUploads ? hookExport(exports, "getPreCompressionFileSize", compressPreSize) : exports;
-            case 13687: return features.guildLurk ? hookComponent(exports, invitePreviewDetails) : exports;
-            case 7955: return features.silentLeave && exports && exports.default ? replaceValue(exports, "default", hookExport(exports.default, "closePrivateChannel", silentLeaveClose)) : exports;
-            case 13133: {
+            case M.SavedMessagesStore: if (features.localBookmarks && exports && exports.default) bookmarksStoreHook(exports.default); return exports;
+            case M.SavedMessagesActions: return features.localBookmarks ? hookExport(hookExport(hookExport(exports, "upsertSavedMessage", bookmarkUpsert), "deleteSavedMessage", bookmarkDelete), "fetchBookmarks", bookmarkFetch) : exports;
+            case M.QuestStore: if (features.quests) questAttach(exports.default); return exports;
+            case M.ImageUtils: return features.fullImages ? hookExport(exports, "getMobileOptimizedSrc", fullImagesSrc) : exports;
+            case M.MediaSourceUtil: return features.fullImages ? hookFullImagesViewer(exports) : exports;
+            case M.AvatarUtils: return features.fullImages ? hookFullAvatars(exports) : exports;
+            case M.MaskedLinkStore: return features.alwaysTrust && exports && exports.default ? replaceValue(exports, "default", hookExport(exports.default, "isTrustedDomain", alwaysTrustDomain)) : exports;
+            case M.SuspiciousDownloadUtils: return features.alwaysTrust ? hookExport(exports, "isSuspiciousDownload", alwaysTrustFile) : exports;
+            case M.VideoUploadUtils: return features.compressUploads ? hookCompressVideo(exports) : exports;
+            case M.getPreCompressionFileSize: return features.compressUploads ? hookExport(exports, "getPreCompressionFileSize", compressPreSize) : exports;
+            case M.InviteDetails: return features.guildLurk ? hookComponent(exports, invitePreviewDetails) : exports;
+            case M.ChannelActionCreators: return features.silentLeave && exports && exports.default ? replaceValue(exports, "default", hookExport(exports.default, "closePrivateChannel", silentLeaveClose)) : exports;
+            case M.ChatInputNativeComponent: {
                 if (features.clickableMentions && exports && exports.default) exports = replaceValue(exports, "default", propsComponent(exports.default, clickableMentionsProps));
                 return features.expandBar && exports && typeof exports.default === "function" ? replaceValue(exports, "default", expandBarWrap(exports.default)) : exports;
             }
-            case 12908: return features.expandBar ? expandBarHeights(exports) : exports;
-            case 12907: return features.expandBar ? hookExport(exports, "default", expandBarHeightHook) : exports;
-            case 12871: return features.expandBar ? hookComponent(exports, expandBarPill) : exports;
-            case 7958: return features.removedAlerts ? hookRemovedMine(exports, ["removeFriend", "removeRelationship"]) : exports;
-            case 6582: return features.removedAlerts ? hookRemovedMine(exports, ["deleteGuild"]) : exports;
-            case 9177: return features.removedAlerts ? hookRemovedMine(exports, ["leaveGuild", "deleteGuild"]) : exports;
-            case 572:
+            case M.useChatInputMaxHeight: return features.expandBar ? expandBarHeights(exports) : exports;
+            case M.useChatInputHeightWorklet: return features.expandBar ? hookExport(exports, "default", expandBarHeightHook) : exports;
+            case M.ChatInput: return features.expandBar ? hookComponent(exports, expandBarPill) : exports;
+            case M.RelationshipActionCreators: return features.removedAlerts ? hookRemovedMine(exports, ["removeFriend", "removeRelationship"]) : exports;
+            case M.GuildActionCreators: return features.removedAlerts ? hookRemovedMine(exports, ["deleteGuild"]) : exports;
+            case M.GuildSettingsActionCreators: return features.removedAlerts ? hookRemovedMine(exports, ["leaveGuild", "deleteGuild"]) : exports;
+            case M.Dispatcher:
                 if (features.userNotif && exports && exports.default) userNotifInit(exports.default);
                 if (features.removedAlerts && exports && exports.default) removedInit(exports.default);
                 if (features.hideBlocked && exports && exports.default) hideBlockedInit(exports.default);
@@ -24735,27 +25236,27 @@
                 if (features.localBookmarks && exports && exports.default) bookmarksInit(exports.default);
                 if ((features.messageHighlight || features.bulkDelete || features.localEdit) && exports && exports.default && !dispatcher)
                     dispatcher = exports.default.dispatch.bind(exports.default);
-                if ((features.noDelete || features.reviewDB || features.hiddenChannels) && id === 572) {
+                if ((features.noDelete || features.reviewDB || features.hiddenChannels) && id === M.Dispatcher) {
                     dispatcher = exports.default.dispatch.bind(exports.default);
                     return replaceValue(exports, "default", hookExport(exports.default, "dispatch", dispatchEvent));
                 }
                 return exports;
-            case 1071: case 1082:
-                if (id === 1071 && features.customIdle) exports = customIdleApply(exports);
+            case M.DiscordConstants: case M.SharedConstants:
+                if (id === M.DiscordConstants && features.customIdle) exports = customIdleApply(exports);
                 if (features.hiddenChannels && exports.Permissions) viewPermission = exports.Permissions.VIEW_CHANNEL;
                 if (features.bulkDelete && exports.Permissions && bulkDelete.managePermission === undefined)
                     bulkDelete.managePermission = exports.Permissions.MANAGE_MESSAGES;
                 return exports;
-            case 9055:
+            case M.PrivateChannelCallUtils:
                 if (!features.hiddenChannels) return exports;
                 exports = hookExport(exports, "openGuildVoiceModal", hiddenVoicePanel);
                 return hookExport(exports, "navigateToVoiceChannel", hiddenVoicePanel);
-            case 1099:
+            case M.NavigationUtils:
                 if (!features.hiddenChannels) return exports;
                 exports = hookExport(exports, "transitionTo", hiddenNavigation);
                 exports = hookExport(exports, "replaceWith", hiddenNavigation);
                 return hookExport(exports, "transitionToGuild", hiddenGuildNavigation);
-            case 5120: {
+            case M.PermissionStore: {
                 const candidate = exports && exports.default && typeof exports.default.can === "function" ? exports.default :
                     exports && typeof exports.can === "function" ? exports : null;
                 if (candidate) permissions = candidate;
@@ -24778,7 +25279,7 @@
                 } catch (_) {}
                 return exports;
             }
-            case 5118: {
+            case M.GuildChannelsStore: {
                 if (!features.hiddenChannels) return exports;
                 if (exports.default && typeof exports.default.getChannels === "function" && !guildChannelsGetOrig)
                     guildChannelsGetOrig = exports.default.getChannels.bind(exports.default);
@@ -24786,19 +25287,19 @@
                 guildChannels = store;
                 return replaceValue(exports, "default", store);
             }
-            case 5091: return features.hiddenChannels && exports && exports.default ? replaceValue(exports, "default", hookExport(exports.default, "getChannelId", hiddenSelectedChannel)) : exports;
-            case 9871: if (features.jumpToTop || features.bulkDelete) chatHeight = exports; return exports;
-            case 13152: if (features.jumpToTop) jumpPill = exports.default; return exports;
+            case M.SelectedChannelStore: return features.hiddenChannels && exports && exports.default ? replaceValue(exports, "default", hookExport(exports.default, "getChannelId", hiddenSelectedChannel)) : exports;
+            case M.ChatInputHeightContext: if (features.jumpToTop || features.bulkDelete) chatHeight = exports; return exports;
+            case M.JumpToPresentPill: if (features.jumpToTop) jumpPill = exports.default; return exports;
             // The arrow is a registered image asset: Metro exports the asset id itself, not a default.
-            case 13153: if (features.jumpToTop) jumpIcon = exports && typeof exports === "object" && "default" in exports ? exports.default : exports; return exports;
-            case 13151: return features.jumpToTop ? hookComponent(exports, jumpButton) : exports;
-            case 8413: return features.gestures ? hookExport(exports, "handleAddDefaultDoubleTapReaction", doubleTapMessage) : exports;
+            case M.JumpToPresentArrowAsset: if (features.jumpToTop) jumpIcon = exports && typeof exports === "object" && "default" in exports ? exports.default : exports; return exports;
+            case M.JumpToPresentButton: return features.jumpToTop ? hookComponent(exports, jumpButton) : exports;
+            case M.DoubleTapToReactUtils: return features.gestures ? hookExport(exports, "handleAddDefaultDoubleTapReaction", doubleTapMessage) : exports;
             // Discord's "double-tap to react" tips, reminders and banners would point at a gesture that now replies.
-            case 12017: return features.gestures ? hookExport(exports, "DoubleTapEmojiEditNudge", hideWhenGestures) : exports;
-            case 11456: return features.gestures ? hookExport(exports, "maybeShowDoubleTapReminderToast", (orig, self, args) => enabled("gestures") ? undefined : orig.apply(self, args)) : exports;
-            case 13165: return features.gestures ? hookExport(exports, "DoubleTapToReactChatInputBanner", hideWhenGestures) : exports;
-            case 11830: return (features.gestures || features.bulkDelete || features.noDelete || features.voiceDownload) ? hookTapHandlers(exports) : exports;
-            case 6011: {
+            case M.DoubleTapEmojiEditNudge: return features.gestures ? hookExport(exports, "DoubleTapEmojiEditNudge", hideWhenGestures) : exports;
+            case M.DoubleTapReminderToast: return features.gestures ? hookExport(exports, "maybeShowDoubleTapReminderToast", (orig, self, args) => enabled("gestures") ? undefined : orig.apply(self, args)) : exports;
+            case M.DoubleTapToReactChatInputBanner: return features.gestures ? hookExport(exports, "DoubleTapToReactChatInputBanner", hideWhenGestures) : exports;
+            case M.MessagesHandlers: return (features.gestures || features.bulkDelete || features.noDelete || features.voiceDownload) ? hookTapHandlers(exports) : exports;
+            case M.MessageActionCreators: {
                 let actions = exports.default;
                 if (!actions) return exports;
                 if (features.noDelete) actions = hookExport(actions, "deleteMessage", deleteMessage);
@@ -24827,13 +25328,13 @@
                 msgActions = actions;
                 return replaceValue(exports, "default", actions);
             }
-            case 13906:
+            case M.EmojiPermissions:
                 if (!features.freeNitro && !features.appIcons && !features.nitroThemes) return exports;
                 emojiCatalog = exports;
                 return hookExport(exports, "canUserUse", catalogEligibility);
-            case 6066: if (features.freeNitro) emojiStore = exports.default; return exports;
-            case 6107: if (features.freeNitro) stickerStore = exports.default; return exports;
-            case 2179: {
+            case M.EmojiStore: if (features.freeNitro) emojiStore = exports.default; return exports;
+            case M.StickersStore: if (features.freeNitro) stickerStore = exports.default; return exports;
+            case M.PremiumUtils: {
                 if (!features.freeNitro && !features.appIcons && !features.nitroThemes) return exports;
                 // The pinned build exports the capabilities on a default singleton;
                 // named aliases are not used by its picker. Hook the inspected object.
@@ -24860,10 +25361,10 @@
                 }
                 return exports.default ? replaceValue(exports, "default", capabilities) : capabilities;
             }
-            case 6564: return features.anonFiles ? hookExport(exports, "getUploadPayload", anonPayload) : exports;
-            case 6519: return features.anonFiles ? hookExport(exports, "getAttachmentPayload", anonPayload) : exports;
-            case 11393: return features.anonFiles ? hookComponent(exports, anonUploadSheet) : exports;
-            case 11131:
+            case M.CloudUploaderUtils: return features.anonFiles ? hookExport(exports, "getUploadPayload", anonPayload) : exports;
+            case M.AttachmentUtils: return features.anonFiles ? hookExport(exports, "getAttachmentPayload", anonPayload) : exports;
+            case M.UploadPreviewActionSheet: return features.anonFiles ? hookComponent(exports, anonUploadSheet) : exports;
+            case M.StickerUtils:
                 if (!features.freeNitro) return exports;
                 stickerRules = exports;
                 exports = hookExport(exports, "getStickerSendability", sendability);
@@ -24946,11 +25447,11 @@
         } });
         return proxy;
     }
-    const INSTRUMENTED_MODULES = new Set([17, 19, 414, 1149, 1287, 6516, 6519]);
+    const INSTRUMENTED_MODULES = new Set([M.ReactNative, M.React, M.ChatPickerPressable, M.NativeFileModule, M.HTTPUtils, M.CloudUpload, M.AttachmentUtils]);
     function activateModule(id, module) {
         try { debugLog.hooked.add(id); } catch (_) {}
         try {
-            if (id === 1149) {
+            if (id === M.NativeFileModule) {
                 const nativeFiles = module.exports.default;
                 if (nativeFiles && typeof nativeFiles.getSize === "function" &&
                     typeof nativeFiles.readFile === "function" && typeof nativeFiles.writeFile === "function")
@@ -24979,14 +25480,14 @@
                 // 9723 (the channel list) and the modules that must keep Discord's real answers get their own imports.
                 // Discord's own server settings (9177 GuildSettingsActionCreators, 9178 GuildSettingsStore, 20369 its landing page)
                 // read GuildStore without Edit servers locally, so a local name or icon can never be saved to the real server.
-                if (features.hiddenChannels && (id === 9723 || id === 5381 || id === 9018 || id === 15323 || id === 15556 || id === 18216 || id === 8912) ||
-                    features.serverEdit && (id === 9177 || id === 9178 || id === 20369)) {
+                if (features.hiddenChannels && (id === M.useGuildChannelsList || id === M.ReadStateStore || id === M.GuildReadStateStore || id === M.markGuildsAsRead || id === M.GuildMediaStateStore || id === M.useHappeningNowData || id === M.ICYMIStore) ||
+                    features.serverEdit && (id === M.GuildSettingsActionCreators || id === M.GuildSettingsStore || id === M.GuildSettingsModalLanding)) {
                     const factoryArgs = Array.from(arguments);
                     factoryArgs[1] = listImport(factoryArgs[1], id);
                     factoryArgs[2] = listImport(factoryArgs[2], id);
                     factoryArgs[3] = listImport(factoryArgs[3], id);
                     result = factory.apply(this, factoryArgs);
-                } else if (features.splitMessages && (id === 10973 || id === 10007)) {
+                } else if (features.splitMessages && (id === M.ForumComposer || id === M.ScheduledMessageEditContentModal)) {
                     const factoryArgs = Array.from(arguments);
                     factoryArgs[1] = splitRealImport(factoryArgs[1]);
                     factoryArgs[2] = splitRealImport(factoryArgs[2]);
@@ -24998,9 +25499,9 @@
                 const module = arguments[4]; // Verified Metro factory ABI in Discord 350.8.
                 if (module && module.exports) {
                     // Before anything reads them: DraftStore keeps its length cap from the moment it loads.
-                    if (features.splitMessages && id === 1071) { try { lengthConstants(module.exports); } catch (_) {} }
-                    if (features.accountSwitcher && id === 13315) { try { multiAccountConstants(module.exports); } catch (_) {} }
-                    if (id === 120) {
+                    if (features.splitMessages && id === M.DiscordConstants) { try { lengthConstants(module.exports); } catch (_) {} }
+                    if (features.accountSwitcher && id === M.MultiAccountConstants) { try { multiAccountConstants(module.exports); } catch (_) {} }
+                    if (id === M.RNEnvironment) {
                         const initialize = module.exports.default;
                         let initializing = false;
                         if (typeof initialize === "function") module.exports.default = function () {
