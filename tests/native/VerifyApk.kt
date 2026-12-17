@@ -1,3 +1,4 @@
+import app.neptune.patches.DiscordBuild
 import com.android.apksig.ApkVerifier
 import com.android.tools.smali.dexlib2.DexFileFactory
 import com.android.tools.smali.dexlib2.Opcodes
@@ -68,7 +69,7 @@ fun main(args: Array<String>) {
         val hash = MessageDigest.getInstance("SHA-256")
         hash.update(hbc, offset + number("prefixSize"), number("originalCodeSize"))
         check(hash.digest().joinToString("") { "%02x".format(it) } ==
-            app.venus.patches.HbcPrelude.GLOBAL_SHA256) { "Discord's own global code changed under the prelude" }
+            DiscordBuild.GLOBAL_SHA256) { "Discord's own global code changed under the prelude" }
         val footer = MessageDigest.getInstance("SHA-1")
         footer.update(hbc, 0, declared - 20)
         check(footer.digest().contentEquals(hbc.copyOfRange(declared - 20, declared)))
@@ -265,8 +266,8 @@ fun checkPackaging(zip: ZipFile, some: Boolean) {
     // Privacy: the prelude only appends to the bundle, so every target is still at its pinned offset. Each group is all
     // stubbed (selected) or all original (not selected); a mix means a stub went to the wrong place.
     val hbc = zip.getInputStream(zip.getEntry("assets/index.android.bundle")).readBytes()
-    val groups = mapOf("analytics" to app.venus.patches.HbcPrivacy.analytics, "telemetry" to app.venus.patches.HbcPrivacy.telemetry,
-        "crash" to app.venus.patches.HbcPrivacy.crash)
+    val groups = mapOf("analytics" to DiscordBuild.analytics, "telemetry" to DiscordBuild.telemetry,
+        "crash" to DiscordBuild.crash)
     for ((group, targets) in groups) {
         val stubbed = targets.count { target ->
             val body = hbc.copyOfRange(target.offset, target.offset + target.size)
@@ -351,8 +352,8 @@ fun checkManifest(apk: File) {
             if (event == AndroidBinXmlParser.EVENT_START_ELEMENT) when (parser.name) {
                 "manifest" -> {
                     pkg = attr("package")
-                    check(attr("versionCode") == "358015" && attr("versionName") == "358.15 - Stable") {
-                        "Manifest is ${attr("versionName")} (${attr("versionCode")}), not Discord 358.15 - Stable"
+                    check(attr("versionCode") == DiscordBuild.VERSION_CODE.toString() && attr("versionName") == DiscordBuild.VERSION) {
+                        "Manifest is ${attr("versionName")} (${attr("versionCode")}), not Discord ${DiscordBuild.VERSION}"
                     }
                 }
                 "provider" -> attr("authorities")?.split(";")?.filter { !it.startsWith("$pkg.") }?.let { stray += it }
@@ -362,6 +363,6 @@ fun checkManifest(apk: File) {
         }
         check(pkg != null && Regex("^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$").matches(pkg)) { "Bad package name $pkg" }
         check(stray.isEmpty()) { "Not renamed to $pkg: $stray" }
-        println("Manifest: $pkg, Discord 358.15 - Stable, providers and permissions under $pkg")
+        println("Manifest: $pkg, Discord ${DiscordBuild.VERSION}, providers and permissions under $pkg")
     }
 }

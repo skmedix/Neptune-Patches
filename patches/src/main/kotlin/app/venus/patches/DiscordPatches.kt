@@ -1,5 +1,6 @@
 package app.venus.patches
 
+import app.neptune.patches.DiscordBuild
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.StringComparisonType
@@ -19,8 +20,8 @@ internal val discord = Compatibility(
     apkFileType = ApkFileType.APKM,
     appIconColor = 0x5865F2,
     targets = listOf(AppTarget(
-        version = "358.15 - Stable",
-        versionCode = 358015,
+        version = DiscordBuild.VERSION,
+        versionCode = DiscordBuild.VERSION_CODE,
         minSdk = 26
     ))
 )
@@ -103,7 +104,7 @@ internal fun nativeAbis(entries: Collection<String>): List<String> {
  * unknown, as on a computer), or null when it can.
  */
 internal fun nativeLibraryProblem(shipped: List<String>, device: List<String>?): String? {
-    val apkm = "Use the full Discord 358.15 - Stable APKM from APKMirror, which has all 4 architectures. APKPure and " +
+    val apkm = "Use the full Discord ${DiscordBuild.VERSION} APKM from APKMirror, which has all 4 architectures. APKPure and " +
         "Uptodown files only carry the parts for one kind of phone."
     if (shipped.isEmpty()) return "This Discord file has none of Discord's native libraries, so it would crash as " +
         "soon as it opens. $apkm If you must use one, turn off \"Optimize for device architecture\" in Morphe's " +

@@ -1,5 +1,6 @@
 package app.venus.patches
 
+import app.neptune.patches.DiscordBuild
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.rawResourcePatch
@@ -250,16 +251,16 @@ val disableAnalytics = rawResourcePatch(
     compatibleWith(discord)
     section(PRIVACY)
     dependsOn(passkeyErrorHint, packagedDiscordBundle)
-    execute { HbcPrivacy.apply(get("assets/index.android.bundle"), HbcPrivacy.analytics) }
+    execute { HbcPrivacy.apply(get("assets/index.android.bundle"), DiscordBuild.analytics) }
 }
 
 private val crashTransport = rawResourcePatch {
     dependsOn(packagedDiscordBundle)
-    execute { HbcPrivacy.apply(get("assets/index.android.bundle"), HbcPrivacy.crash) }
+    execute { HbcPrivacy.apply(get("assets/index.android.bundle"), DiscordBuild.crash) }
 }
 private val telemetryProducers = rawResourcePatch {
     dependsOn(packagedDiscordBundle)
-    execute { HbcPrivacy.apply(get("assets/index.android.bundle"), HbcPrivacy.telemetry) }
+    execute { HbcPrivacy.apply(get("assets/index.android.bundle"), DiscordBuild.telemetry) }
 }
 
 @Suppress("unused")

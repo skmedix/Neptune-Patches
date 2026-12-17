@@ -1,25 +1,23 @@
 #!/usr/bin/env python3
 """
-Porting & verification assistant for upgrading Neptune Patches to a new Discord Android release.
+Checks that everything bootstrap.js and the pinned build expect is where it was, for a new Discord build.
 
 Usage:
     python3 scripts/hbc/port_check.py [work/new/assets/index.android.bundle]
     python3 scripts/hbc/port_check.py --map      # rewrite module-map.md from BOOTSTRAP_MODULES
 
 Prints:
-1. HbcPrelude.kt & HbcPrivacy.kt bundle constants (ORIGINAL_SHA256, FUNCTION_COUNT, GLOBAL_OFFSET,
-   GLOBAL_SIZE, GLOBAL_SHA256, JOIN_ID, EVAL_ID, PROMISE_ID, RESOLVE_ID).
+1. Whether DiscordBuild.kt, bootstrap.js and README.md are pinned to this bundle (scripts/hbc/pin_build.py).
 2. Resolution status of all Metro modules hooked or demand-loaded by bootstrap.js (by source path
    and exported identifiers).
-3. Resolution status and auto-located candidates for every HbcPrivacy function.
-4. Metro module IDs used in bootstrap.js that BOOTSTRAP_MODULES doesn't check yet.
+3. Metro module IDs used in bootstrap.js that BOOTSTRAP_MODULES doesn't check yet.
 
-Exits 1 when anything needs attention, so it can gate a port.
+Exits 1 when anything needs attention.
 """
-import sys, os, hashlib, struct
+import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from hbc import Bundle, CLOSURES
-from privacy_targets import G
+from hbc import Bundle
+from pin_build import pin
 
 BOOTSTRAP_MODULES = [
     (17, None, ['AccessibilityInfo', 'Alert', 'AppRegistry', 'Pressable'], 'React Native'),
@@ -532,37 +530,11 @@ BOOTSTRAP_MODULES = [
 
 def main():
     path = next((a for a in sys.argv[1:] if not a.startswith('--')), 'work/new/assets/index.android.bundle')
-    with open(path, 'rb') as fp:
-        raw_bytes = fp.read()
-
-    bundle_sha256 = hashlib.sha256(raw_bytes).hexdigest()
     B = Bundle(path)
-    h = B.h
-    b = h.b
 
-    f0 = h.func(0)
-    g0_sha256 = hashlib.sha256(b[f0['offset']:f0['offset'] + f0['size']]).hexdigest()
-
-    def find_ascii_string_id(target):
-        for i in range(h.h['stringCount']):
-            if h.string(i) == target:
-                return i
-        return None
-
-    join_id = find_ascii_string_id('join')
-    eval_id = find_ascii_string_id('eval')
-    promise_id = find_ascii_string_id('Promise')
-    resolve_id = find_ascii_string_id('resolve')
-    empty_id = find_ascii_string_id('')
-
-    print("=== 1. Bundle & Global Function Constants ===")
-    print(f'HbcPrivacy.ORIGINAL_SHA256 = "{bundle_sha256}"')
-    print(f"HbcPrelude.FUNCTION_COUNT  = {h.h['functionCount']}")
-    print(f"HbcPrelude.GLOBAL_OFFSET   = {f0['offset']}")
-    print(f"HbcPrelude.GLOBAL_SIZE     = {f0['size']}")
-    print(f'HbcPrelude.GLOBAL_SHA256   = "{g0_sha256}"')
-    print(f"Global #0 frame={f0['frame']}, reads={f0['read']}, flags=0x{f0['flags']:02x}")
-    print(f"String IDs: JOIN_ID={join_id}, EVAL_ID={eval_id}, PROMISE_ID={promise_id}, RESOLVE_ID={resolve_id}, EMPTY_ID={empty_id}")
+    print("=== 1. Pinned build ===")
+    version, stale = pin(path, write=False)
+    print(f"  STALE: {', '.join(stale)}: run scripts/hbc/pin_build.py" if stale else f"  OK: pinned to Discord {version}")
 
     path_to_mid = {}
     for mid, p in B.paths().items():
@@ -583,43 +555,19 @@ def main():
     if moved == 0:
         print(f"  OK: All {len(BOOTSTRAP_MODULES)} inspected Metro modules verified at their pinned IDs.")
 
-    def locate_hbc_target(mod_hint, fn_name):
-        if mod_hint:
-            mid = path_to_mid.get(mod_hint) or path_to_mid.get(os.path.basename(mod_hint))
-            if mid is not None:
-                matches = [f for f in B.tree(mid) if h.fname(f) == fn_name and (h.func(f)['flags'] & 0xc8 == 0)]
-                if len(matches) == 1:
-                    return matches[0]
-                elif matches:
-                    return matches
-        return None
-
-    print("\n=== 3. HbcPrivacy Target Verification ===")
-    missing_hbc = 0
-    for group, targets in G.items():
-        for mod, fid, name, promise in targets:
-            f = h.func(fid) if fid < h.h['functionCount'] else None
-            if f is not None and h.fname(fid) == name and (f['flags'] & 0xc8 == 0):
-                continue
-            candidate = locate_hbc_target(mod, name)
-            print(f"  [CHANGED] {group} #{fid} expected {name!r} (mod={mod}), got {h.fname(fid) if f else None!r} -> candidate={candidate}")
-            missing_hbc += 1
-    if missing_hbc == 0:
-        print(f"  OK: All {sum(len(v) for v in G.values())} HbcPrivacy targets verified (no exception handlers; PrivacyTest checks registers).")
-
-    print("\n=== 4. Module IDs bootstrap.js uses that this script doesn't check ===")
+    print("\n=== 3. Module IDs bootstrap.js uses that this script doesn't check ===")
     unchecked = sorted(bootstrap_module_ids() - {m[0] for m in BOOTSTRAP_MODULES})
     for mid in unchecked:
         print(f"  [UNCHECKED] id={mid:5d} path={B.paths().get(mid)!r}: add it to BOOTSTRAP_MODULES, then run --map")
     if not unchecked:
         print("  OK: every module ID in bootstrap.js is checked above.")
-    return 1 if moved or missing_hbc or unchecked else 0
+    return 1 if stale or moved or unchecked else 0
 
 
 def bootstrap_module_ids():
     """Metro module IDs bootstrap.js reads: selectModules lists, inspectedExport/venusIcon/rowIcon/__r calls, icon pairs."""
     import re
-    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../patches/src/main/resources/venus/bootstrap.js')).read()
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../patches/src/main/resources/venus/bootstrap.js'), encoding='utf-8').read()
     ids = set()
     for pattern in (r'(?<![\w.])(?:inspectedExport|venusIcon|rowIcon|global\.__r|serverStore|x)\((\d{2,5}),\s*["\w]',
                     r'selectModules\(\[([\d,\s]+)\]', r'\[(\d{3,5}),\s*"[A-Z]\w*Icon"\]', r'targetModules\[(\d+)\]\s*=\s*1'):
@@ -633,10 +581,10 @@ def write_module_map(out=os.path.join(os.path.dirname(os.path.abspath(__file__))
     rows = sorted(BOOTSTRAP_MODULES, key=lambda m: m[0])
     lines = ['# Metro modules Venus uses', '',
              'Generated by `python3 scripts/hbc/port_check.py --map` from `BOOTSTRAP_MODULES`; edit that list, not this file.',
-             'The supported Discord version and bundle hash live in `DiscordPatches.kt` and `HbcPrivacy.kt`.', '',
+             'The supported Discord version and bundle hash live in `DiscordBuild.kt` (`pin_build.py`).', '',
              '| ID | Source path | Exports checked | Used for |', '|---|---|---|---|']
     lines += [f"| {mid} | {('`' + path + '`') if path else '-'} | {', '.join(exports)} | {desc} |" for mid, path, exports, desc in rows]
-    open(out, 'w').write('\n'.join(lines) + '\n')
+    open(out, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')
     print(f"{os.path.relpath(out)}: {len(rows)} modules")
 
 

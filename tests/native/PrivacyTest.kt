@@ -1,5 +1,6 @@
 package app.venus.patches
 
+import app.neptune.patches.DiscordBuild
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.DexFileFactory
 import com.android.tools.smali.dexlib2.Opcodes
@@ -24,7 +25,7 @@ private data class Quad<A, B, C, D>(val a: A, val b: B, val c: C, val d: D)
 private const val PHOENIX_HANDSFREE_CALLS = 4
 
 fun main(args: Array<String>) {
-    val groups = listOf(HbcPrivacy.analytics, HbcPrivacy.telemetry, HbcPrivacy.crash)
+    val groups = listOf(DiscordBuild.analytics, DiscordBuild.telemetry, DiscordBuild.crash)
     val natives = NativePrivacy.crash + NativePrivacy.telemetry + NativePrivacy.attribution + NativePrivacy.advertising
     check(natives.size == 104 && natives.distinct().size == natives.size)
     check(groups.flatten().size == 101 && groups.flatten().map { it.offset }.distinct().size == 101)
@@ -790,14 +791,14 @@ private fun checkHermesCorruption(original: ByteArray, case: Int) {
         .digest().copyInto(bytes, bytes.size - 20)
     when (case) {
         0 -> {
-            bytes[HbcPrivacy.analytics.first().offset] = 0
+            bytes[DiscordBuild.analytics.first().offset] = 0
             check(runCatching { HbcPrivacy.verifyOriginal(bytes) }.isFailure)
             footer() // Test the body digest with a valid footer.
         }
         1 -> bytes[bytes.size - 1] = (bytes[bytes.size - 1].toInt() xor 1).toByte()
         2 -> {
             val header = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-            val small = 128 + HbcPrivacy.analytics.first().id * 12
+            val small = 128 + DiscordBuild.analytics.first().id * 12
             val large = (((header.getInt(small + 4) ushr 14) and 255) shl 24) or (header.getInt(small) and 0x1ffffff)
             bytes[large + 28] = 0
             footer()
@@ -805,19 +806,19 @@ private fun checkHermesCorruption(original: ByteArray, case: Int) {
         3 -> { bytes[8] = 97; footer() }
         4 -> {
             // A compact header has no 40-byte header to hash: its frame byte is checked through the 12-byte entry.
-            val compact = HbcPrivacy.analytics.first { it.expandedHeaderHash.isEmpty() }
+            val compact = DiscordBuild.analytics.first { it.expandedHeaderHash.isEmpty() }
             val small = 128 + compact.id * 12
             bytes[small + 8] = (bytes[small + 8] - 1).toByte()
             footer()
         }
     }
     val before = HbcPrivacy.digest(bytes)
-    check(runCatching { HbcPrivacy.rewrite(bytes, HbcPrivacy.analytics) }.isFailure)
+    check(runCatching { HbcPrivacy.rewrite(bytes, DiscordBuild.analytics) }.isFailure)
     check(HbcPrivacy.digest(bytes) == before) { "Rejected fixture was partially changed" }
     // The in-place patch path must reject the same input without touching the file.
     val file = File.createTempFile("venus-corrupt", ".hbc").apply { deleteOnExit(); writeBytes(bytes) }
     try {
-        check(runCatching { HbcPrivacy.apply(file, HbcPrivacy.analytics) }.isFailure)
+        check(runCatching { HbcPrivacy.apply(file, DiscordBuild.analytics) }.isFailure)
         check(HbcPrivacy.digest(file.readBytes()) == before) { "Rejected file was partially changed" }
         if (case == 0) check(runCatching { HbcPrivacy.verifyOriginal(file) }.isFailure)
     } finally { file.delete() }
