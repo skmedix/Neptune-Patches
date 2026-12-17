@@ -558,6 +558,62 @@ internal val foregroundServiceGuard = bytecodePatch {
     }
 }
 
+internal const val REMOTE_ICONS = "Lapp/neptune/diag/RemoteIcons;"
+private const val URL_CONNECTION = "Ljava/net/URLConnection;"
+internal const val URL_CONNECT = "$URL_CONNECTION->connect()V"
+internal const val URL_INPUT_STREAM = "$URL_CONNECTION->getInputStream()Ljava/io/InputStream;"
+private const val DECODE_STREAM = "Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;)Landroid/graphics/Bitmap;"
+
+/**
+ * The coroutine of Discord's setReactIcon (react_asset_fetcher), which turns an icon's uri into a Drawable for native
+ * views: a file path, a bundled asset, or a web link it downloads. R8 merges it with other coroutines into one class,
+ * so it's found by what it does.
+ */
+internal fun isRemoteIconFetch(method: com.android.tools.smali.dexlib2.iface.Method): Boolean {
+    if (method.name != "invokeSuspend") return false
+    val refs = references(method)
+    return URL_CONNECT in refs && URL_INPUT_STREAM in refs && DECODE_STREAM in refs &&
+        "Landroid/graphics/drawable/Drawable;->createFromPath(Ljava/lang/String;)Landroid/graphics/drawable/Drawable;" in refs
+}
+
+private object RemoteIconFetch : Fingerprint(
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/Object;"),
+    strings = listOf("null cannot be cast to non-null type java.net.HttpURLConnection"),
+    custom = { method, _ -> isRemoteIconFetch(method) }
+)
+
+/**
+ * Sends the icon download's connect() and getInputStream() (the one whose stream goes straight to decodeStream) to
+ * [REMOTE_ICONS] with the same register, so a missing icon or no network can't crash Discord. Same instruction count
+ * and registers. Returns how many calls it moved.
+ */
+internal fun guardRemoteIcon(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod): Int {
+    val code = method.implementation?.instructions?.toList() ?: throw PatchException("${method.name} has no code")
+    fun ref(i: Int) = ((code.getOrNull(i) as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference)?.toString()
+    fun register(i: Int) = (code[i] as com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction).registerC
+    val reads = code.indices.filter { i ->
+        code[i].opcode == com.android.tools.smali.dexlib2.Opcode.INVOKE_VIRTUAL && ref(i) == URL_INPUT_STREAM &&
+            code.getOrNull(i + 1)?.opcode == com.android.tools.smali.dexlib2.Opcode.MOVE_RESULT_OBJECT && ref(i + 2) == DECODE_STREAM
+    }
+    if (reads.size != 1) throw PatchException("Discord's icon download reads ${reads.size} streams into images, expected 1")
+    val read = reads.single()
+    val connect = (read - 1 downTo maxOf(0, read - 6)).firstOrNull { ref(it) == URL_CONNECT }
+        ?: throw PatchException("Discord's icon download no longer connects right before reading")
+    for ((at, call) in listOf(connect to "connect($URL_CONNECTION)V", read to "inputStream($URL_CONNECTION)Ljava/io/InputStream;")) {
+        if (code[at].opcode != com.android.tools.smali.dexlib2.Opcode.INVOKE_VIRTUAL || register(at) > 15)
+            throw PatchException("Discord's icon download changed at $at")
+        method.replaceInstruction(at, "invoke-static {v${register(at)}}, $REMOTE_ICONS->$call")
+    }
+    return 2
+}
+
+/** Hidden helper of Neptune settings: an icon that can't be downloaded is left empty instead of crashing Discord. */
+internal val remoteIconGuard = bytecodePatch {
+    dependsOn(diagnostics)
+    execute { guardRemoteIcon(RemoteIconFetch.method) }
+}
+
 @Suppress("unused")
 val venusSettings = bytecodePatch(
     name = "Neptune settings",
@@ -566,7 +622,7 @@ val venusSettings = bytecodePatch(
     compatibleWith(discord)
     section(PLUGINS)
     dependsOn(reactNativeClient, runtimeAssets, packagedDiscordBundle, passkeyErrorHint, settingsLanguages, diagnostics,
-        foregroundServiceGuard)
+        foregroundServiceGuard, remoteIconGuard)
 }
 
 

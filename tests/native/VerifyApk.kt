@@ -101,6 +101,14 @@ fun main(args: Array<String>) {
     val foregroundCalls = foregroundStart.implementation!!.instructions.mapNotNull { (it as? ReferenceInstruction)?.reference as? MethodReference }
     check(foregroundCalls.none { it.definingClass == "Landroid/app/Service;" && it.name == "startForeground" } &&
         foregroundCalls.count { it.definingClass == app.venus.patches.FOREGROUND_GUARD } == 2) { "Foreground service start isn't guarded" }
+    // Icons from the web download only through RemoteIcons, which leaves a failed one empty.
+    val iconFetches = classList.flatMap { c -> c.methods.filter { m -> m.name == "invokeSuspend" &&
+        app.venus.patches.references(m).let { r -> "Landroid/graphics/BitmapFactory;->decodeStream(Ljava/io/InputStream;)Landroid/graphics/Bitmap;" in r &&
+            "Landroid/graphics/drawable/Drawable;->createFromPath(Ljava/lang/String;)Landroid/graphics/drawable/Drawable;" in r } } }
+    check(iconFetches.size == 1) { "Expected one icon download, got ${iconFetches.size}" }
+    val iconCalls = app.venus.patches.references(iconFetches.single())
+    check(app.venus.patches.URL_INPUT_STREAM !in iconCalls && app.venus.patches.URL_CONNECT !in iconCalls &&
+        iconCalls.count { it.startsWith(app.venus.patches.REMOTE_ICONS) } == 2) { "Icon download isn't guarded" }
     // showNotification hands its push to AccountNotifications first thing, and asks it once at the in-front check.
     val showNotification = venus("Lcom/discord/notifications/client/NotificationClient;", "showNotification", "V",
         listOf("Lcom/discord/notifications/client/NotificationClient;", "Landroid/content/ContextWrapper;",

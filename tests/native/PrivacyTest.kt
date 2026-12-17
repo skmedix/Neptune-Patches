@@ -557,6 +557,29 @@ fun main(args: Array<String>) {
             ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let { r -> r.definingClass == "Landroid/app/Service;" && r.name == "startForeground" } == true } == true }
         check(promoters == listOf(source)) { "Other foreground service promoters: ${promoters.map { it.definingClass + "->" + it.name }}" }
     }
+    // Icons from the web: setReactIcon's coroutine connects and reads through RemoteIcons with the same registers, nothing
+    // else moves, and it's the only method that matches.
+    run {
+        val source = found("Icon download") { m, _ -> isRemoteIconFetch(m) }
+        check(references(source).contains("null cannot be cast to non-null type java.net.HttpURLConnection")) { "Icon download lost its cast message" }
+        val method = MutableMethod(source)
+        check(guardRemoteIcon(method) == 2)
+        val before = source.implementation!!.instructions.toList()
+        val after = method.implementation!!.instructions.toList()
+        check(after.size == before.size && method.implementation!!.registerCount == source.implementation!!.registerCount)
+        var moved = 0
+        for (i in before.indices) {
+            val old = ((before[i] as? ReferenceInstruction)?.reference as? MethodReference)?.toString()
+            if (old == URL_CONNECT || old == URL_INPUT_STREAM) {
+                val ref = (after[i] as ReferenceInstruction).reference as MethodReference
+                check(after[i].opcode == Opcode.INVOKE_STATIC && ref.definingClass == REMOTE_ICONS &&
+                    (before[i] as FiveRegisterInstruction).registerC == (after[i] as FiveRegisterInstruction).registerC) { "Bad icon download swap $ref" }
+                moved++
+            } else check(after[i].opcode == before[i].opcode && after[i].codeUnits == before[i].codeUnits) { "Icon download moved at $i" }
+        }
+        check(moved == 2) { "Icon download swapped $moved calls" }
+        checkBranches(method, "icon download")
+    }
     // Keep media playing: the voice message pause and MediaView's onHostPause each get one guard before Discord's own
     // code, which is otherwise unchanged. The video guard reads the listener's MediaView field.
     run {
