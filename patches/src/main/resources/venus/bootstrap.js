@@ -22384,7 +22384,9 @@
             return React.createElement(twin, tree.key == null ? props : Object.assign({}, props, {key:tree.key}));
         };
     }
-    // One new row in a message's hold menu (LongPressMessageActionSheet 11974), styled like Discord's own rows.
+    // One new row in a hold menu (a message's or a channel's), styled like Discord's own rows. variant is a TableRow variant
+    // ("danger", not Button's "destructive"): TableRowIcon reads its color from the variant's style, so a name it doesn't
+    // know crashes the whole menu.
     function sheetAddRow(tree, props, key, label, IconComponent, onPress, sheetKey, variant) {
         let added = false;
         return cloneTree(tree, function (node, nodeProps) {
@@ -22918,7 +22920,7 @@
         const channel = channelStore && typeof channelStore.getChannel === "function" ? channelStore.getChannel(String(channelId)) : null;
         if (!fastDeleteAllowed(channel)) return tree;
         return sheetAddRow(tree, props, "venus-delete-channel", tr("Delete channel"), venusIcon(M.TrashIcon, "TrashIcon"), () => fastDeleteChannel(channel),
-            "ChannelLongPress-" + channelId, "destructive");
+            "ChannelLongPress-" + channelId, "danger");
     });
     function fastDeleteSheet(orig, self, args) { return fastDeleteInner(orig, self, args); }
     function fastDeleteChannel(channel) {
