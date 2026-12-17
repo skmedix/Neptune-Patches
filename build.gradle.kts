@@ -4,15 +4,9 @@ import java.nio.file.Files
 
 plugins { base }
 
-val buildAndroid by tasks.registering(Exec::class) {
-    description = "Compile and test the JVM+DEX .mpp bundle."
-    group = "build"
-    commandLine("python3", "scripts/build.py")
-}
-tasks.named("build") { dependsOn(buildAndroid) }
-tasks.register("generatePatchesList") { dependsOn(buildAndroid) }
+tasks.register("generatePatchesList") { dependsOn(":patches:patchesList") }
 
-val morpheCli by configurations.creating { isTransitive = false }
+val morpheCli = configurations.create("morpheCli") { isTransitive = false }
 dependencies { morpheCli(libs.morphe.cli) }
 
 /** Copies a stream to two places, so the patch log shows in the console and stays in a file. */
@@ -32,10 +26,11 @@ val apkm = providers.gradleProperty("apk").map { file(it) }.orElse(provider {
 val mpp = layout.projectDirectory.file(providers.gradleProperty("releaseAsset").map { "patches/build/libs/$it" })
 val patchedDir = layout.projectDirectory.dir("work/patched").asFile
 
-val patchApk by tasks.registering(JavaExec::class) {
+val patchApk = tasks.register<JavaExec>("patchApk") {
     description = "Patch Discord with every patch in the built .mpp through the pinned Morphe CLI, into work/patched/. " +
         "-Papk=<path> picks the APKM (default: newest in apks/), -Punsigned skips signing, -Pheap=<size> (default 3g)."
     group = "verification"
+    dependsOn(":patches:mpp", ":patches:patchesList")
     classpath = morpheCli
     mainClass = "app.morphe.MorpheLauncherKt"
     maxHeapSize = providers.gradleProperty("heap").getOrElse("3g")
@@ -53,7 +48,6 @@ val patchApk by tasks.registering(JavaExec::class) {
     })
     isIgnoreExitValue = true
     doFirst {
-        check(mpp.get().asFile.isFile) { "${mpp.get().asFile} is missing: run python3 scripts/build.py first" }
         out.deleteRecursively(); out.mkdirs()
         val source = apkm.get().toPath()
         try { Files.createLink(input.toPath(), source) } catch (_: Exception) { Files.createSymbolicLink(input.toPath(), source.toAbsolutePath()) }
