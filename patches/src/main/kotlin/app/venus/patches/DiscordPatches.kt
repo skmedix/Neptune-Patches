@@ -19,8 +19,8 @@ internal val discord = Compatibility(
     apkFileType = ApkFileType.APKM,
     appIconColor = 0x5865F2,
     targets = listOf(AppTarget(
-        version = "357.17 - Stable",
-        versionCode = 357017,
+        version = "358.15 - Stable",
+        versionCode = 358015,
         minSdk = 26
     ))
 )
@@ -103,7 +103,7 @@ internal fun nativeAbis(entries: Collection<String>): List<String> {
  * unknown, as on a computer), or null when it can.
  */
 internal fun nativeLibraryProblem(shipped: List<String>, device: List<String>?): String? {
-    val apkm = "Use the full Discord 357.17 - Stable APKM from APKMirror, which has all 4 architectures. APKPure and " +
+    val apkm = "Use the full Discord 358.15 - Stable APKM from APKMirror, which has all 4 architectures. APKPure and " +
         "Uptodown files only carry the parts for one kind of phone."
     if (shipped.isEmpty()) return "This Discord file has none of Discord's native libraries, so it would crash as " +
         "soon as it opens. $apkm If you must use one, turn off \"Optimize for device architecture\" in Morphe's " +
@@ -427,14 +427,30 @@ internal fun diagnosticsBridge(method: app.morphe.patcher.util.proxy.mutableType
     """)
 }
 
-/** Installs the crash catcher right after Application.onCreate's super call, before Discord starts anything else. */
-internal fun readDiagnostics(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
-    val first = method.implementation?.instructions?.firstOrNull()
-    val target = (first as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString()
-    if (first?.opcode != com.android.tools.smali.dexlib2.Opcode.INVOKE_SUPER || target != "Landroid/app/Application;->onCreate()V")
+/**
+ * Where code may run right after MainApplication.onCreate's super call. R8 may first copy `this` to a low register
+ * (358.15 does, with 18 registers), so leading moves are skipped.
+ */
+internal fun afterSuperOnCreate(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod): Int {
+    val code = method.implementation?.instructions?.toList() ?: throw PatchException("MainApplication.onCreate has no code")
+    val moves = setOf(com.android.tools.smali.dexlib2.Opcode.MOVE_OBJECT, com.android.tools.smali.dexlib2.Opcode.MOVE_OBJECT_FROM16,
+        com.android.tools.smali.dexlib2.Opcode.MOVE_OBJECT_16)
+    val index = code.indexOfFirst { it.opcode !in moves }
+    val call = code.getOrNull(index)
+    val target = (call as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString()
+    if (call?.opcode !in setOf(com.android.tools.smali.dexlib2.Opcode.INVOKE_SUPER, com.android.tools.smali.dexlib2.Opcode.INVOKE_SUPER_RANGE) ||
+        target != "Landroid/app/Application;->onCreate()V")
         throw PatchException("MainApplication.onCreate no longer starts with super.onCreate()")
-    method.addInstructions(1, "invoke-static {p0}, $DIAGNOSTICS->init(Landroid/content/Context;)V")
+    return index + 1
 }
+
+/** Calls [owner].init(Context) right after MainApplication.onCreate's super call; the range form reaches p0 in any frame. */
+internal fun initAfterSuperOnCreate(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod, owner: String) =
+    method.addInstructions(afterSuperOnCreate(method), "invoke-static/range {p0 .. p0}, $owner->init(Landroid/content/Context;)V")
+
+/** Installs the crash catcher right after Application.onCreate's super call, before Discord starts anything else. */
+internal fun readDiagnostics(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) =
+    initAfterSuperOnCreate(method, DIAGNOSTICS)
 
 internal const val NATIVE_LIBRARIES = "Lapp/venus/diag/NativeLibraries;"
 /** React Native's DirectApkSoSource (minified to `c`): maps native libraries straight from the APKs. */
@@ -1010,13 +1026,8 @@ internal fun useSystemFont(method: app.morphe.patcher.util.proxy.mutableTypes.Mu
 }
 
 /** Reads the saved Force system font setting once, right after Application.onCreate's super call. */
-internal fun readSystemFontSetting(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
-    val first = method.implementation?.instructions?.firstOrNull()
-    val target = (first as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString()
-    if (first?.opcode != com.android.tools.smali.dexlib2.Opcode.INVOKE_SUPER || target != "Landroid/app/Application;->onCreate()V")
-        throw PatchException("MainApplication.onCreate no longer starts with super.onCreate()")
-    method.addInstructions(1, "invoke-static {p0}, $SYSTEM_FONT->init(Landroid/content/Context;)V")
-}
+internal fun readSystemFontSetting(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) =
+    initAfterSuperOnCreate(method, SYSTEM_FONT)
 
 /** Instructions [systemFontBridge] adds before Discord's own fileExists code, counting the nop its label lands on. */
 internal const val SYSTEM_FONT_BRIDGE_SIZE = 9
@@ -1132,13 +1143,8 @@ internal fun systemEmojiBridge(method: app.morphe.patcher.util.proxy.mutableType
 }
 
 /** Reads the saved Force system emojis setting once, right after Application.onCreate's super call. */
-internal fun readSystemEmojiSetting(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
-    val first = method.implementation?.instructions?.firstOrNull()
-    val target = (first as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString()
-    if (first?.opcode != com.android.tools.smali.dexlib2.Opcode.INVOKE_SUPER || target != "Landroid/app/Application;->onCreate()V")
-        throw PatchException("MainApplication.onCreate no longer starts with super.onCreate()")
-    method.addInstructions(1, "invoke-static {p0}, $SYSTEM_EMOJI->init(Landroid/content/Context;)V")
-}
+internal fun readSystemEmojiSetting(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) =
+    initAfterSuperOnCreate(method, SYSTEM_EMOJI)
 
 @Suppress("unused")
 val forceSystemEmojis = bytecodePatch(
@@ -1239,9 +1245,11 @@ internal fun otherAccountsWhileOpen(method: app.morphe.patcher.util.proxy.mutabl
         throw PatchException("showNotification's in-front check changed")
     val flag = (code[branch] as com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction).registerA
     if (flag > 15) throw PatchException("showNotification keeps its answer in v$flag, out of invoke-static's reach")
-    if (method.parameterTypes.size < 2 || !method.parameterTypes[0].toString().startsWith("Landroid/content/Context") ||
-        method.parameterTypes[1].toString() != Names.cls(NOTIFICATION_DATA))
-        throw PatchException("showNotification no longer takes the Context and the push first")
+    // R8 made it static with the client as p0, which leaves the Context and the push in p1 and p2 as before.
+    val params = method.parameterTypes.map { it.toString() }
+    if (params.size < 3 || params[0] != Names.cls(NOTIFICATION_CLIENT) || !params[1].startsWith("Landroid/content/Context") ||
+        params[2] != Names.cls(NOTIFICATION_DATA))
+        throw PatchException("showNotification no longer takes the client, the Context and the push first")
     requireUnpatched(method, "venus-")
     // The later index first, so the earlier one still points where it did.
     method.addInstructions(branch, """
@@ -1260,7 +1268,7 @@ private val otherAccountNotifications = bytecodePatch {
             definingClass = NOTIFICATION_CLIENT,
             name = "showNotification",
             returnType = "V",
-            parameters = listOf("Landroid/content/ContextWrapper;", NOTIFICATION_DATA, "Ljava/util/Map;", "Z", "Z")
+            parameters = listOf(NOTIFICATION_CLIENT, "Landroid/content/ContextWrapper;", NOTIFICATION_DATA, "Ljava/util/Map;", "Z", "Lag/a;", "I")
         ).method)
     }
 }
@@ -1483,7 +1491,7 @@ private object UserAgentInterceptor : Fingerprint(
 )
 
 /**
- * Discord's OkHttp interceptor replaces every request's User-Agent with Discord-Android/357017;RNA.
+ * Discord's OkHttp interceptor replaces every request's User-Agent with Discord-Android/358015;RNA.
  * A request that already says it's the Windows desktop app passes through untouched; everything else is unchanged.
  * The guard uses v0-v3, so the method needs 4 locals; parameters can sit above v15, so p1 is copied first.
  */
@@ -1644,13 +1652,8 @@ internal val MATERIAL_YOU_DIRECT_READS = listOf(
 )
 
 /** Loads the saved native Material You colors once, right after Application.onCreate's super call. */
-internal fun readMaterialYouColors(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
-    val first = method.implementation?.instructions?.firstOrNull()
-    val target = (first as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString()
-    if (first?.opcode != com.android.tools.smali.dexlib2.Opcode.INVOKE_SUPER || target != "Landroid/app/Application;->onCreate()V")
-        throw PatchException("MainApplication.onCreate no longer starts with super.onCreate()")
-    method.addInstructions(1, "invoke-static {p0}, $SYSTEM_COLORS->init(Landroid/content/Context;)V")
-}
+internal fun readMaterialYouColors(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) =
+    initAfterSuperOnCreate(method, SYSTEM_COLORS)
 
 @Suppress("unused")
 val materialYou = bytecodePatch(
@@ -1767,13 +1770,8 @@ internal fun keepBluetoothA2dp(method: app.morphe.patcher.util.proxy.mutableType
 }
 
 /** Lets the hands-free guard find Venus's settings file, right after Application.onCreate's super call. */
-internal fun readHandsfreeContext(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
-    val first = method.implementation?.instructions?.firstOrNull()
-    val target = (first as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference?.toString()
-    if (first?.opcode != com.android.tools.smali.dexlib2.Opcode.INVOKE_SUPER || target != "Landroid/app/Application;->onCreate()V")
-        throw PatchException("MainApplication.onCreate no longer starts with super.onCreate()")
-    method.addInstructions(1, "invoke-static {p0}, $HANDSFREE->init(Landroid/content/Context;)V")
-}
+internal fun readHandsfreeContext(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) =
+    initAfterSuperOnCreate(method, HANDSFREE)
 
 @Suppress("unused")
 val voiceChannelOptions = bundledPlugin("voiceOptions", "Voice channel options",

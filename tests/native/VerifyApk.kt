@@ -102,7 +102,8 @@ fun main(args: Array<String>) {
         foregroundCalls.count { it.definingClass == app.venus.patches.FOREGROUND_GUARD } == 2) { "Foreground service start isn't guarded" }
     // showNotification hands its push to AccountNotifications first thing, and asks it once at the in-front check.
     val showNotification = venus("Lcom/discord/notifications/client/NotificationClient;", "showNotification", "V",
-        listOf("Landroid/content/ContextWrapper;", "Lcom/discord/notifications/api/NotificationData;", "Ljava/util/Map;", "Z", "Z"))
+        listOf("Lcom/discord/notifications/client/NotificationClient;", "Landroid/content/ContextWrapper;",
+            "Lcom/discord/notifications/api/NotificationData;", "Ljava/util/Map;", "Z", "Lag/a;", "I"))
     val pushCode = showNotification.implementation!!.instructions.toList()
     val pushCalls = pushCode.mapNotNull { ((it as? ReferenceInstruction)?.reference as? MethodReference)?.takeIf { r -> r.definingClass == app.venus.patches.ACCOUNT_NOTIFICATIONS } }
     check(((pushCode.first() as? ReferenceInstruction)?.reference as? MethodReference)?.name == "enter" &&
@@ -350,8 +351,8 @@ fun checkManifest(apk: File) {
             if (event == AndroidBinXmlParser.EVENT_START_ELEMENT) when (parser.name) {
                 "manifest" -> {
                     pkg = attr("package")
-                    check(attr("versionCode") == "357017" && attr("versionName") == "357.17 - Stable") {
-                        "Manifest is ${attr("versionName")} (${attr("versionCode")}), not Discord 357.17 - Stable"
+                    check(attr("versionCode") == "358015" && attr("versionName") == "358.15 - Stable") {
+                        "Manifest is ${attr("versionName")} (${attr("versionCode")}), not Discord 358.15 - Stable"
                     }
                 }
                 "provider" -> attr("authorities")?.split(";")?.filter { !it.startsWith("$pkg.") }?.let { stray += it }
@@ -361,6 +362,6 @@ fun checkManifest(apk: File) {
         }
         check(pkg != null && Regex("^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$").matches(pkg)) { "Bad package name $pkg" }
         check(stray.isEmpty()) { "Not renamed to $pkg: $stray" }
-        println("Manifest: $pkg, Discord 357.17 - Stable, providers and permissions under $pkg")
+        println("Manifest: $pkg, Discord 358.15 - Stable, providers and permissions under $pkg")
     }
 }

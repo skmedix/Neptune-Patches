@@ -215,11 +215,12 @@ fun main(args: Array<String>) {
     for (index in listOf(3, 7)) check(fieldResolves((fontGuard[index] as ReferenceInstruction).reference as FieldReference)) { "TypefaceStyle field is gone" }
     val appCreate = venus("Lcom/discord/MainApplication;", "onCreate", "V", listOf())
     val app = MutableMethod(appCreate)
+    val superEnd = afterSuperOnCreate(MutableMethod(appCreate))
     readSystemFontSetting(app)
     val appCode = app.implementation!!.instructions.toList()
-    check(appCode.size == appCreate.implementation!!.instructions.count() + 1 && appCode[0].opcode == Opcode.INVOKE_SUPER &&
-        appCode[1].opcode == Opcode.INVOKE_STATIC && (appCode[1] as FiveRegisterInstruction).registerC == app.implementation!!.registerCount - 1 &&
-        ((appCode[1] as ReferenceInstruction).reference as MethodReference).let { it.definingClass == SYSTEM_FONT && it.name == "init" }) { "Font setting must load right after super.onCreate()" }
+    check(appCode.size == appCreate.implementation!!.instructions.count() + 1 && appCode[superEnd - 1].opcode in setOf(Opcode.INVOKE_SUPER, Opcode.INVOKE_SUPER_RANGE) &&
+        appCode[superEnd].opcode == Opcode.INVOKE_STATIC_RANGE && (appCode[superEnd] as RegisterRangeInstruction).let { it.startRegister == app.implementation!!.registerCount - 1 && it.registerCount == 1 } &&
+        ((appCode[superEnd] as ReferenceInstruction).reference as MethodReference).let { it.definingClass == SYSTEM_FONT && it.name == "init" }) { "Font setting must load right after super.onCreate()" }
     // Every branch and try range must land on an instruction start. 1.5.0's first build put two guards in getSize,
     // Morphe re-encoded the first one's branches into the middle of an instruction, and Android froze Discord at boot.
     fun checkBranches(method: MutableMethod, label: String) {
@@ -339,9 +340,9 @@ fun main(args: Array<String>) {
     val both = MutableMethod(appCreate)
     readSystemFontSetting(both); readSystemEmojiSetting(both)
     val bothCode = both.implementation!!.instructions.toList()
-    check(bothCode.size == appCreate.implementation!!.instructions.count() + 2 && bothCode[0].opcode == Opcode.INVOKE_SUPER &&
-        bothCode.drop(3).map { it.opcode } == appCreate.implementation!!.instructions.drop(1).map { it.opcode } &&
-        bothCode.subList(1, 3).map { ((it as ReferenceInstruction).reference as MethodReference).definingClass }.toSet() == setOf(SYSTEM_FONT, SYSTEM_EMOJI)) { "Setting reads must sit right after super.onCreate()" }
+    check(bothCode.size == appCreate.implementation!!.instructions.count() + 2 &&
+        bothCode.drop(superEnd + 2).map { it.opcode } == appCreate.implementation!!.instructions.drop(superEnd).map { it.opcode } &&
+        bothCode.subList(superEnd, superEnd + 2).map { ((it as ReferenceInstruction).reference as MethodReference).definingClass }.toSet() == setOf(SYSTEM_FONT, SYSTEM_EMOJI)) { "Setting reads must sit right after super.onCreate()" }
     checkBranches(both, "MainApplication.onCreate")
     // The voice and font bridges each own one FileModule method, never the same one.
     fun fileMethod(name: String) = methods.single { it.definingClass == FILE_MODULE && it.name == name &&
@@ -479,9 +480,9 @@ fun main(args: Array<String>) {
         val all = MutableMethod(appCreate)
         readSystemFontSetting(all); readSystemEmojiSetting(all); readMaterialYouColors(all)
         val allCode = all.implementation!!.instructions.toList()
-        check(allCode.size == appCreate.implementation!!.instructions.count() + 3 && allCode[0].opcode == Opcode.INVOKE_SUPER &&
-            allCode.drop(4).map { it.opcode } == appCreate.implementation!!.instructions.drop(1).map { it.opcode } &&
-            allCode.subList(1, 4).map { ((it as ReferenceInstruction).reference as MethodReference).definingClass }.toSet() == setOf(SYSTEM_FONT, SYSTEM_EMOJI, SYSTEM_COLORS)) { "Setting reads must sit right after super.onCreate()" }
+        check(allCode.size == appCreate.implementation!!.instructions.count() + 3 &&
+            allCode.drop(superEnd + 3).map { it.opcode } == appCreate.implementation!!.instructions.drop(superEnd).map { it.opcode } &&
+            allCode.subList(superEnd, superEnd + 3).map { ((it as ReferenceInstruction).reference as MethodReference).definingClass }.toSet() == setOf(SYSTEM_FONT, SYSTEM_EMOJI, SYSTEM_COLORS)) { "Setting reads must sit right after super.onCreate()" }
         checkBranches(all, "MainApplication.onCreate with Material You")
     }
     // Keep Bluetooth audio clear in calls: each hands-free AudioManager call React Native's audio managers make becomes a
@@ -524,8 +525,8 @@ fun main(args: Array<String>) {
         val created = MutableMethod(appCreate)
         readHandsfreeContext(created)
         val code = created.implementation!!.instructions.toList()
-        check(code.size == appCreate.implementation!!.instructions.count() + 1 && code[0].opcode == Opcode.INVOKE_SUPER &&
-            ((code[1] as ReferenceInstruction).reference as MethodReference).definingClass == HANDSFREE) { "Handsfree.init must sit right after super.onCreate()" }
+        check(code.size == appCreate.implementation!!.instructions.count() + 1 &&
+            ((code[superEnd] as ReferenceInstruction).reference as MethodReference).definingClass == HANDSFREE) { "Handsfree.init must sit right after super.onCreate()" }
         checkBranches(created, "MainApplication.onCreate with Handsfree")
     }
     // Discord's foreground service: both startForeground calls go to ForegroundGuard with the same registers, nothing
