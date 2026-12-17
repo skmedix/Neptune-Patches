@@ -1,3 +1,14 @@
+## 1.22.1-dev.1 (2026-12-17)
+
+### 🚀 Updated App Support
+
+* **Discord:** Add support for `358.15 - Stable`
+
+### 🔧 Improvements
+
+* **Discord - Custom branding:** The default package name is now `com.discord.neptune`; set `com.discord.venus` to keep updating an older copy
+* **Discord:** Patching errors in Morphe now say they come from Neptune Patches
+
 ## 1.22.0 (2026-12-15)
 
 ### 🚀 Updated App Support
