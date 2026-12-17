@@ -4199,7 +4199,8 @@
                     if (!entry || typeof entry.id !== "string" || typeof entry.channelId !== "string" || !entry.message || entry.message.id !== entry.id || entry.message.channel_id !== entry.channelId || !entry.message.author) { changed = true; return; }
                     const key = deletedKey(entry.channelId,entry.id);
                     if (deleted.size < keepCap() && !deleted.has(key)) {
-                        try { entry.message = Object.assign({},entry.message); keepDeleted(key,{type:"MESSAGE_DELETE",channelId:entry.channelId,id:entry.id,raw:entry.message,message:markDeleted(messageRecords.createMessageRecord(entry.message))}); restored++; }
+                        // Files saved before embeds were turned back (embedRaw) still hold them in the record's shape.
+                        try { entry.message = Object.assign({},entry.message); if (Array.isArray(entry.message.embeds)) entry.message.embeds = entry.message.embeds.map(embedRaw); keepDeleted(key,{type:"MESSAGE_DELETE",channelId:entry.channelId,id:entry.id,raw:entry.message,message:markDeleted(messageRecords.createMessageRecord(entry.message))}); restored++; }
                         catch (_) { changed = true; /* Invalid individual records do not poison the archive. */ }
                     } else changed = true;
                 });
@@ -4257,11 +4258,39 @@
         if (entry.text === undefined) { const saved = archiveEntry(entry); try { entry.text = saved ? JSON.stringify(saved) : null; } catch (_) { entry.text = null; } }
         return entry.text;
     }
+    // A MessageRecord holds its embeds in sanitizeEmbed's shape (rawTitle, fields of rawName/rawValue, iconURL, proxyURL…), but
+    // createMessageRecord only reads the API's (title, name/value, icon_url, proxy_url…), so a kept message came back after a
+    // restart without its embeds' titles, text, fields and icons (#145). This turns one back; an API-shaped embed is kept as is.
+    function embedRaw(embed) {
+        if (!embed || typeof embed !== "object" || !("rawTitle" in embed || "rawDescription" in embed || "referenceId" in embed)) return embed;
+        const pick = (value, key, from) => value != null ? value : from && from[key] != null ? from[key] : undefined;
+        const media = m => m && typeof m === "object" ? {url:m.url, proxy_url:pick(m.proxy_url, "proxyURL", m), width:m.width, height:m.height,
+            placeholder:m.placeholder, placeholder_version:pick(m.placeholder_version, "placeholderVersion", m), description:m.description,
+            flags:m.flags, content_type:pick(m.content_type, "contentType", m)} : undefined;
+        const icon = (part, keys) => {
+            if (!part || typeof part !== "object") return undefined;
+            const out = {};
+            keys.forEach(key => { if (part[key] != null) out[key] = part[key]; });
+            if (part.iconURL != null) out.icon_url = part.iconURL;
+            if (part.iconProxyURL != null) out.proxy_icon_url = part.iconProxyURL;
+            return out;
+        };
+        const at = embed.timestamp, raw = {type:embed.type, url:embed.url, title:embed.rawTitle, description:embed.rawDescription,
+            reference_id:embed.referenceId, flags:embed.flags, content_scan_version:embed.contentScanVersion, color:embed.color,
+            timestamp:at && typeof at.toISOString === "function" ? at.toISOString() : at,
+            footer:icon(embed.footer, ["text"]), author:icon(embed.author, ["name", "url"]), provider:embed.provider,
+            thumbnail:media(embed.thumbnail), image:media(embed.image), video:media(embed.video),
+            audio:embed.audio ? {url:embed.audio.url, proxy_url:embed.audio.proxyURL, content_type:embed.audio.contentType, description:embed.audio.description} : undefined,
+            fields:Array.isArray(embed.fields) ? embed.fields.filter(Boolean).map(field => ({name:pick(field.name, "rawName", field), value:pick(field.value, "rawValue", field), inline:field.inline})) : undefined,
+            components:embed.components};
+        Object.keys(raw).forEach(key => { if (raw[key] === undefined) delete raw[key]; });
+        return raw;
+    }
     function rawDeleted(message, event) {
         // Retain content/metadata only; no tokens, downloaded attachments or remote fetches.
         const raw = {id:event.id,channel_id:event.channelId,content:message.content || "",author:message.author,
             timestamp:message.timestamp && typeof message.timestamp.toISOString === "function" ? message.timestamp.toISOString() : message.timestamp,
-            type:message.type || 0,flags:message.flags || 0,attachments:message.attachments || [],embeds:message.embeds || [],
+            type:message.type || 0,flags:message.flags || 0,attachments:message.attachments || [],embeds:Array.isArray(message.embeds) ? message.embeds.map(embedRaw) : [],
             mentions:message.mentions || [],mention_roles:message.mentionRoles || [],referenced_message:null};
         // Stickers too (#145): without them a kept sticker message came back empty after a restart. MessageRecord reads
         // sticker_items ({id, name, format_type}) back, and stickers for the full objects it may already have.
@@ -22638,7 +22667,9 @@
         let message = null;
         if (entry.raw) {
             const create = inspectedExport(M.MessageRecordUtils, "createMessageRecord");
-            try { message = typeof create === "function" ? create(entry.raw) : null; } catch (_) { message = null; }
+            // Bookmarks saved before embeds were turned back (embedRaw) still hold them in the record's shape.
+            const raw = Array.isArray(entry.raw.embeds) ? Object.assign({}, entry.raw, {embeds:entry.raw.embeds.map(embedRaw)}) : entry.raw;
+            try { message = typeof create === "function" ? create(raw) : null; } catch (_) { message = null; }
         }
         const value = {saveData:{channelId:entry.c, messageId:entry.m, savedAt:new Date(entry.t), guildId:entry.g || undefined,
             authorId:entry.a || undefined, notes:undefined, dueAt:undefined}, message};
@@ -23411,7 +23442,8 @@
         const author = message && message.author, base = url => String(url || "").split("?")[0];
         const list = message && Array.isArray(message.attachments) ? message.attachments : [];
         const attachment = list.find(a => a && (base(a.url) === base(now.url) || base(a.proxy_url) === base(now.url))) || list[0] || null;
-        const voice = !!(message && (message.flags & 8192)) || !!(attachment && (attachment.waveform || attachment.duration_secs));
+        // Any audio file can carry duration_secs; only a voice message has the flag (IS_VOICE_MESSAGE) or a waveform.
+        const voice = !!(message && (message.flags & 8192)) || !!(attachment && attachment.waveform);
         const title = voice || !attachment ? tr("Voice message") : String(attachment.filename || tr("Audio"));
         const artist = author ? String(author.globalName || author.global_name || author.username || "") : "";
         let where = "";
