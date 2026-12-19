@@ -895,7 +895,8 @@
         if (features.localEdit && localEdits.size) extra.localEdits = localEditData();
         if (features.timezones && timezoneUsers.size) extra.timezoneUsers = tzData();
         if (features.voiceOptions && voiceRejoin.saved) extra.voiceRejoin = voiceRejoin.saved;
-        if ((features.nitroThemes || features.accountSwitcher) && nitroThemeHasAny()) extra.nitroThemes = nitroThemeData();
+        if ((features.nitroThemes || features.accountSwitcher) && nitroThemeHasAny()) extra.nitroThemeLooks = nitroThemeData();
+        // Every extra key above must differ from every settings key: an extra with a setting's name replaces it in the file.
         return JSON.stringify(Object.keys(extra).length ? Object.assign({}, settings, extra) : settings);
     }
     function save() {
@@ -967,6 +968,14 @@
         // GIFs from used to be Tenor and Discord's GIFs, or only Tenor; now it's any of Tenor, Giphy and Klipy (#156).
         if (raw && typeof raw === "object" && raw.tenorGifsProviders === undefined && typeof raw.tenorGifsSource === "string")
             raw.tenorGifsProviders = raw.tenorGifsSource === "tenor" ? "tenor" : "tenor,klipy";
+        // 1.21.0 to 1.22.3 saved the kept Nitro themes under nitroThemes, over the switch of the same name, so Unlock Nitro themes
+        // read back as off once a gradient was kept. Gradients are only kept for an account while the switch is on, and turning it
+        // off clears them, so any kept for an account means it was on.
+        if (raw && typeof raw === "object" && raw.nitroThemes && typeof raw.nitroThemes === "object") {
+            const looks = raw.nitroThemes;
+            if (raw.nitroThemeLooks === undefined) raw.nitroThemeLooks = looks;
+            raw.nitroThemes = !!(looks.users && typeof looks.users === "object" && Object.keys(looks.users).length);
+        }
         return raw;
     }
     // A saved or imported value for one setting, cleaned up, or undefined when it can't be used. Shared by the settings
@@ -11419,7 +11428,7 @@
     // PreloadedUserSettingsActionCreators.updateAsync("appearance") 5018), and Discord's servers drop a gradient an account
     // without Nitro isn't allowed. The next settings sync (USER_SETTINGS_PROTO_UPDATE) or reconnect (CONNECTION_OPEN)
     // then replaced the local copy with the server's, so the gradient vanished and the theme went back to Dark.
-    // Now the gradient and its base theme are kept on this phone (nitroThemes in the settings file), stripped from what
+    // Now the gradient and its base theme are kept on this phone (nitroThemeLooks in the settings file), stripped from what
     // is sent to Discord, and laid back over every copy of your settings that comes in, before any store reads it.
     // Accounts that really have Nitro are left alone: their gradient syncs like before.
     //
@@ -11473,7 +11482,7 @@
         return out;
     }
     function nitroThemeLoad(loaded) {
-        const data = loaded && loaded.nitroThemes;
+        const data = loaded && loaded.nitroThemeLooks;
         if (data && typeof data === "object") {
             if (data.users && typeof data.users === "object")
                 Object.keys(data.users).slice(0, NITRO_THEME_USERS).forEach(id => {
