@@ -311,7 +311,7 @@
     },
     {
       "name": "Complete Quests automatically",
-      "description": "Finishes video, Play and Activity Quests in the background. Risky: Discord can warn your account for this and limit your Quest access.",
+      "description": "Finishes video and Activity Quests in the background. Risky: Discord can warn your account for this and limit your Quest access.",
       "default": true,
       "category": "Features",
       "dependencies": [
